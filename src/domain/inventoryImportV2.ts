@@ -1,3 +1,4 @@
+import { validPickingPolicy, type PickingPolicy } from './replenishment'
 import type {
   SlotStatus,
   WarehouseLocation,
@@ -23,6 +24,10 @@ const HEADER_ALIASES: Record<string, string[]> = {
   description: ['descricao', 'descrição', 'produto', 'material_descricao'],
   quantity: ['quantidade', 'qtd', 'saldo', 'estoque'],
   capacity: ['capacidade', 'capacidade_maxima', 'capacidade_máxima'],
+  pickingSku: ['sku_picking'],
+  minimum: ['minimo_picking', 'qtd. mín.'],
+  maximum: ['maximo_picking', 'qtd. máx.'],
+  unit: ['unidade', 'umb', 'unidade_medida'],
   lot: ['lote', 'batch'],
   handlingUnitCode: [
     'pallet',
@@ -235,6 +240,11 @@ export function importInventoryForLayout(
       return
     }
 
+    if (record.unit && !['un', 'unidade', 'unidades'].includes(normalizeText(record.unit))) {
+      issues.push({ line: lineNumber, message: `Converta o saldo e os limites de ${address} para unidades (UN) antes de importar.` })
+      return
+    }
+
     const quantity = Math.max(0, parseNumber(record.quantity, 0))
     const capacity = Math.max(0, parseNumber(record.capacity, base.capacity))
     const status = parseStatus(record.status, quantity)
@@ -297,7 +307,6 @@ export function importInventoryForLayout(
         })
         return
       }
-      importedHandlingUnits.set(handlingUnitCode, address)
     }
 
     const hasStock = status === 'occupied' || status === 'divergent'
@@ -316,6 +325,19 @@ export function importInventoryForLayout(
       })
     }
 
+    let pickingPolicy: PickingPolicy | undefined
+    if (record.pickingSku || record.minimum || record.maximum) {
+      pickingPolicy = {
+        sku: record.pickingSku || record.sku,
+        minimum: parseNumber(record.minimum, NaN),
+        maximum: parseNumber(record.maximum, NaN),
+      }
+      if (!validPickingPolicy({ ...base, capacity, quantity, sku: record.sku }, pickingPolicy)) {
+        issues.push({ line: lineNumber, message: `Limites de picking inválidos em ${address}. Confira SKU, mínimo, máximo e capacidade.` })
+        return
+      }
+    }
+
     byAddress.set(address, {
       ...base,
       status,
@@ -329,9 +351,11 @@ export function importInventoryForLayout(
         hasStock && record.expirationDate ? record.expirationDate : undefined,
       quantity: hasStock ? quantity : 0,
       capacity,
+      pickingPolicy,
       lastCheckedAt: undefined,
     })
 
+    if (handlingUnitCode) importedHandlingUnits.set(handlingUnitCode, address)
     importedAddresses.add(address)
     importedRows += 1
   })

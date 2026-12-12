@@ -14,6 +14,16 @@ Protótipo de centro de distribuição em 3D para visualização operacional, ra
 
 Mantém as ferramentas de consulta, layout, estoque, movimentação, rastreabilidade e simulações dirigidas já existentes.
 
+#### Reabastecimento do picking
+
+No menu **Operacional → Reabastecimento**, selecione um endereço abaixo do mínimo. Os botões de localização mostram o picking e a reserva no 3D. Revise a quantidade, informe o operador e confirme a transferência para atualizar os dois saldos e registrar o evento em **Rastreabilidade**.
+
+No cenário sintético, o endereço A-01-01 começa com 8 unidades, mínimo de 16 e máximo de 40. A reserva A-01-02 tem 48 unidades compatíveis. Ao confirmar a sugestão de 32 unidades, o picking termina com 40 e a reserva com 16. Há também exemplos de ruptura e de falta de reserva.
+
+O planejamento usa uma origem por sugestão. Prioriza o picking com menor cobertura do mínimo, limita a quantidade ao saldo disponível e evita alocar as mesmas unidades para dois destinos. Um picking ocupado aceita o mesmo SKU, lote e validade. Para picking vazio, o SKU fixo orienta a busca e a ordem de validade prioriza a data conhecida mais próxima. O cálculo exclui bloqueios, divergências e lotes vencidos na data mostrada no painel. O cenário demonstrativo usa uma data fixa para permitir repetir o exercício.
+
+Os limites podem ser configurados por endereço ou importados como colunas opcionais no CSV: `sku_picking`, `minimo_picking` e `maximo_picking`. Use saldos em unidades e converta caixas com o fator do material antes de importar. Cadastros anteriores continuam disponíveis. A referência para o gatilho abaixo do mínimo é o [reabastecimento planejado descrito pela SAP](https://learning.sap.com/courses/processes-in-sap-s-4hana-ewm/applying-replenishment-methods).
+
 ### Realista V2
 
 É um ambiente independente do operacional. Nesta fase contém somente a primeira célula de recebimento:

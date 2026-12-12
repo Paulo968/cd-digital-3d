@@ -1,4 +1,5 @@
-import { Billboard, Line, OrbitControls, Text } from '@react-three/drei'
+import { SceneText } from './SceneText'
+import { Billboard, Line, OrbitControls } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import {
   lazy,
@@ -280,6 +281,7 @@ function SlotInstances({
           new THREE.Color(STATUS_COLOR[location.status]),
         )
       })
+      slotRef.current.computeBoundingSphere()
       slotRef.current.instanceMatrix.needsUpdate = true
       if (slotRef.current.instanceColor) {
         slotRef.current.instanceColor.needsUpdate = true
@@ -318,6 +320,8 @@ function SlotInstances({
       })
       loadRef.current.instanceMatrix.needsUpdate = true
       palletRef.current.instanceMatrix.needsUpdate = true
+      loadRef.current.computeBoundingSphere()
+      palletRef.current.computeBoundingSphere()
       if (loadRef.current.instanceColor) {
         loadRef.current.instanceColor.needsUpdate = true
       }
@@ -336,6 +340,7 @@ function SlotInstances({
         args={[undefined, undefined, locations.length]}
         onClick={(event) => {
           event.stopPropagation()
+          if (event.delta > 3) return
           const index = event.instanceId
           if (index !== undefined) onSelect(locations[index].address)
         }}
@@ -353,6 +358,7 @@ function SlotInstances({
         args={[undefined, undefined, occupied.length]}
         onClick={(event) => {
           event.stopPropagation()
+          if (event.delta > 3) return
           const index = event.instanceId
           if (index !== undefined) onSelect(occupied[index].address)
         }}
@@ -366,6 +372,7 @@ function SlotInstances({
         args={[undefined, undefined, occupied.length]}
         onClick={(event) => {
           event.stopPropagation()
+          if (event.delta > 3) return
           const index = event.instanceId
           if (index !== undefined) onSelect(occupied[index].address)
         }}
@@ -427,7 +434,7 @@ function SelectedBeacon({
           <planeGeometry args={[2.35, 0.62]} />
           <meshBasicMaterial color="#07111f" transparent opacity={0.95} />
         </mesh>
-        <Text
+        <SceneText
           fontSize={0.31}
           color="#fff"
           anchorX="center"
@@ -436,7 +443,7 @@ function SelectedBeacon({
           outlineColor="#000"
         >
           {location.address}
-        </Text>
+        </SceneText>
       </Billboard>
     </group>
   )
@@ -459,7 +466,7 @@ function AisleLabels({ layout }: { layout: WarehouseLayout }) {
                 <planeGeometry args={[2.1, 0.8]} />
                 <meshStandardMaterial color="#075985" />
               </mesh>
-              <Text
+              <SceneText
                 position={[0, 0, 0.02]}
                 fontSize={0.38}
                 color="#fff"
@@ -467,7 +474,7 @@ function AisleLabels({ layout }: { layout: WarehouseLayout }) {
                 anchorY="middle"
               >
                 RUA {row.aisle}
-              </Text>
+              </SceneText>
             </Billboard>
           )
         })}
@@ -516,7 +523,7 @@ function FloorAndZones({
               opacity={0.25}
             />
           </mesh>
-          <Text
+          <SceneText
             position={[0, 0.05, 0]}
             rotation={[-Math.PI / 2, 0, 0]}
             fontSize={0.38}
@@ -525,7 +532,7 @@ function FloorAndZones({
             anchorY="middle"
           >
             {zone.name.toUpperCase()}
-          </Text>
+          </SceneText>
         </group>
       ))}
     </>

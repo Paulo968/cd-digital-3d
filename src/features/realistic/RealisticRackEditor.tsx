@@ -1,4 +1,5 @@
-import { OrbitControls, Text, TransformControls } from '@react-three/drei'
+import { SceneText } from '../../scene/SceneText'
+import { OrbitControls, TransformControls } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
@@ -165,7 +166,7 @@ function RackAssembly({ spec }: { spec: RackSpec }) {
         <meshBasicMaterial color="#38bdf8" wireframe transparent opacity={0.5} />
       </mesh>
 
-      <Text
+      <SceneText
         position={[0, height + 0.48, 0]}
         fontSize={0.34}
         color="#0f172a"
@@ -173,7 +174,7 @@ function RackAssembly({ spec }: { spec: RackSpec }) {
         anchorY="middle"
       >
         PORTA-PALETES · {spec.bays} MÓDULOS · {spec.levels} NÍVEIS
-      </Text>
+      </SceneText>
     </group>
   )
 }

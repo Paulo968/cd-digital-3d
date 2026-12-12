@@ -10,16 +10,7 @@ import type {
   MovementInput,
 } from '../store/digitalTwinStore'
 
-function sameStockIdentity(
-  left: WarehouseLocation,
-  right: WarehouseLocation,
-): boolean {
-  return (
-    left.sku === right.sku &&
-    (left.lot ?? '') === (right.lot ?? '') &&
-    (left.expirationDate ?? '') === (right.expirationDate ?? '')
-  )
-}
+import { sameStockIdentity } from '../domain/replenishment'
 
 export function MovementPanel({
   locations,
@@ -70,6 +61,7 @@ export function MovementPanel({
       locations
         .filter((location) => {
           if (location.status === 'blocked') return false
+          if (location.pickingPolicy && location.pickingPolicy.sku !== sourceLocation?.sku) return false
           if (location.address === sourceLocation?.address) return false
           if (location.quantity + Number(quantity) > location.capacity) {
             return false

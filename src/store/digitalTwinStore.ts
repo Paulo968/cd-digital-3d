@@ -12,6 +12,7 @@ import {
   type SlotStatus,
   type WarehouseLocation,
 } from '../domain/warehouse'
+import { planReplenishment, replenishmentDate, sameStockIdentity, validPickingPolicy, type PickingPolicy, type ReplenishmentNeed } from '../domain/replenishment'
 import type { RoutePlan } from '../domain/routePlanning'
 import type { TraceEvent, TraceEventType } from '../domain/traceability'
 
@@ -20,6 +21,7 @@ export type ActivePanel =
   | 'overview'
   | 'layout'
   | 'trace'
+  | 'replenishment'
   | 'movement'
   | 'simulation'
   | 'import'
@@ -80,6 +82,8 @@ interface DigitalTwinState {
     summary: ImportSummary,
   ) => void
   restoreDemo: () => void
+  setPickingPolicy: (address: string, policy?: PickingPolicy) => ActionResult
+  confirmReplenishment: (need: ReplenishmentNeed, actor: string) => ActionResult
   registerMovement: (input: MovementInput) => ActionResult
   recordPhysicalCount: (
     address: string,
@@ -178,17 +182,6 @@ function findSource(
 
 function eventId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-}
-
-function sameStockIdentity(
-  left: WarehouseLocation,
-  right: WarehouseLocation,
-): boolean {
-  return (
-    left.sku === right.sku &&
-    (left.lot ?? '') === (right.lot ?? '') &&
-    (left.expirationDate ?? '') === (right.expirationDate ?? '')
-  )
 }
 
 function sameRowGeometry(
@@ -337,6 +330,7 @@ export const useDigitalTwinStore = create<DigitalTwinState>()(
                       expirationDate: existing.expirationDate,
                       quantity: existing.quantity,
                       capacity: existing.capacity,
+                      pickingPolicy: base.zone === 'picking' ? existing.pickingPolicy : undefined,
                       lastCheckedAt: existing.lastCheckedAt,
                     }
                   : base
@@ -387,6 +381,30 @@ export const useDigitalTwinStore = create<DigitalTwinState>()(
           cameraResetToken: state.cameraResetToken + 1,
         }))
       },
+      setPickingPolicy: (address, policy) => {
+        const location = get().locations.find((item) => item.address === address)
+        if (!location || location.zone !== 'picking' || (policy && !validPickingPolicy(location, policy))) {
+          return { ok: false, message: 'Confira o SKU e os limites. Use unidades inteiras, de 1 até a capacidade do endereço.' }
+        }
+        set((state) => ({
+          locations: state.locations.map((item) => item.address === address ? { ...item, pickingPolicy: policy } : item),
+        }))
+        return { ok: true, message: policy ? `Limites de ${address} atualizados.` : `Limites de ${address} removidos.` }
+      },
+      confirmReplenishment: (shown, actor) => {
+        const state = get()
+        const current = planReplenishment(state.locations, replenishmentDate(state.dataSource === 'demo')).find((need) => need.destination.address === shown.destination.address)
+        if (!current?.source || !shown.source || current.source.address !== shown.source.address ||
+            !sameStockIdentity(current.source, shown.source) || current.quantity !== shown.quantity ||
+            current.destination.quantity !== shown.destination.quantity) {
+          return { ok: false, message: 'O estoque mudou. Consulte a sugestão atual antes de confirmar.' }
+        }
+        return state.registerMovement({
+          type: 'replenishment', source: current.source.address, destination: current.destination.address,
+          quantity: current.quantity, actorName: actor, physicalConfirmation: false,
+          documentReference: 'Reposição por mínimo e máximo',
+        })
+      },
       registerMovement: (input) => {
         const state = get()
         const source = findSource(state.locations, input.source)
@@ -430,7 +448,7 @@ export const useDigitalTwinStore = create<DigitalTwinState>()(
             message: 'A origem não possui estoque identificado para movimentação.',
           }
         }
-        if (input.quantity <= 0 || input.quantity > source.quantity) {
+        if (!Number.isFinite(input.quantity) || input.quantity <= 0 || input.quantity > source.quantity) {
           return {
             ok: false,
             message: `Quantidade inválida. Saldo disponível na origem: ${source.quantity}.`,
@@ -443,6 +461,9 @@ export const useDigitalTwinStore = create<DigitalTwinState>()(
           }
         }
 
+        if (destination.pickingPolicy && destination.pickingPolicy.sku !== source.sku) {
+          return { ok: false, message: 'Este endereço de picking está dedicado a outro SKU.' }
+        }
         const destinationHasStock = destination.quantity > 0
         if (destinationHasStock && !sameStockIdentity(source, destination)) {
           return {
