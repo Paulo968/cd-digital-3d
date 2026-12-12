@@ -1,3 +1,4 @@
+import type { PickingPolicy } from './replenishment'
 import {
   DEFAULT_WAREHOUSE_LAYOUT,
   type RackRowLayout,
@@ -43,6 +44,7 @@ export interface WarehouseLocation {
   expirationDate?: string
   quantity: number
   capacity: number
+  pickingPolicy?: PickingPolicy
   lastCheckedAt?: string
 }
 
@@ -177,7 +179,31 @@ export function generateWarehouseSkeleton(
 export function generateDemoWarehouse(
   layout: WarehouseLayout = DEFAULT_WAREHOUSE_LAYOUT,
 ): WarehouseLocation[] {
-  return generateWarehouseSkeleton(layout).map(buildDemoLocation)
+  const locations = generateWarehouseSkeleton(layout).map(buildDemoLocation)
+  // Pequena célula sintética para exercitar estoque baixo, ruptura e falta de reserva.
+  const sample = [
+    { pick: 'A-01-01', reserve: 'A-01-02', sku: 'DEMO-01', name: 'Sabonete de lavanda', stock: 8, backstock: 48 },
+    { pick: 'B-01-01', reserve: 'B-01-02', sku: 'DEMO-02', name: 'Creme de mãos', stock: 0, backstock: 24 },
+    { pick: 'C-01-01', reserve: '', sku: 'DEMO-03', name: 'Loção corporal', stock: 4, backstock: 0 },
+  ]
+  for (const item of sample) {
+    const pick = locations.find((location) => location.address === item.pick && location.zone === 'picking')
+    if (!pick) continue
+    const reserve = locations.find((location) => location.address === item.reserve && location.zone === 'reserve')
+    for (const location of reserve ? [pick, reserve] : [pick]) {
+      const quantity = location === pick ? item.stock : item.backstock
+      location.quantity = quantity
+      location.status = quantity ? 'occupied' : 'empty'
+      location.confirmation = 'system-only'
+      location.sku = quantity ? item.sku : undefined
+      location.description = quantity ? item.name : undefined
+      location.lot = quantity ? 'LOTE-DEMO' : undefined
+      location.expirationDate = quantity ? '2028-06-30' : undefined
+      location.handlingUnitCode = quantity ? `UL-${location.address}` : undefined
+    }
+    pick.pickingPolicy = { sku: item.sku, minimum: 16, maximum: 40 }
+  }
+  return locations
 }
 
 export function summarizeWarehouse(

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { ImportPanel } from '../features/ImportPanel'
 import { LayoutBuilderPanel } from '../features/LayoutBuilderPanel'
+import { ReplenishmentPanel } from '../features/ReplenishmentPanel'
 import { MovementPanel } from '../features/MovementPanel'
 import { OperationalOverviewPanel } from '../features/OperationalOverviewPanel'
 import {
@@ -41,6 +42,7 @@ const PANEL_LABEL: Record<ActivePanel, string> = {
   layout: 'Layout',
   trace: 'Rastreabilidade',
   movement: 'Movimentações',
+  replenishment: 'Reabastecimento',
   simulation: 'Simulação',
   import: 'Importar',
 }
@@ -50,6 +52,7 @@ const PANEL_ICON: Record<ActivePanel, string> = {
   layout: '⌗',
   trace: '◎',
   movement: '↔',
+  replenishment: '⇄',
   simulation: '▶',
   import: '⇩',
 }
@@ -370,6 +373,13 @@ export default function App() {
                   onQuery={state.setTraceQuery}
                   onSelect={state.selectAddress}
                 />
+              )}
+              {state.activePanel === 'replenishment' && (
+                <ReplenishmentPanel onLocate={(location) => {
+                  if (!state.visibleStatuses[location.status]) state.toggleStatus(location.status)
+                  state.selectAddress(location.address)
+                  if (window.matchMedia('(max-width: 700px)').matches) setPanelCollapsed(true)
+                }} />
               )}
               {state.activePanel === 'movement' && (
                 <MovementPanel

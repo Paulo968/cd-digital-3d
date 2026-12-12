@@ -1,4 +1,5 @@
-import { Text, Trail } from '@react-three/drei'
+import { SceneText } from './SceneText'
+import { Trail } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
   useCallback,
@@ -185,24 +186,24 @@ function StagingSlots({ scenario }: { scenario: LayoutReceivingScenario }) {
               side={THREE.DoubleSide}
             />
           </mesh>
-          <Text
+          <SceneText
             position={[0, 0.045, 0]}
             rotation={[-Math.PI / 2, 0, 0]}
             fontSize={0.22}
             color="#bbf7d0"
           >
             IN-{String(index + 1).padStart(2, '0')}
-          </Text>
+          </SceneText>
         </group>
       ))}
-      <Text
+      <SceneText
         position={[-2, 0.06, scenario.config.stagingZ - 2.2]}
         rotation={[-Math.PI / 2, 0, 0]}
         fontSize={0.34}
         color="#86efac"
       >
         STAGING RECEBIMENTO
-      </Text>
+      </SceneText>
     </group>
   )
 }
@@ -319,9 +320,9 @@ function DockDoor({
           <meshStandardMaterial color="#facc15" />
         </mesh>
       ))}
-      <Text position={[0, 7.2, -0.15]} fontSize={0.52} color={color}>
+      <SceneText position={[0, 7.2, -0.15]} fontSize={0.52} color={color}>
         {label}
-      </Text>
+      </SceneText>
     </group>
   )
 }
@@ -409,14 +410,14 @@ function SharedWarehouseInfrastructure({
             opacity={0.2}
           />
         </mesh>
-        <Text
+        <SceneText
           position={[0, 0.05, 0]}
           rotation={[-Math.PI / 2, 0, 0]}
           fontSize={0.44}
           color="#bae6fd"
         >
           STAGING EXPEDIÇÃO
-        </Text>
+        </SceneText>
       </group>
 
       <group position={[shippingX, 0, halfDepth + 8]}>
@@ -430,9 +431,9 @@ function SharedWarehouseInfrastructure({
         </mesh>
       </group>
 
-      <Text position={[0, 10.8, -halfDepth + 1]} fontSize={0.9} color="#e2e8f0">
+      <SceneText position={[0, 10.8, -halfDepth + 1]} fontSize={0.9} color="#e2e8f0">
         {layout.name.toUpperCase()} · MESMA PLANTA OPERACIONAL
-      </Text>
+      </SceneText>
     </group>
   )
 }
@@ -687,7 +688,7 @@ export function RealisticReceivingWorld({
               emergencyBraking={Boolean(snapshot.fault)}
               faulted={Boolean(snapshot.fault)}
             />
-            <Text
+            <SceneText
               position={[0, 3.25, 0]}
               fontSize={0.32}
               color="#dcfce7"
@@ -695,7 +696,7 @@ export function RealisticReceivingWorld({
               outlineColor="#052e16"
             >
               RX 20-20 · RECEBIMENTO
-            </Text>
+            </SceneText>
           </group>
         </Trail>
       </group>

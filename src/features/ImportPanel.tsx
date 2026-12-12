@@ -53,14 +53,15 @@ export function ImportPanel({
   }
 
   function downloadTemplate() {
+    const firstPick = skeleton.find((location) => location.zone === 'picking')
     const sample = skeleton
       .slice(0, 12)
       .map(
         (location, index) =>
-          `${location.address},${10001 + (index % 5)},Produto exemplo ${index + 1},${index % 3 === 0 ? 0 : 80},100,L${2000 + index},PLT-${String(index + 1).padStart(5, '0')},2027-12-15,${index % 3 === 0 ? 'vazio' : 'ocupado'},sistema,`,
+          `${location.address},${10001 + (index % 5)},Produto exemplo ${index + 1},${index % 3 === 0 ? 0 : 80},100,L${2000 + index},PLT-${String(index + 1).padStart(5, '0')},2027-12-15,${index % 3 === 0 ? 'vazio' : 'ocupado'},sistema,,UN,${location.address === firstPick?.address ? `${10001 + (index % 5)},16,40` : ',,'}`,
       )
       .join('\n')
-    const csv = `endereco,sku,descricao,quantidade,capacidade,lote,pallet,validade,status,confirmacao,ultima_conferencia\n${sample}`
+    const csv = `endereco,sku,descricao,quantidade,capacidade,lote,pallet,validade,status,confirmacao,ultima_conferencia,unidade,sku_picking,minimo_picking,maximo_picking\n${sample}`
     const url = URL.createObjectURL(
       new Blob([csv], { type: 'text/csv;charset=utf-8' }),
     )
@@ -90,7 +91,8 @@ export function ImportPanel({
       </div>
       <p className="muted">
         O arquivo atualiza somente endereços existentes no layout ativo. Linhas
-        inválidas são rejeitadas e contabilizadas.
+        inválidas são rejeitadas e contabilizadas. Informe os saldos em unidades (UN).
+        Para endereços fixos de picking, o modelo inclui SKU, mínimo e máximo opcionais.
       </p>
       <div className="import-status">
         <strong>

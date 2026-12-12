@@ -1,0 +1,41 @@
+.replenishment h2,
+.replenishment h3,
+.replenishment p {
+  margin: 0;
+}
+.replenishment .selected-card {
+  display: grid;
+  gap: 12px;
+}
+.replenishment .summary-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.replenishment .selected-heading {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.replenishment-origin,
+.replenishment-review,
+.replenishment-policy {
+  padding: 12px;
+  border: 1px solid #33485f;
+  border-radius: 10px;
+}
+.replenishment-origin {
+  display: grid;
+  gap: 5px;
+  border-left: 3px solid #38bdf8;
+}
+.replenishment-review {
+  border-color: #38bdf8;
+}
+.replenishment-policy summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.replenishment-policy[open] > :not(summary) {
+  margin-top: 12px;
+}
+.replenishment output:empty {
+  display: none;
+}
