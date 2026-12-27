@@ -44,6 +44,12 @@ O WMS consulta SKU, endereço, lote, data sintética de recebimento e vencimento
 
 Validação automatizada adicional cobre FIFO/FEFO com casos de retenção e vencimento, expansão e deslocamento da retrátil, limites de elevação, conservação do estoque, rastreabilidade por volume, produtividade e câmeras de perto nos três perfis gráficos.
 
+## Vila Horizonte — evolução 7
+
+A nova maquete isométrica é original, inspirada na técnica de separar cenário estático de elementos animados. Não usa imagens, arquivos, código nem dados de mapas terceiros. O cenário sintético inclui residências, parque, lago, comércio, vias, carros decorativos, pedestres e pássaros. No modo cidade, o fundo é armazenado em um canvas auxiliar quando a câmera está parada; apenas a animação é redesenhada. As três opções de arte (maquete ilustrada, pixel retrô e clássico) não alteram o motor. O preset retrô usa resolução reduzida e escalonamento pixelizado, não sprites de terceiros. A maquete ilustrada acrescenta detalhes de pintura, marcações, embalagem, iluminação e cabines ao galpão.
+
+Cada caminhão **de carga** na cidade surge ao concluir uma expedição real do simulador, com o mesmo ID e quantidade de volumes. Três novos destinos são locais e terminam em comércio/terminal fictício; os destinos regionais atravessam a vila e são marcados como saída regional, não entrega final. O painel acompanha trânsito, entregas locais e saídas, e permite seguir a última carga em trânsito. Percursos são esquemáticos e carros/pedestres/pássaros são ambientação sem física de colisão ou semáforo operacional. O estoque não é duplicado no trânsito: o registro da viagem é uma representação dos volumes expedidos. A cidade não é uma reprodução de Goiânia nem um sistema real de roteirização.
+
 ## Próximas etapas
 
 - Detalhar pedidos por SKU e unidade, composição de cargas e planejamento de capacidade.
