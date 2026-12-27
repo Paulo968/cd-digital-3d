@@ -57,3 +57,30 @@ assert(snapshot.minSeparation > 2.5, 'Simulated machine centers approached too c
 assert(snapshot.inventory.ok)
 delete snapshot.fleetState
 console.log('PASS: 24,000 fixed steps (20 simulated minutes)', snapshot)
+
+// Supervisor challenges affect stock, task availability and staffing, not just UI.
+const scenario=vm.runInContext(`(() => {
+ resetState();
+ const c=S.cells[0], a=c.aisles[1], r=a.r;
+ const run=seconds=>{for(let t=0;t<seconds;t+=.05){step(Math.min(.05,seconds-t));if(Math.round(t*20)%100===0&&!inventoryCheck(true).ok)throw Error('Scenario stock drift');}};
+ const ensure=(condition,msg)=>{if(!condition)throw Error(msg);};
+ run(4);ensure(requestMaintenance(a),'request maintenance');ensure(r.maintenance==='requested','request state');
+ const qid=blockQuality(a), q=S.quarantine.get(qid);ensure(qid&&q.p.status==='Q','quality hold');
+ ensure(!approveQuality(a),'cannot release without inspection');ensure(inspectQuality(a),'request inspection');ensure(!approveQuality(a),'cannot release early');
+ const loc=lookupWms(String(qid));ensure(loc?.p===q.p&&lookupWms(loc.location)?.p===q.p,'lookup ID and address');
+ urgentWave(c);ensure(c.aisles.reduce((n,v)=>n+v.urgent,0)===36,'urgent wave');
+ queueTrucks(c);ensure(c.queue===3,'truck arrival queue');
+ ensure(toggleReinforcement(c)&&toggleReinforcement(S.cells[1]),'allocate both operators');ensure(!toggleReinforcement(S.cells[2]),'pool limit');
+ togglePicking(c);const stoppedCount=c.picked;run(45);ensure(c.picked===stoppedCount,'picking pause effective');
+ ensure(lookupWms(String(qid))?.p.status==='Q','quality hold preserved during flow');ensure(approveQuality(a)&&q.p.status==='L','inspection approved');ensure(S.quarantine.size===0,'release removes hold');
+ while(r.maintenance==='requested'&&S.t<180)run(5);
+ ensure(r.maintenance==='stopped'&&!r.busy&&!r.load,'machine stops with no load');const xy=[r.x,r.y];run(15);ensure(xy[0]===r.x&&xy[1]===r.y&&!r.busy,'maintenance holds position');
+ ensure(startRepair(a),'repair starts');run(15);ensure(r.maintenance==='repairing','repair duration');run(16);ensure(!r.maintenance,'repair completion');
+ togglePicking(c);run(90);ensure(c.picked>stoppedCount,'picking resumed');ensure(c.aisles.reduce((n,v)=>n+v.urgent,0)<36,'urgent work progresses');
+ ensure(toggleReinforcement(c)&&S.boosts===1,'return operator');ensure(toggleReinforcement(S.cells[2])&&S.boosts===2,'reassign operator');
+ run(920);
+ ensure(c.queue===0,'extra truck queue drains');ensure(S.archive.size>0,'movement archive');const [id,arch]=S.archive.entries().next().value;ensure(lookupWms(String(id)).p===arch.p,'archived pallet searchable');
+ ensure(S.cells.every(c=>c.received>0&&c.picked>0&&c.shipped>0),'all sectors still run');ensure(inventoryCheck(true).ok,'final inventory conserved');
+ return {time:S.t,received:S.received,stored:S.stored,picked:S.picked,shipped:S.shipped,departures:S.departures,urgentRemaining:c.aisles.reduce((n,v)=>n+v.urgent,0),queue:c.queue,held:S.quarantine.size,poolUsed:S.boosts,archived:S.archive.size,inventory:inventoryCheck(true)};
+})()`,context)
+console.log('PASS: leadership scenarios, maintenance, quality, WMS, staffing and priority',scenario)
