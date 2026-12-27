@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "lint": "node scripts/verify-static.mjs",
-    "test": "node scripts/verify-distrito.mjs && node scripts/verify-vila.mjs && node scripts/verify-graphics.mjs && node scripts/verify-loads.mjs && node scripts/verify-machines.mjs",
+    "test": "node scripts/verify-distrito.mjs && node scripts/verify-vila.mjs && node scripts/verify-graphics.mjs && node scripts/verify-loads.mjs && node scripts/verify-machines.mjs && node scripts/verify-town.mjs",
     "build": "node scripts/build.mjs"
   }
 }
