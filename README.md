@@ -24,6 +24,23 @@ O planejamento usa uma origem por sugestão. Prioriza o picking com menor cobert
 
 Os limites podem ser configurados por endereço ou importados como colunas opcionais no CSV: `sku_picking`, `minimo_picking` e `maximo_picking`. Use saldos em unidades e converta caixas com o fator do material antes de importar. Cadastros anteriores continuam disponíveis. A referência para o gatilho abaixo do mínimo é o [reabastecimento planejado descrito pela SAP](https://learning.sap.com/courses/processes-in-sap-s-4hana-ewm/applying-replenishment-methods).
 
+### Vila do Palete — operação viva
+
+[Abrir a simulação fictícia](https://paulo968.github.io/cd-digital-3d/vila/) · interface independente do modo Operacional e Realista V2.
+
+A Vila do Palete é um ambiente isométrico 2,5D original, executado em Canvas no navegador, sem vídeo, dados de empresas reais, imagens de instalações ou dependência de serviços externos. O centro de distribuição, famílias de produtos e equipe são fictícios.
+
+- Frontal de entrada: retirada e depósito de paletes, com saída de ré da carroceria.
+- Transpaleteira elétrica: transporte horizontal entre staging e entrega à retrátil.
+- Retrátil: armazenagem em altura e reposição do nível 1 quando esvaziado.
+- Separação por demanda, conferência didática, consolidação de caixas e carregamento pela frontal de saída.
+- Giro e elevação interpolados; reservas de áreas de entrega e endereços; rastreamento de identidade e quantidade dos paletes.
+- Controle de turno, velocidade, onda de pedidos extra, pausa, reinício, zoom, câmera de acompanhamento e trajetos.
+
+O motor utiliza rotas dedicadas e regras sintéticas; não reproduz dimensões, produtividade, sistemas, protocolos de segurança ou layout de uma empresa. A reposição demonstra palete inteiro no endereço vazio, não se confunde com a política de mínimo/máximo do modo Operacional. Não é WMS, treinamento certificado, nem simulação física de colisões. Elementos decorativos fora do fluxo são cenográficos.
+
+Verificação isolada (sem instalar dependências): `node scripts/verify-vila.mjs`. O teste simula 30.000 passos fixos (20 minutos), verifica conservação de unidades e IDs únicos a cada passo, elevação, fluxo completo e distância mínima entre centros das máquinas no cenário. A distância entre centros é controle regressivo, não certificação de segurança.
+
 ### Realista V2
 
 É um ambiente independente do operacional. Nesta fase contém somente a primeira célula de recebimento:

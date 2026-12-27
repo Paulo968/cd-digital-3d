@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#edf3ee">
+<title>Vila do Palete · Operação viva</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#263b43;background:#edf3ee;font-synthesis:none;--ink:#263b43;--muted:#657779;--cream:#fffdf6;--line:#dce6df;--green:#197e69;--blue:#307ca8;--yellow:#f1be43;--orange:#dc733b}*{box-sizing:border-box}body{margin:0}button,a{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,a:focus-visible{outline:3px solid #168d81;outline-offset:3px}button{border:1px solid #d6e2db;background:#fffdf7;border-radius:10px;padding:9px 13px;font-weight:760;transition:background .15s,color .15s,transform .15s}button:hover{background:#e5f0e8}button:active{transform:translateY(1px)}button.active{background:#284e4b;border-color:#284e4b;color:#fff}.shell{max-width:1800px;margin:auto;padding:18px clamp(12px,2.5vw,35px) 22px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}.brand{display:flex;align-items:center;gap:11px}.logo{width:46px;height:46px;display:grid;place-items:center;background:#ffc963;border:2px solid #243d43;box-shadow:3px 3px 0 #243d43;border-radius:13px;font-size:26px}.brand h1{margin:0;font-size:clamp(21px,3vw,30px);font-weight:950;letter-spacing:-1.4px;line-height:1.03}.brand p{margin:4px 0 0;color:var(--muted);font-size:12px;font-weight:600}.back{font-size:12px;text-decoration:none;color:#45635d;font-weight:700;padding:9px 0;white-space:nowrap}.back:hover{text-decoration:underline}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.live{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:850;color:#287f65}.dot{width:9px;height:9px;background:#2bac77;border:2px solid #a7e0be;border-radius:50%;box-shadow:0 0 0 3px #d6eadb}.live.paused{color:#887235}.paused .dot{background:#bf9b55;box-shadow:none;border-color:#f1dba5}.controls{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.controls button{padding:8px 10px;font-size:12px}.speed{display:flex;gap:3px;background:#dce8df;padding:3px;border-radius:11px}.speed button{border:0;background:transparent;border-radius:8px;padding:6px 10px}.speed button.active{background:#263f40;color:white}.tabclock{font-variant-numeric:tabular-nums;color:#69817a;font-weight:750;margin-left:5px}.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:13px;align-items:start}.scene{position:relative;border:2px solid #263c43;border-radius:17px;overflow:hidden;background:#cfe5e8;box-shadow:4px 4px 0 #b1c5b9;isolation:isolate;min-width:0}.map-wrap{position:relative;height:clamp(480px,65vh,760px);min-height:420px}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas.drag{cursor:grabbing}.scene-info{position:absolute;top:13px;left:13px;pointer-events:none;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 80px)}.chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:850;background:#fffdf0ed;padding:7px 9px;border:1px solid #9aafa4;border-radius:8px;box-shadow:0 2px 0 #758e8933}.chip .pin{height:8px;width:8px;border-radius:50%;background:#27ac79}.map-tools{display:flex;flex-direction:column;gap:5px;position:absolute;right:10px;top:10px}.map-tools button{width:35px;height:35px;padding:0;background:#fffdf1f5;border:1.5px solid #384c50;font-size:19px;box-shadow:2px 2px 0 #304d4950}.map-tools button.active{background:#254e48}.legend{position:absolute;bottom:11px;left:11px;display:flex;gap:5px;flex-wrap:wrap;right:10px;pointer-events:none}.legend span{background:#fffdf0e8;border:1px solid #8da7a0;border-radius:6px;padding:5px 7px;font-size:10px;font-weight:750;display:flex;align-items:center;gap:5px}.swatch{display:block;width:10px;height:10px;border:1px solid #455b5c;border-radius:2px}.scene-footer{display:flex;justify-content:space-between;align-items:center;gap:9px;background:#fffdf6;padding:9px 12px;border-top:1px solid #839d96;font-size:11px;color:#66766c;font-weight:650}.scene-footer button{font-size:10px;padding:5px 8px}.panel{display:flex;flex-direction:column;gap:10px}.card{background:#fffdf7;border:1px solid #d6e3dc;border-radius:13px;padding:13px;box-shadow:0 2px 0 #cbdad0}.card h2{font-size:13px;margin:0 0 9px;font-weight:900;letter-spacing:.1px;color:#3c5551}.kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px}.kpi{padding:9px 9px 8px;background:#eef5ed;border-radius:8px;min-width:0}.kpi strong{display:block;font-size:24px;font-weight:950;letter-spacing:-1px;color:#244843;line-height:1.15;font-variant-numeric:tabular-nums}.kpi small{font-weight:700;color:#698078;font-size:10px}.kpi.emph{background:#ffedb8}.kpi.emph strong{color:#78551b}.fleet{display:flex;flex-direction:column;gap:5px}.unit{width:100%;display:grid;grid-template-columns:29px minmax(0,1fr) auto;gap:8px;text-align:left;align-items:center;border:1px solid #e6e9df;background:#faf9f0;border-radius:9px;padding:7px 8px}.unit.active{background:#e6f1eb;border:1px solid #70b6a4;color:#263b43}.unit .pic{width:29px;height:29px;border:1px solid #33464b;border-radius:7px;display:grid;place-items:center;font-weight:950;font-size:10px;color:#fff}.unit strong{display:block;font-size:11px;white-space:nowrap}.unit small{font-size:10px;display:block;font-weight:600;color:#617673;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}.unit .light{width:7px;height:7px;border-radius:50%;background:#b8c6bd}.unit .light.busy{background:#27a975}.stock-row{display:grid;grid-template-columns:1fr 55px 34px;gap:7px;align-items:center;font-size:10px;font-weight:750;margin:8px 0}.stock-track{height:8px;border-radius:4px;background:#e7e9df;overflow:hidden}.stock-track i{display:block;height:100%;background:#30a780;transition:width .25s}.stock-row b{text-align:right;font-variant-numeric:tabular-nums}.stock-row.low i{background:#e9ad43}.event-list{display:flex;flex-direction:column;gap:6px;max-height:139px;overflow:auto}.event{display:flex;align-items:start;gap:7px;font-size:11px;color:#4f625d;line-height:1.35}.event time{color:#8a9d94;font-weight:750;font-size:10px;white-space:nowrap}.event span{overflow-wrap:anywhere}.event:first-child span{font-weight:800;color:#31564c}.note{font-size:11px;line-height:1.5;color:#758579;margin:12px 0 0}.details{background:#fff7d7;border:1px solid #e5d29b;padding:10px;border-radius:9px;margin-top:9px;font-size:11px;line-height:1.4}.detail-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.details strong{font-size:12px}.details button{padding:5px 8px;font-size:10px}.people{display:flex;gap:7px}.person{flex:1;border:1px solid #e8e6db;border-radius:9px;background:#faf9f1;padding:8px 6px;font-size:10px;text-align:left;min-width:0;display:flex;align-items:center;gap:7px}.avatar{width:29px;height:29px;border-radius:50%;border:1.5px solid #33464b;display:grid;place-items:center;font-size:15px;flex-shrink:0;background:#ffcd78;overflow:hidden;background-size:cover}.person strong{display:block;font-size:11px}.person small{display:block;font-size:9px;font-weight:600;color:#758579}.person.active{background:#e6f1eb;color:#263b43;border-color:#70b6a4}.muted{color:#7d9086}.pill-warn{color:#936827}.mobile-only{display:none}.scene:fullscreen{border:0;border-radius:0;background:#cfe5e8}.scene:fullscreen .map-wrap{height:calc(100vh - 37px)}.mobile-full{position:fixed;inset:0;z-index:100;border:0;border-radius:0}.mobile-full .map-wrap{height:calc(100dvh - 40px)}
+@media(max-width:1080px){.main{grid-template-columns:minmax(0,1fr) 255px}.card{padding:10px}.map-wrap{height:62vh;min-height:440px}.kpi strong{font-size:22px}}@media(max-width:780px){.shell{padding:12px 10px 20px}.top{gap:8px;margin-bottom:12px}.logo{width:39px;height:39px;font-size:22px}.brand h1{font-size:23px}.brand p{font-size:10px}.back{font-size:10px}.main{grid-template-columns:1fr}.map-wrap{height:61vh;min-height:325px;max-height:650px}.toolbar{gap:7px}.controls{gap:4px}.controls button{font-size:11px;padding:7px 8px}.speed button{padding:6px 9px}.panel{display:grid;grid-template-columns:1fr 1fr;gap:8px}.panel .wide{grid-column:1/-1}.card{padding:10px}.legend span{font-size:9px;padding:4px 5px}.scene-info{top:10px;left:9px}.chip{font-size:10px;padding:5px 6px}.scene-footer{font-size:10px;padding:8px}.desktop-only{display:none}.mobile-only{display:inline}.panel .fleet-card{grid-column:1/-1}.fleet{display:grid;grid-template-columns:1fr 1fr}.kpi{padding:7px}.kpi strong{font-size:24px}}@media(max-width:390px){.brand p{max-width:200px}.panel{grid-template-columns:1fr}.fleet{display:flex}.map-wrap{height:57vh}.legend{gap:3px}.legend span{font-size:8px}.scene-footer{font-size:9px}.brand h1{font-size:21px}.back{white-space:normal;text-align:right}.controls button{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="shell"><header class="top"><div class="brand"><div class="logo" aria-hidden="true">📦</div><div><h1>Vila do Palete</h1><p>Centro de distribuição fictício · Operação viva</p></div></div><a class="back" href="../">← CD Digital 3D</a></header>
+<div class="toolbar"><div class="live" id="live"><i class="dot"></i><span id="liveText">Turno em operação</span><span class="tabclock" id="clock">06:00:00</span></div><div class="controls"><button id="pause" type="button" aria-pressed="false">Ⅱ Pausar</button><div class="speed" aria-label="Velocidade"><button data-speed="1" class="active">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button><button data-speed="8">8×</button></div><button id="wave">+ Onda de pedidos</button><button id="reset">↻ Reiniciar</button></div></div>
+<main class="main"><section class="scene" id="scene" aria-label="Mapa interativo do centro de distribuição"><div class="map-wrap" id="mapWrap"><canvas id="map" aria-label="Simulação isométrica. Use as setas para mover a câmera, mais ou menos para aproximar e os botões da equipe para acompanhar as máquinas e personagens." tabindex="0"></canvas><div class="scene-info"><span class="chip"><i class="pin"></i> CD HORIZONTE</span><span class="chip" id="cameraStatus">Visão geral</span></div><div class="map-tools"><button id="zoomIn" aria-label="Aproximar">+</button><button id="zoomOut" aria-label="Afastar">−</button><button id="home" aria-label="Enquadrar mapa" title="Enquadrar mapa">⌂</button><button id="routes" aria-label="Mostrar trajetos" aria-pressed="false" title="Mostrar trajetos">↝</button><button id="fs" aria-label="Tela cheia" title="Tela cheia">⛶</button></div><div class="legend"><span><i class="swatch" style="background:#e97d46"></i> Frontal</span><span><i class="swatch" style="background:#47a6d4"></i> Retrátil</span><span><i class="swatch" style="background:#f7c544"></i> Transpaleteira</span><span><i class="swatch" style="background:#408e78"></i> Pedestres</span></div></div><div class="scene-footer"><span>Arraste para mover · <span class="desktop-only">Scroll / </span>+ / − para zoom · Toque em uma máquina</span><button id="followToggle" aria-pressed="false">Acompanhar seleção</button></div></section>
+<aside class="panel"><div class="card"><h2>Indicadores do turno</h2><div class="kpis"><div class="kpi"><strong id="received">0</strong><small>Paletes recebidos</small></div><div class="kpi"><strong id="stored">0</strong><small>Armazenagens</small></div><div class="kpi"><strong id="picked">0</strong><small>Caixas separadas</small></div><div class="kpi emph"><strong id="shipped">0</strong><small>Paletes expedidos</small></div></div></div>
+<div class="card fleet-card"><h2>Equipamentos</h2><div class="fleet" id="fleet"></div><div class="details" id="details"><div class="detail-row"><strong id="detailTitle">Operação integrada</strong><button id="focus">Localizar</button></div><div id="detailText">Selecione uma máquina para acompanhar sua tarefa.</div></div></div>
+<div class="card"><h2>Picking · unidades no nível 1</h2><div id="stock"></div><div style="display:flex;justify-content:space-between;font-size:10px;color:#697e72;font-weight:750;margin-top:9px"><span id="backlog">Pedidos: 0</span><span id="replen">Reposições: 0</span></div></div>
+<div class="card"><h2>Equipe fictícia</h2><div class="people"><button class="person" data-person="supervisor"><span class="avatar" id="avatar-nando" aria-hidden="true"></span><span><strong>Nando</strong><small>Supervisor</small></span></button><button class="person" data-person="manager"><span class="avatar" id="avatar-bia" style="background:#b2d5e7" aria-hidden="true"></span><span><strong>Bia</strong><small>Gerente</small></span></button></div></div>
+<div class="card wide"><h2>Diário de operação</h2><div class="event-list" id="events" aria-live="off"></div></div></aside></main><p class="note">Cenário, produtos, endereços, equipe e indicadores fictícios. Motor didático com pistas e estoque simplificados; elementos cenográficos não entram no inventário. Não representa uma instalação real nem um WMS de produção.</p></div>
+<script>
+'use strict';
+// Motor determinístico, independente da aplicação principal. Nenhuma fotografia, marca ou dado operacional real.
+const $=id=>document.getElementById(id), canvas=$('map'),ctx=canvas.getContext('2d');
+const TAU=Math.PI*2, NORTH=-Math.PI/2,WEST=Math.PI,EAST=0,SOUTH=Math.PI/2,O=1.35,STAGE={x:8.0,y:7.6,z:0},HAND={x:14.0,y:7.6,z:0},SHIP={x:35.2,y:6.7,z:0};
+const SKUS=[{key:'LUME',name:'Lume',color:'#dd7650'},{key:'BRISA',name:'Brisa',color:'#9979cd'},{key:'PULSO',name:'Pulso',color:'#35a7a1'}];
+const COL={ink:'#35464c',floor:'#d9ddd0',beam:'#df7c3d',rack:'#397ba3',orange:'#e67e47',blue:'#47a6d4',yellow:'#f4c344',green:'#4a9981',pallet:'#a97b49'};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),angleDiff=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),ease=t=>t*t*(3-2*t);
+let S, selected=null,follow=false,routes=false,speed=1,paused=false,frame=0;const camera={zoom:1,panX:0,panY:0,focus:null};
+function makePallet(sku,units=24){return {id:++S.serial,sku,units};}
+function stamp(t=S.t){let seconds=Math.floor(t)+21600;return [Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60].map(v=>String(v).padStart(2,'0')).join(':');}
+function log(m){S.events.unshift({t:stamp(),m});if(S.events.length>45)S.events.pop();}
+function vehicle(id,name,color,type,x,y,a){return {id,name,color,type,x,y,a,lift:0,load:null,steps:[],step:null,task:'Aguardando tarefa',busy:false,moved:0};}
+function person(id,name,role,x,y,color,skin,hair){return {id,name,role,x,y,color,skin,hair,a:0,steps:[],step:null,busy:false,task:'Percorrendo área segura',carry:0,walk:0,cycle:0};}
+function resetState(){
+ S={t:0,serial:0,events:[],received:0,stored:0,picked:0,shipped:0,replen:0,dispatchedUnits:0,spawnedUnits:0,initialUnits:0,orders:[10,10,10],stage:null,hand:null,ship:null,stageLock:false,handLock:false,shipLock:false,packed:[],packTime:0,truckIn:{offset:0,mode:'docked',cargo:[],timer:0},truckOut:{offset:0,mode:'docked',cargo:[],timer:0},bays:[],fleet:[],people:[],waveAt:26,inductionAt:0,rr:0};
+ for(let i=0;i<6;i++){
+   const sku=i%3,x=17.3+i*2.12,b={i,x,sku,reserved:false,slots:[null,null,null,null,null],z:[0.12,1.75,3.42,5.09,6.76]};
+   b.slots[0]=makePallet(sku,i===0?4:i===1?8:16);b.slots[1]=makePallet(sku);b.slots[2]=makePallet(sku);if(i%2===0)b.slots[3]=makePallet(sku);
+   S.bays.push(b);for(const p of b.slots)if(p)S.initialUnits+=p.units;
+ }
+ S.fleet=[vehicle('F01','Frontal · Recebimento',COL.orange,'front',6.55,4.6,WEST),vehicle('T01','Transpaleteira',COL.yellow,'trans',11.2,7.6,WEST),vehicle('R01','Retrátil · Altura',COL.blue,'reach',16.05,7.6,WEST),vehicle('F02','Frontal · Expedição',COL.orange,'front',38.05,6.7,WEST)];
+ S.people=[person('supervisor','Nando','Supervisor',7,16.8,'#d98558','#f2ba83','#674333'),person('manager','Bia','Gerente',31.7,17.05,'#9776ba','#b87c52','#49364e'),person('picker0','Lia','Separação',31.3,2.30,'#efb848','#e3a57a','#5e3840'),person('picker1','Theo','Separação',32.5,2.94,'#4cb194','#966548','#303b40'),person('packer','Ari','Conferência',34.2,3.2,'#5c91be','#ecbd91','#5d433e')];
+ spawnIn();log('Turno iniciado. Solicitações atendidas por estoque e disponibilidade.');
+ selected=null;follow=false;camera.focus=null;camera.zoom=1;camera.panX=0;camera.panY=0;updateUI();
+}
+function spawnIn(){S.truckIn.cargo=[4.4,3.15,1.8].map((x,i)=>{const p=makePallet((S.rr+i)%3);S.spawnedUnits+=p.units;return{x,y:4.6,p};});S.rr=(S.rr+1)%3;}
+// Ações exclusivas por equipamento. Interpolação de deslocamento e giro, sem saltos entre pontos.
+const mv=(x,y,reverse=false,rate)=>({kind:'move',x,y,reverse,rate}),turn=a=>({kind:'turn',a}),lift=(z,rate=1.7)=>({kind:'lift',z,rate}),act=(duration,onEnd,label)=>({kind:'act',duration,onEnd,label});
+function assign(e,task,steps,done){e.task=task;e.steps=steps;e.step=null;e.busy=true;e.done=done;}
+function beginStep(e,s){s.elapsed=0;s.startX=e.x;s.startY=e.y;s.startA=e.a;s.startLift=e.lift;
+ if(s.kind==='move'){
+   const d=dist(e,s);s.a=d>.001?Math.atan2(s.y-e.y,s.x-e.x)+(s.reverse?Math.PI:0):e.a;s.delta=angleDiff(e.a,s.a);s.turnTime=Math.abs(s.delta)/(e.type==='reach'?2.0:2.6);s.travelTime=d/(s.rate|| (e.role?2.6:e.type==='trans'?2.8:2.25));s.duration=s.turnTime+s.travelTime;
+ }else if(s.kind==='turn'){s.delta=angleDiff(e.a,s.a);s.duration=Math.abs(s.delta)/2.5;}
+ else if(s.kind==='lift'){s.duration=Math.abs(s.z-e.lift)/s.rate;}
+ return s;
+}
+function advance(e,dt){let left=dt,guard=0;
+ while(e.busy&&left>1e-8&&guard++<40){
+  if(!e.step){if(!e.steps.length){e.busy=false;e.task='Aguardando tarefa';const done=e.done;e.done=null;if(done)done();break;}e.step=beginStep(e,e.steps.shift());}
+  const s=e.step,used=Math.min(left,Math.max(0,s.duration-s.elapsed));s.elapsed+=used;left-=used;const tt=s.duration?clamp(s.elapsed/s.duration,0,1):1;
+  if(s.kind==='move'){
+   const rot=s.turnTime?clamp(s.elapsed/s.turnTime,0,1):1;e.a=s.startA+s.delta*ease(rot);
+   const t=s.travelTime?clamp((s.elapsed-s.turnTime)/s.travelTime,0,1):1;const u=ease(t);e.x=lerp(s.startX,s.x,u);e.y=lerp(s.startY,s.y,u);if(e.role)e.walk+=used*(t>0&&t<1?10:0);
+  }else if(s.kind==='turn')e.a=s.startA+s.delta*ease(tt);
+  else if(s.kind==='lift')e.lift=lerp(s.startLift,s.z,ease(tt));
+  if(s.elapsed>=s.duration-1e-7){if(s.onEnd)s.onEnd();e.step=null;}
+ }
+}
+function frontInbound(){const e=S.fleet[0];if(e.busy||S.stage||S.stageLock||S.truckIn.mode!=='docked'||!S.truckIn.cargo.length)return;
+ const q=S.truckIn.cargo[0];S.stageLock=true;
+ assign(e,'Descarregando caminhão',[
+   mv(6.3,4.6),lift(.20),mv(q.x+O,4.6),act(.35,()=>{e.load=q.p;S.truckIn.cargo.shift();}),mv(8,4.6,true),turn(SOUTH),mv(8,STAGE.y-O),lift(0),act(.3,()=>{S.stage=e.load;e.load=null;S.received++;log(`F01 · palete ${S.stage.id} descarregado no staging.`);}),mv(8,5.1,true),mv(6.55,5.1),mv(6.55,4.6),turn(WEST)
+ ],()=>{S.stageLock=false;});
+}
+function transfer(){const e=S.fleet[1];if(e.busy||!S.stage||S.stageLock||S.hand||S.handLock)return;
+ S.stageLock=true;S.handLock=true;assign(e,'Transferindo palete à reserva',[
+  mv(STAGE.x+O,STAGE.y),act(.25,()=>{e.load=S.stage;S.stage=null;}),lift(.10),mv(11.35,7.6,true),turn(EAST),mv(HAND.x-O,HAND.y),lift(0),act(.3,()=>{S.hand=e.load;e.load=null;log(`T01 · palete ${S.hand.id} entregue à retrátil.`);}),mv(11.2,7.6,true),turn(WEST)
+ ],()=>{S.stageLock=false;S.handLock=false;});
+}
+function rackMove(e,b,level,loading){const z=b.z[level], y=4.68;return [mv(b.x,7.6),turn(NORTH),lift(z),mv(b.x,y+O),act(.35,()=>{if(loading){e.load=b.slots[level];b.slots[level]=null;}else{b.slots[level]=e.load;e.load=null;}}),mv(b.x,7.6,true),lift(0)];}
+function reach(){const e=S.fleet[2];if(e.busy)return;
+ const need=S.bays.find(b=>!b.reserved&&!b.slots[0]&&b.slots.slice(1).some(Boolean));
+ if(need){let level=need.slots.findIndex((p,i)=>i>0&&p);need.reserved=true;
+   assign(e,`Reabastecendo nível 1 · ${SKUS[need.sku].name}`,[...rackMove(e,need,level,true),...rackMove(e,need,0,false),act(.01,()=>{S.replen++;log(`R01 · nível 1 reabastecido: ${SKUS[need.sku].name}.`);})],()=>{need.reserved=false;});return;}
+ if(!S.hand||S.handLock)return;const p=S.hand;
+ let dest=S.bays.filter(b=>b.sku===p.sku&&!b.reserved&&b.slots.slice(1).some(x=>!x)).sort((a,b)=>a.slots.filter(Boolean).length-b.slots.filter(Boolean).length)[0];if(!dest)return;const level=dest.slots.findIndex((x,i)=>i>0&&!x);S.handLock=true;dest.reserved=true;
+ assign(e,`Armazenando ${SKUS[p.sku].name} · N${level+1}`,[mv(HAND.x+O,HAND.y),act(.3,()=>{e.load=S.hand;S.hand=null;}),lift(.12),mv(16.5,7.6,true),...rackMove(e,dest,level,false),act(.01,()=>{S.stored++;log(`R01 · armazenagem ${SKUS[p.sku].name}, nível ${level+1}.`);})],()=>{S.handLock=false;dest.reserved=false;});
+}
+function picker(e){if(e.busy)return;
+ const lane=e.id==='picker0'?2.30:2.94;
+ const candidates=S.bays.filter(b=>!b.reserved&&b.slots[0]&&b.slots[0].units>=4&&S.orders[b.sku]>0);if(!candidates.length){e.task='Aguardando estoque/pedido';return;}
+ candidates.sort((a,b)=>a.slots[0].units-b.slots[0].units);const b=candidates[0];b.reserved=true;S.orders[b.sku]--;e.carry=0;
+ assign(e,`Separando ${SKUS[b.sku].name}`, [mv(b.x,lane,false,3.2),act(.65,()=>{b.slots[0].units-=4;e.carry=4;e.carrySku=b.sku;if(b.slots[0].units===0)b.slots[0]=null;b.reserved=false;S.picked++;}),mv(31.6,lane,false,3.2),act(.6,()=>{S.packed.push({sku:e.carrySku,units:e.carry,startAt:S.t,readyAt:S.t+5.5});e.carry=0;log(`${e.name} · caixa entregue à conferência.`);}),mv(e.id==='picker0'?31.3:32.5,lane)],()=>{});
+}
+function packing(){if(S.ship||S.shipLock)return;const ready=S.packed.filter(p=>p.readyAt<=S.t);if(ready.length<3)return;
+ // Palete misto de três caixas conferidas. Unidades mantidas no balanço do motor.
+ const batch=ready.slice(0,3);S.packed=S.packed.filter(p=>!batch.includes(p));const p=makePallet(-1,batch.reduce((n,b)=>n+b.units,0));p.boxes=batch.map(b=>b.sku);S.ship=p;log(`Conferência · palete ${p.id} consolidado (3 caixas).`);
+}
+function outbound(){const e=S.fleet[3],t=S.truckOut;if(e.busy||!S.ship||S.shipLock||t.mode!=='docked'||t.cargo.length>=3)return;
+ const destX=[44.1,42.85,41.6][t.cargo.length];S.shipLock=true;
+ assign(e,'Carregando caminhão de saída',[mv(SHIP.x+O,SHIP.y),act(.3,()=>{e.load=S.ship;S.ship=null;}),lift(.15),mv(38.2,6.7,true),turn(EAST),lift(.20),mv(destX-O,6.7),act(.3,()=>{t.cargo.push({x:destX,y:6.7,p:e.load});e.load=null;log(`F02 · palete carregado no caminhão de saída.`);}),mv(38.05,6.7,true),lift(0),turn(WEST)],()=>{S.shipLock=false;});
+}
+function trucks(dt){for(const [side,t] of [['in',S.truckIn],['out',S.truckOut]]){const sign=side==='in'?-1:1, e=side==='in'?S.fleet[0]:S.fleet[3];
+ if(t.mode==='docked'&&!e.busy&&((side==='in'&&!t.cargo.length)||(side==='out'&&t.cargo.length===3))){t.mode='depart';t.timer=0;}
+ if(t.mode==='depart'){t.timer+=dt;t.offset=sign*18*ease(clamp(t.timer/7,0,1));if(t.timer>=7){if(side==='out'){S.shipped+=t.cargo.length;S.dispatchedUnits+=t.cargo.reduce((n,q)=>n+q.p.units,0);t.cargo=[];log('Expedição · caminhão despachado, 3 paletes.');}t.mode='away';t.timer=0;}}
+ else if(t.mode==='away'){t.timer+=dt;if(t.timer>=2){if(side==='in')spawnIn();t.mode='arrive';t.timer=0;}}
+ else if(t.mode==='arrive'){t.timer+=dt;t.offset=sign*18*(1-ease(clamp(t.timer/7,0,1)));if(t.timer>=7){t.offset=0;t.mode='docked';log(side==='in'?'Recebimento · novo caminhão na doca.':'Expedição · nova carreta na doca.');}}
+ }}
+function patrol(e){if(e.busy)return;const sup=e.id==='supervisor';let next=e.cycle++%3;const path=sup?[[11,16.8],[22,16.8],[7,16.8]]:[[33.5,17.05],[26.0,17.05],[31.7,17.05]];assign(e,sup?'Acompanhando fluxo e segurança':'Acompanhando metas do turno',[mv(...path[next],false,1.8),act(1.7,()=>{})],()=>{});}
+function step(dt){S.t+=dt;trucks(dt);for(const e of S.fleet)advance(e,dt);for(const e of S.people)advance(e,dt);frontInbound();transfer();reach();for(const e of S.people)if(e.id.startsWith('picker'))picker(e);else if(e.id==='supervisor'||e.id==='manager')patrol(e);packing();outbound();if(S.t>=S.waveAt){S.waveAt+=26;S.orders[S.rr%3]+=3;S.orders[(S.rr+1)%3]+=2;log(`Bia · nova onda liberada; ${S.orders.reduce((a,b)=>a+b,0)} caixas aguardando separação.`);}}
+function inventoryCheck(){let n=0;const add=p=>{if(p)n+=p.units;};for(const b of S.bays)for(const p of b.slots)add(p);for(const e of S.fleet)add(e.load);add(S.stage);add(S.hand);add(S.ship);for(const p of S.packed)n+=p.units;for(const p of S.people)n+=p.carry;for(const t of [S.truckIn,S.truckOut])for(const q of t.cargo)add(q.p);return {present:n,expected:S.initialUnits+S.spawnedUnits-S.dispatchedUnits,ok:n===S.initialUnits+S.spawnedUnits-S.dispatchedUnits};}
+// Ilustração isométrica vetorial no Canvas, desenhada em tempo real em vez de vídeo.
+let W=0,H=0,DPR=1,scale=1,ox=0,oy=0,hit=[];
+const C=.92,V=.43,Z=.99;
+function project(x,y,z=0){return {x:ox+(x-y)*scale*C,y:oy+(x+y)*scale*V-z*scale*Z};}
+function P(x,y,z=0){return project(x,y,z)}
+function plane(x,y,w,d,z=0){return [P(x,y,z),P(x+w,y,z),P(x+w,y+d,z),P(x,y+d,z)];}
+function poly(points,fill,stroke=COL.ink,weight=1){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=weight;ctx.stroke()}}
+function line(points,color,width=1,dashes){ctx.save();ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';if(dashes)ctx.setLineDash(dashes);ctx.stroke();ctx.restore()}
+const shadeCache=new Map();function shade(c,n){if(!c.startsWith('#')||c.length!==7)return c;let k=c+n;let q=shadeCache.get(k);if(q)return q;const v=parseInt(c.slice(1),16);q='#'+[v>>16,(v>>8)&255,v&255].map(x=>clamp(Math.round(x+n),0,255).toString(16).padStart(2,'0')).join('');shadeCache.set(k,q);return q;}
+function block(x,y,z,w,d,h,c,stroke=COL.ink){if(w<=0||d<=0||h<=0)return;let t=plane(x,y,w,d,z+h),b=plane(x,y,w,d,z);poly([b[1],b[2],t[2],t[1]],shade(c,-25),stroke,.65);poly([b[2],b[3],t[3],t[2]],shade(c,-10),stroke,.65);poly(t,shade(c,16),stroke,.65);}
+function orient(e,f,s,z,l,w,h,c,stroke=COL.ink){if(h<=0)return;let a=e.a,F={x:Math.cos(a),y:Math.sin(a)},Q={x:-F.y,y:F.x};let corners=[[f,s],[f+l,s],[f+l,s+w],[f,s+w]].map(([i,j])=>({x:e.x+i*F.x+j*Q.x,y:e.y+i*F.y+j*Q.y}));let b=corners.map(p=>P(p.x,p.y,z)),t=corners.map(p=>P(p.x,p.y,z+h));for(let i=0;i<4;i++){let j=(i+1)%4,dx=corners[j].x-corners[i].x,dy=corners[j].y-corners[i].y;if(dy-dx>0.0001)poly([b[i],b[j],t[j],t[i]],shade(c,i%2?-20:-8),stroke,.75)}poly(t,shade(c,13),stroke,.75);}
+function oval(p,rx,ry,fill,stroke=null,w=1){ctx.beginPath();ctx.ellipse(p.x,p.y,Math.max(.01,rx),Math.max(.01,ry),0,0,TAU);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke()}}
+function disk(x,y,z,r,fill,stroke=null){oval(P(x,y,z),r*scale,r*scale*.45,fill,stroke,.7)}
+function textAt(s,p,size=12,color=COL.ink,align='center',weight=800){ctx.font=`${weight} ${size}px sans-serif`;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(s,p.x,p.y)}
+function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
+function sign(text,x,y,z,color='#315b5d',small=false){const p=P(x,y,z),size=clamp(scale*(small?.56:.72),9,16),h=size+8;ctx.font=`900 ${size}px sans-serif`;const w=ctx.measureText(text).width+14;roundRect(p.x-w/2,p.y-h/2,w,h,5,color,'#35494b');textAt(text,p,size,'#fffdf4');}
+function label(text,x,y,z,color='#315b5d'){if(scale<8)return;const p=P(x,y,z);const size=clamp(scale*.60,8,14);ctx.font=`800 ${size}px sans-serif`;const width=ctx.measureText(text).width+10;roundRect(p.x-width/2,p.y-8,width,16,5,'#fffaf0dd',color);textAt(text,p,size,color);}
+function arrow(x,y,a,len=1.35,color='#fffdf4'){const v={x:Math.cos(a),y:Math.sin(a)},n={x:-v.y,y:v.x};const to=(f,s)=>P(x+f*v.x+s*n.x,y+f*v.y+s*n.y,.03);poly([to(-len/2,-.15),to(len*.08,-.15),to(len*.08,-.36),to(len*.5,0),to(len*.08,.36),to(len*.08,.15),to(-len/2,.15)],color,null);}
+function linesOnFloor(x1,y1,x2,y2,c,width=.08,dash=false){line([P(x1,y1,.025),P(x2,y2,.025)],c,Math.max(1,width*scale),dash?[scale*.65,scale*.48]:undefined);}
+function boxMark(x,y,w,d,color='#f0bc3b',bg='#d4cdbd'){poly(plane(x,y,w,d,.018),bg,color,Math.max(1.2,scale*.1));}
+function safetyRail(x1,y1,x2,y2){const len=Math.hypot(x2-x1,y2-y1);const n=Math.max(1,Math.ceil(len/1.6));for(let i=0;i<n;i++){let a=i/n,b=(i+1)/n,xa=lerp(x1,x2,a),ya=lerp(y1,y2,a),xb=lerp(x1,x2,b),yb=lerp(y1,y2,b);let cx=(xa+xb)/2,cy=(ya+yb)/2;queue(cx,cy,()=>{for(let z of [.45,.91])line([P(xa,ya,z),P(xb,yb,z)],'#a3772e',Math.max(2,scale*.14));for(let z of [.48,.94])line([P(xa,ya,z),P(xb,yb,z)],'#f4c74c',Math.max(1,scale*.11));block(xa-.06,ya-.06,0,.12,.12,1.08,'#eebd43');if(i===n-1)block(xb-.06,yb-.06,0,.12,.12,1.08,'#eebd43');});}}
+function stripeCrossing(x,y,w,d){for(let i=0;i<6;i++)poly(plane(x+i*w/6,y,w/12,d,.038),'#f8f8ef',null)}
+function background(){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#c9e8eb');g.addColorStop(.7,'#e7efdf');g.addColorStop(1,'#d6e8c9');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.save();ctx.globalAlpha=.6;for(const [x,y,rx] of [[.08,.11,70],[.57,.1,92],[.91,.25,74]]){oval({x:x*W,y:y*H},rx,rx*.24,'#fffdf2');oval({x:x*W-rx*.37,y:y*H-7},rx*.36,rx*.24,'#fffdf2');oval({x:x*W+rx*.18,y:y*H-11},rx*.35,rx*.2,'#fffdf2');}ctx.restore();}
+let things=[];function queue(x,y,fn,depthOffset=0){things.push({d:x+y+depthOffset,fn});}
+function tree(x,y){queue(x,y,()=>{disk(x,y,0,1.3,'#a7caa5');block(x-.11,y-.11,0,.22,.22,1.3,'#8e6947');let p=P(x,y,2.0);oval(p,scale*.80,scale*1.0,'#63a775',COL.ink,.75);oval({x:p.x-scale*.28,y:p.y-scale*.16},scale*.51,scale*.62,'#8dc487',null);});}
+function turf(x,y,w,d){poly(plane(x,y,w,d,-.28),'#a8c99a','#809f83',.6)}
+function floor(){poly(plane(-7,-2,56,25,-.38),'#a7b7a6',null);poly(plane(-5,-.6,53,22,-.23),'#778d87','#526a68',1.2);block(0,0,-.26,40.5,19.5,.26,'#d6d8ca','#35494b');
+ // Apron and factory floor with marked routes, not an exact real facility.
+ poly(plane(-6.4,2.8,6.4,3.6,-.01),'#889b93','#526d69');poly(plane(40.5,5.05,7.7,3.3,-.01),'#889b93','#526d69');
+ for(let x=0;x<=40.4;x+=4)linesOnFloor(x,0,x,19.5,'#bfc6b9',.025);for(let y=0;y<=19.5;y+=3.8)linesOnFloor(0,y,40.5,y,'#bfc6b9',.025);
+ poly(plane(0,3.05,13.9,6.15,.01),'#d9d3bd',null);poly(plane(14.5,5.9,15.8,3.25,.02),'#c5c9bc',null);poly(plane(29.8,5.3,10.4,3.4,.02),'#d2cbbb',null);
+ // Pedestrian corridors behind the active racks and in front of warehouse.
+ poly(plane(14.9,1.98,23.4,1.22,.035),'#539a83','#357869',.8);poly(plane(0.6,15.72,39.1,2.05,.03),'#4b927b','#34745f',.8);
+ linesOnFloor(.7,15.82,39.6,15.82,'#f6f1df',.09);linesOnFloor(.7,17.67,39.6,17.67,'#f6f1df',.09);linesOnFloor(15,2.02,38,2.02,'#f9f1dc',.08);linesOnFloor(15,3.15,38,3.15,'#f9f1dc',.08);
+ for(let x=2;x<38;x+=4.1)arrow(x,13.65,EAST,1.25);for(let x=15.8;x<30;x+=2.5)arrow(x,8.65,EAST,1.0,'#eef2e4');for(let x=31.3;x<39;x+=2.5)arrow(x,7.95,EAST,1.0);linesOnFloor(0.7,14.55,39.7,14.55,'#fffdf0',.08,true);linesOnFloor(14.5,7.6,29.7,7.6,'#f5f4e8',.06,true);
+ boxMark(STAGE.x-.85,STAGE.y-.85,1.7,1.7,'#e9b833','#c5b9a6');boxMark(HAND.x-.85,HAND.y-.85,1.7,1.7,'#f4c343','#c0b6a2');boxMark(SHIP.x-.85,SHIP.y-.85,1.7,1.7,'#f4c343','#c5b9a6');
+ for(let i=0;i<4;i++)boxMark(2+i*1.8,10.1,1.45,1.36,'#e9bc43','#d2cbb8');for(let i=0;i<4;i++)boxMark(31+i*1.8,10.1,1.45,1.35,'#e9bc43','#d2cbb8');
+ stripeCrossing(10.5,15.65,2.0,2.23);stripeCrossing(29.1,15.65,2.0,2.23);arrow(4.8,16.72,EAST,1.05,'#e6f3e6');arrow(28.0,16.72,WEST,1.1,'#e6f3e6');
+ for(let x=1;x<39;x+=9.5)safetyRail(x,15.5,Math.min(x+7.1,39),15.5);
+ // Fences separate people from machine lanes at the back of picking.
+ safetyRail(16,1.90,29.6,1.90);safetyRail(30.2,3.25,31,3.25);safetyRail(31.7,3.9,32.5,3.9);safetyRail(35.85,3.9,38.6,3.9);
+ // Road-side trees and planters.
+ turf(-4.4,11.5,3.2,8.5);turf(41.5,11.9,4.5,7.0);tree(-3.2,14);tree(-3.4,18);tree(43,13.4);tree(44.4,17.5);
+ // Cutaway warehouse envelope. Roof omitted intentionally for visibility.
+ const rear0=P(0,0,0),rear1=P(40.5,0,0),rearT0=P(0,0,8.8),rearT1=P(40.5,0,8.8);poly([rear0,rear1,rearT1,rearT0],'#d1e2dc','#577c7c',1.3);
+ for(let x=0;x<=40.5;x+=3.6){block(x,0,0,.13,.17,8.8,'#809e9e','#617e7e');if(x<38)poly([P(x+.5,.17,7.3),P(x+2.9,.17,7.3),P(x+2.9,.17,8.25),P(x+.5,.17,8.25)],'#b8dbe5','#6f969e',.65);}
+ line([P(0,0,8.85),P(40.5,0,8.85)],'#4e7478',Math.max(2,scale*.15));
+ // The left wall has only a short wing to leave the receiving dock open.
+ poly([P(0,0,0),P(0,2.7,0),P(0,2.7,5.6),P(0,0,5.6)],'#b9ceca','#668c8c',1.1);block(0,2.58,0,.16,.17,5.6,'#88a8a5');
+ // Light fixtures/steel rails across the back edge, hinting at industrial architecture.
+ for(let x=2;x<40;x+=6.1){line([P(x,0,8.6),P(x,1.6,8.6)],'#739b9e',Math.max(1,scale*.1));line([P(x,0.8,8.62),P(x+1.55,0.8,8.62)],'#fdfbef',Math.max(2,scale*.14));}
+}
+function pallet(x,y,z,p,sz=1.08){if(!p)return;const base=sz,colors=p.sku<0?p.boxes||[0,1,2]:[p.sku,p.sku,p.sku];const bx=x-base/2,by=y-base/2;
+ block(bx,by,z,base,base,.12,'#b88b58');for(let i=0;i<3;i++)block(bx+.05,by+.07+i*(base-.15)/3,z+.12,base-.10,(base-.12)/4,.06,'#c89b60');
+ if(p.sku<0){for(let i=0;i<Math.min(3,colors.length);i++){let cx=bx+.07+(i%2)*(base*.47),cy=by+.07+(i===2?.29:0),zz=z+.18+(i===2?.43:0);block(cx,cy,zz,base*.43,base*.81,.42,SKUS[colors[i]]?.color||'#c49a64','#6e6559');}return;}let layers=p.units<=4?1:p.units<=12?2:3;for(let l=0;l<layers;l++)for(let i=0;i<2;i++)for(let j=0;j<2;j++){let c=SKUS[colors[(i+j+l)%colors.length]]?.color||'#c49a64';let a=shade(c,-l*3+20);block(bx+.02+i*base/2,by+.02+j*base/2,z+.18+l*.32,base/2-.04,base/2-.04,.30,a,'#6e6559');}
+ // Wrap strips and small fictitious paper labels.
+ let top=z+.18+layers*.32;line([P(bx+.04,by+base,top-.10),P(bx+base-.04,by+base,top-.10)],'#f8f4e9c0',Math.max(.7,scale*.035));poly([P(bx+.08,by+base+.012,z+.22),P(bx+.37,by+base+.012,z+.22),P(bx+.37,by+base+.012,z+.42),P(bx+.08,by+base+.012,z+.42)],'#fffbef','#9c8a6b',.35);
+}
+function rackBay(x,y,depth=1.66,slots,sku,back=false){const w=1.95,zs=[.12,1.75,3.42,5.09,6.76],top=8.25;const x0=x-w/2;const frame=COL.rack,beam=COL.beam;
+ // Rear uprights, then load, then front rails: layered cartoon steel shelving.
+ for(const q of [x0,x0+w-.09])block(q,y,0,.10,.11,top,frame);for(let level=0;level<5;level++){let z=zs[level];block(x0,y,z-.09,w,depth,.10,'#a9a9a0','#758181');block(x0,y,z-.12,w,.10,.13,beam);if(slots[level])pallet(x,y+depth*.61,z,slots[level],1.28);}
+ for(const q of [x0,x0+w-.11])block(q,y+depth-.10,0,.12,.12,top,frame);for(let z of zs){block(x0,y+depth-.12,z-.1,w,.14,.16,beam);}
+ for(const q of [x0,x0+w-.11]){block(q-.09,y+depth-.22,0,.30,.36,.35,'#f1be43');}
+ // Endplate color and diagonal braces, product family signs are made up.
+ for(let i=0;i<4;i++){line([P(x0,y,zs[i]+.05),P(x0,y+depth,zs[i+1]-.08)],shade(frame,-10),Math.max(.65,scale*.035));}
+ if(!back){const xA=x0+.17,xB=x0+w-.17,yv=y+depth+.012,zA=7.05,zB=8.03;poly([P(xA,yv,zA),P(xB,yv,zA),P(xB,yv,zB),P(xA,yv,zB)],SKUS[sku].color,'#4b5b61',.6);if(scale>7){let p=P(x,yv,(zA+zB)/2);ctx.save();ctx.translate(p.x,p.y);ctx.transform(1,V/C,0,1,0,0);textAt(SKUS[sku].key,{x:0,y:0},clamp(scale*.41,6,13),'#fffdf1','center',900);ctx.restore();}}
+ if(!back&&scale>10){let p=P(x0+.23,y+depth+.02,.38);roundRect(p.x-9,p.y-4,18,8,1,'#f9f7df','#718a83');textAt('N1',p,6,'#405f5b');}
+}
+const staticBack=Array.from({length:6},(_,i)=>({x:16.2+i*2.14,slots:Array.from({length:5},(_,j)=>((i+j)%5===0)?null:{sku:(i+j)%3,units:24})}));
+function desk(x,y,color='#7b9792'){block(x,y,0,.10,.1,1.05,color);block(x+1.7,y,0,.10,.1,1.05,color);block(x,y+.9,0,.10,.1,1.05,color);block(x+1.7,y+.9,0,.10,.1,1.05,color);block(x-.08,y-.08,1.05,1.94,1.15,.17,'#e0ba6c');block(x+.05,y+.08,1.23,.55,.43,.45,'#cc8d58');block(x+1.1,y+.1,1.22,.53,.13,.52,'#426877');block(x+1.15,y+.17,1.31,.43,.03,.34,'#a4d6d5');}
+function conveyor(x,y){block(x-.05,y,0,.17,.18,.85,'#7f969a');block(x+2.40,y,0,.17,.18,.85,'#7f969a');block(x,y,.84,2.77,.72,.14,'#7d9ba2');for(let i=0;i<9;i++)block(x+i*.30,y+.04,1,.22,.64,.06,'#b6c8c8','#708e92');block(34.88,y+.72,.84,.72,1.15,.14,'#7d9ba2');for(let i=0;i<4;i++)block(34.92,y+.72+i*.28,1,.64,.22,.06,'#b6c8c8','#708e92');}
+function boxesInProcess(){let ready=0;for(let i=0;i<S.packed.length;i++){let b=S.packed[i],t=clamp((S.t-b.startAt)/(b.readyAt-b.startAt),0,1),x,y,z;if(t<.24){x=lerp(31.7,33.04,t/.24);y=lerp(2.65,4.64,t/.24);z=lerp(.76,1.08,t/.24);}else if(t<.65){x=lerp(33.04,35.20,(t-.24)/.41);y=4.64;z=1.08;}else if(t<.90){x=35.20;y=lerp(4.64,5.75,(t-.65)/.25);z=1.08;}else{x=35.2;y=lerp(5.75,6.15,(t-.90)/.10);z=lerp(1.08,.20,(t-.90)/.10);if(t>=1){if(!S.ship&&!S.shipLock&&ready<3){x=35.2+(ready-1)*.32;y=6.7;z=.14+(ready===2?.32:0);}else {x=35.20-((ready%3)*.60);y=4.64;z=1.08;}ready++;}}if(i<12)queue(x,y,()=>block(x-.24,y-.24,z,.48,.48,.32,SKUS[b.sku].color));}if(ready&& !S.ship&&!S.shipLock)queue(SHIP.x,SHIP.y-.1,()=>block(SHIP.x-.53,SHIP.y-.53,0,1.06,1.06,.12,'#b98b58'));}
+
+function office(){// Compact fictional overlooking office and its glass facade.
+ block(31.0,11.0,0,7.95,3.2,2.45,'#e6e1ca');block(30.82,10.82,2.45,8.31,3.56,.24,'#79aab1');
+ for(let i=0;i<3;i++){let x=31.35+i*2.15;poly([P(x,14.22,.65),P(x+1.78,14.22,.65),P(x+1.78,14.22,2.08),P(x,14.22,2.08)],'#86b7c8','#436a76',.7);line([P(x+.89,14.23,.66),P(x+.89,14.23,2.07)],'#426770',.75);}
+ poly([P(37.45,14.23,0),P(38.49,14.23,0),P(38.49,14.23,1.96),P(37.45,14.23,1.96)],'#547f8a','#3c5862',1);sign('CONTROLE',35.05,14.36,2.55,'#3e6974',true);
+}
+function dockBuilding(x,y,side){const length=3.8,wallY=y-1.65;block(x,wallY,0,length,.28,4.15,'#b8cbc4');for(let i=0;i<3;i++)block(x+i*1.25,wallY-.08,4.15,1.08,.65,.16,'#83a5a1');block(x,wallY+.27,0,.2,.18,3.8,'#547d7a');block(x+length-.2,wallY+.27,0,.2,.18,3.8,'#547d7a');sign(side,x+length/2,wallY+.38,3.4,side==='ENTRADA'?'#c5734b':'#427b72',true);}
+function truck(t,inbound){let off=t.offset, x=inbound?-.15+off:40.50+off,y=inbound?3.5:5.6;const cc=inbound?'#eb8b4c':'#53a69d';
+ // Open-sided box bodies (cutaway view) make every pallet and fork visible. Cab is on outer end.
+ const cabinX=inbound?x-2.15:x+5.1,carX=x;
+ disk(inbound?x+.6:x+2.6,y+1.1,-.12,2.0,'#465b5f33');block(carX,y,.03,5.1,2.15,.17,'#7e8b86');block(carX,y,.2,5.1,.15,2.4,'#c5d4ca');block(inbound?carX:carX+4.94,y,.2,.16,2.15,2.4,'#becbc2');for(let i=0;i<2;i++){block(carX+.55+i*2.95,y-.18,0,.68,.20,.42,'#33454b');block(carX+.55+i*2.95,y+2.13,0,.68,.22,.42,'#33454b');}
+ for(const q of t.cargo)pallet(q.x+off,q.y,0.20,q.p,1.08);
+ block(cabinX,y+.10,.15,2.0,1.95,1.95,cc);block(cabinX+.19,y+.21,1.91,1.62,1.71,.18,cc);block(cabinX+.32,y+1.92,1.18,1.13,.035,.64,'#9ac4d0');block(inbound?cabinX-.025:cabinX+2.02,y+.45,1.17,.045,1.27,.63,'#b2dce3');block(cabinX+.36,y+2.04,0,.53,.25,.52,'#35474c');block(cabinX+1.17,y+2.04,0,.53,.25,.52,'#35474c');block(cabinX+.72,y+.1,2.16,.42,.3,.09,'#f5e4af');
+ for(const xx of [carX,carX+5.02])block(xx,y+2.03,.17,.09,.10,2.45,'#a9bcb1');line([P(carX,y+2.13,2.64),P(carX+5.10,y+2.13,2.64)],'#8fa7a4',Math.max(1,scale*.08));
+ if(scale>8)label(inbound?'RECEBIMENTO':'EXPEDIÇÃO',carX+2.55,y+.08,2.82,inbound?'#b36d43':'#3f887b');
+}
+function cartPallet(p,e){if(!p)return;const x=e.x+Math.cos(e.a)*O,y=e.y+Math.sin(e.a)*O;pallet(x,y,e.lift||0,p,1.08);}
+function drawingPerson(e,x=e.x,y=e.y,z=0,seat=false){const p=P(x,y,z),u=scale*(seat?.69:1),bob=e.busy?Math.sin(e.walk)*u*.035:0;const head={x:p.x,y:p.y-u*1.51+bob};if(!seat)oval(p,u*.29,u*.13,'#56655b38');const walk=e.busy&&e.step?.kind==='move'?Math.sin(e.walk):0;
+ line([{x:p.x-u*.10,y:p.y-u*.55},{x:p.x-u*.13+walk*u*.12,y:p.y-u*.06}],'#37515e',Math.max(1.1,u*.20));line([{x:p.x+u*.10,y:p.y-u*.55},{x:p.x+u*.12-walk*u*.12,y:p.y-u*.06}],'#37515e',Math.max(1.1,u*.20));
+ line([{x:p.x-u*.22,y:p.y-u*.91},{x:p.x-u*.31+walk*u*.07,y:p.y-u*.51}],e.skin,Math.max(1.5,u*.14));line([{x:p.x+u*.22,y:p.y-u*.91},{x:p.x+u*.32-walk*u*.07,y:p.y-u*.51}],e.skin,Math.max(1.5,u*.14));
+ oval({x:p.x,y:p.y-u*.79+bob},u*.27,u*.38,e.color,COL.ink,.6);
+ // Reflective vest / collar, distinct original hairstyles and faces.
+ line([{x:p.x-u*.20,y:p.y-u*.68},{x:p.x+u*.20,y:p.y-u*.68}],'#f7efae',Math.max(1,u*.08));
+ const manager=e.id==='manager';if(manager)oval({x:head.x,y:head.y-u*.08},u*.36,u*.39,e.hair,COL.ink,.6);oval(head,u*.265,u*.30,e.skin,COL.ink,.7);
+ if(manager){oval({x:head.x-u*.09,y:head.y-u*.21},u*.25,u*.13,e.hair,null);oval({x:head.x+u*.19,y:head.y-u*.06},u*.12,u*.24,e.hair,null);}else{oval({x:head.x,y:head.y-u*.19},u*.29,u*.14,e.hair,COL.ink,.5);if(e.id==='supervisor'||seat||e.id.startsWith('picker')){oval({x:head.x,y:head.y-u*.23},u*.31,u*.17,'#f0c44c',COL.ink,.6);line([{x:head.x-u*.35,y:head.y-u*.17},{x:head.x+u*.34,y:head.y-u*.17}],'#e7ad40',Math.max(1,u*.08));}}
+ for(let k of [-1,1])oval({x:head.x+k*u*.11,y:head.y-u*.01},Math.max(.5,u*.035),Math.max(.7,u*.05),'#34434b');line([{x:head.x-u*.07,y:head.y+u*.14},{x:head.x,y:head.y+u*.17},{x:head.x+u*.08,y:head.y+u*.13}],'#774b43',.65);
+ if(e.carry){block(x-.30,y+.19,z+.65,.6,.43,.33,'#4f9bc2');}
+ if(manager){block(x-.20,y+.28,z+.64,.36,.12,.41,'#40576a');}
+}
+function vehicleDraw(e){const a=e.a;disk(e.x,e.y,0,.99,'#53686944');const type=e.type,body=e.color;
+ const operator={id:'op',color:'#eeb844',skin:'#d7a076',hair:'#53433a',busy:false,walk:0};
+ // Two independent fork tines raised with the carriage; machines remain different silhouettes.
+ if(type==='trans'){
+  orient(e,-.86,-.46,.08,1.32,.92,.42,body);orient(e,-.85,-.40,.48,.60,.80,.49,body);orient(e,-.95,-.39,0,.26,.78,.12,'#536367');orient(e,.16,-.37,.16,.18,.74,.72,'#42565e');
+  orient(e,-.70,-.43,0,.32,.16,.29,'#34474c');orient(e,-.70,.27,0,.32,.16,.29,'#34474c');orient(e,-.51,-.06,.91,.09,.12,.53,'#536a6b');orient(e,-.56,-.26,1.42,.19,.53,.085,'#34464c');
+  for(const s of [-.31,.15])orient(e,.32,s,.07+e.lift,1.54,.16,.12,'#92a4a5');
+  drawingPerson(operator,e.x-Math.cos(a)*.72,e.y-Math.sin(a)*.72,.28,true);
+ }else{
+  const reach=type==='reach',len=reach?1.55:1.80;orient(e,-len*.53,-.53,.10,len,1.06,.43,body);orient(e,-len*.53,-.52,.52,.56,1.03,.53,body);orient(e,-.20,-.48,.50,.72,.96,.18,'#546d70');
+  for(const f of [-.66,.48])for(const s of [-.55,.39]){orient(e,f,s,0,.36,.19,.43,'#2d3e45');orient(e,f+.07,s<0?s-.014:s+.185,.16,.21,.025,.14,'#a6b5ae');}
+  const mastX=.61, mastTop=reach?Math.max(3.0,e.lift+1.9):1.95;
+  drawingPerson(operator,e.x-Math.cos(a)*.28,e.y-Math.sin(a)*.28,.52,true);
+  for(const side of [-.52,.44])for(const ff of [-.72,.35])orient(e,ff,side,.52,.09,.09,1.43,'#43595d');orient(e,-.77,-.55,1.94,1.21,1.10,.10,'#52676a');for(let i=0;i<3;i++)orient(e,-.64+i*.35,-.47,2.05,.07,.94,.055,'#a5b5ae');orient(e,-.70,-.33,2.10,.18,.18,.13,'#f2bb4a');
+  for(const side of [-.40,.32])orient(e,mastX,side,.10,.12,.11,mastTop,'#41585c');orient(e,mastX,-.43,mastTop+.1,.19,.88,.12,'#52696b');orient(e,mastX,-.43,e.lift+.27,.25,.90,.32,'#42565b');
+  for(const s of [-.32,.16])orient(e,.72,s,e.lift+.06,1.13,.16,.12,'#9ba9a9');
+  if(reach){for(const s of [-.56,.42])orient(e,.16,s,.08,1.67,.13,.19,body);}
+ }
+ cartPallet(e.load,e);
+ if(selected===e.id){const p=P(e.x,e.y,0);ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle='#186354';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y,scale*1.25,scale*.61,0,0,TAU);ctx.stroke();ctx.restore();}
+ let zz=type==='reach'?Math.max(3.1,e.lift+2.1):type==='trans'?2:2.45;const p=P(e.x,e.y,zz);const fs=clamp(scale*.50,8,12);roundRect(p.x-fs*1.3,p.y-9,fs*2.6,15,4,selected===e.id?'#305c58':'#fffdf0ee','#415c5a');textAt(e.id,{x:p.x,y:p.y-1.5},fs,selected===e.id?'#fffdf1':'#355852');hit.push({id:e.id,x:p.x,y:p.y,side:Math.max(20,scale*1.0),ground:P(e.x,e.y,.7)});
+}
+function floorDetails(){// Small, nonfunctional equipment in an open marshalling zone.
+ for(let i=0;i<3;i++)queue(2.8+i*1.8,11,()=>{pallet(2.8+i*1.8,10.75,0,{sku:i%3,units:12},1.05)});
+ for(let i=0;i<3;i++)queue(31.8+i*1.8,10.65,()=>{block(31.5+i*1.8,10.25,0,.96,.85,.16,'#b89769');if(i!==1)block(31.55+i*1.8,10.3,.16,.86,.75,.73,'#bdaf86');});
+ queue(10,10.8,()=>{for(let i=0;i<3;i++)block(9.32+i*.13,10.3,i*.15,1.0,1,.14,'#b98b57');});
+ // Packaging supplies island: props only, outside all machine route segments.
+ for(let i=0;i<3;i++){let x=17.2+i*2.3;queue(x,11.5,()=>{block(x-.9,10.6,0,2.0,1.25,.18,'#9cb9aa');for(let j=0;j<3;j++){block(x-.8+j*.60,10.76,.18,.52,.83,.68,'#b59b76');block(x-.8+j*.60,10.76,.91,.52,.83,.53,'#d2b68b');}});}
+ queue(24.7,11.8,()=>{desk(24,10.65,'#6c9ba2');block(25.1,11.15,1.23,.45,.43,.35,'#427fa5');});
+ label('EMBALAGENS',20.2,12.15,.07,'#7c876e');label('CONFERÊNCIA',34.4,3.65,.07,'#437769');
+ // Floor destination signs, green pedestrian path, dispatch and receiving buffers.
+ label('STAGING',STAGE.x,STAGE.y+1.25,.04,'#9b7138');label('ENTREGA',HAND.x,HAND.y+1.16,.04,'#9b7138');label('NÍVEL 1',23.2,5.92,.01,'#326d81');label('CONSOLIDAÇÃO',SHIP.x,SHIP.y+1.16,0,'#857143');label('PEDESTRES',20,16.67,.025,'#25634d');
+ queue(33.0,4.1,()=>desk(32.4,3.0));queue(36,4.1,()=>desk(36.0,2.7));queue(35,4.6,()=>conveyor(32.8,4.3));
+ queue(7.0,2.8,()=>dockBuilding(5.2,2.8,'ENTRADA'));queue(38.0,4.3,()=>dockBuilding(35.9,4.3,'SAÍDA'));
+ queue(37.3,14.1,office);
+ // Charging station and tiny colored crates in foreground, outside machine work routes.
+ queue(4.2,18.3,()=>{block(2.75,18.1,0,2.4,.75,.64,'#e5c36b');for(let i=0;i<3;i++){block(2.85+i*.73,18.18,.65,.56,.53,.34,'#66a6bd');}sign('RECARGA',3.9,18.18,1.30,'#607f7d',true);});
+ queue(24.4,18.6,()=>{block(22.7,18.0,0,3.5,.88,.48,'#afc4b0');for(let i=0;i<4;i++)block(22.8+i*.85,18.15,.48,.63,.56,.46,SKUS[i%3].color);});
+}
+function draw(){if(!W||!H)return;const focus=camera.focus&&(S.fleet.find(e=>e.id===camera.focus)||S.people.find(e=>e.id===camera.focus));
+ // Fit the entire cutaway, including truck cabins, without stretching.
+ const base=Math.min(W/73,H/36),mobile=W<680;scale=base*camera.zoom*(mobile?1.08:1.00);const fX=21.3,fY=9.2;ox=W*.50-(fX-fY)*scale*C+camera.panX;oy=H*.50-(fX+fY)*scale*V+4.1*scale*Z+camera.panY;
+ if(focus){const p=P(focus.x,focus.y,focus.type==='reach'?1.7:1.0);ox+=W*.50-p.x;oy+=H*.50-p.y;}
+ ctx.setTransform(DPR,0,0,DPR,0,0);background();things=[];hit=[];floor();floorDetails();
+ for(let i=0;i<staticBack.length;i++){let b=staticBack[i];queue(b.x,1.54,()=>rackBay(b.x,.26,1.56,b.slots,i%3,true));}
+ for(const b of S.bays)queue(b.x,4.7,()=>rackBay(b.x,3.42,1.70,b.slots,b.sku));
+ queue(1.8+S.truckIn.offset,4.5,()=>truck(S.truckIn,true));queue(43.1+S.truckOut.offset,6.7,()=>truck(S.truckOut,false));
+ boxesInProcess();for(const [p,slot] of [[S.stage,STAGE],[S.hand,HAND],[S.ship,SHIP]])if(p)queue(slot.x,slot.y,()=>pallet(slot.x,slot.y,0,p));
+ if(routes){for(const e of S.fleet){const pts=[P(e.x,e.y,.06)];if(e.step?.kind==='move')pts.push(P(e.step.x,e.step.y,.06));for(const s of e.steps)if(s.kind==='move')pts.push(P(s.x,s.y,.06));if(pts.length>1)line(pts,shade(e.color,-35),Math.max(1.5,scale*.09),[5,5]);}}
+ for(const e of S.fleet)queue(e.x,e.y,()=>vehicleDraw(e),.20);
+ for(const e of S.people)queue(e.x,e.y,()=>{drawingPerson(e);if(e.id==='supervisor'||e.id==='manager'||selected===e.id)label(e.name,e.x,e.y,1.99,selected===e.id?'#25594c':'#56766e');let p=P(e.x,e.y,1.2);hit.push({id:e.id,x:p.x,y:p.y,ground:p,side:Math.max(14,scale*.56)});});
+ // Main construction lettering outside the rack silhouettes.
+ queue(14,13.4,()=>sign('ARMAZÉM',14,13.4,.30,'#547f81',true));
+ things.sort((a,b)=>a.d-b.d);for(const q of things)q.fn();
+}
+function resize(){const rect=canvas.getBoundingClientRect();if(!W&&rect.width<680)camera.zoom=1.40;DPR=Math.min(window.devicePixelRatio||1,rect.width<680?1.5:2);W=rect.width;H=rect.height;canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);draw();}
+function getEntity(id){return S.fleet.find(e=>e.id===id)||S.people.find(e=>e.id===id);}
+function select(id,auto=false){selected=id;follow=auto||follow;if(follow){camera.focus=id;camera.zoom=Math.max(camera.zoom,2.15);camera.panX=camera.panY=0;}updateUI();}
+function detachFollow(){if(camera.focus){const e=getEntity(camera.focus);if(e){const b=Math.min(W/73,H/36)*camera.zoom*(W<680?1.08:1);camera.panX=(21.3-9.2-(e.x-e.y))*b*C;camera.panY=((21.3+9.2)-(e.x+e.y))*b*V+((e.type==='reach'?1.7:1.0)-4.1)*b*Z;}camera.focus=null;}follow=false;}
+function setFollow(v){if(!v){detachFollow();updateUI();return;}follow=v;if(follow){if(!selected)selected='R01';camera.focus=selected;camera.zoom=Math.max(camera.zoom,2.05);camera.panX=camera.panY=0;}else camera.focus=null;updateUI();}
+function resetCam(){camera.zoom=1;camera.panX=0;camera.panY=0;camera.focus=null;follow=false;updateUI();}
+function zoomBy(f){camera.zoom=clamp(camera.zoom*f,.65,4.6);}
+function updateUI(){if(!S)return;$('clock').textContent=stamp();$('received').textContent=S.received;$('stored').textContent=S.stored;$('picked').textContent=S.picked;$('shipped').textContent=S.shipped;$('backlog').textContent=`Pedidos: ${S.orders.reduce((a,b)=>a+b,0)}`;$('replen').textContent=`Reposições: ${S.replen}`;$('liveText').textContent=paused?'Turno pausado':'Turno em operação';$('live').classList.toggle('paused',paused);$('pause').textContent=paused?'▶ Retomar':'Ⅱ Pausar';$('pause').setAttribute('aria-pressed',String(paused));$('followToggle').textContent=follow?'Parar acompanhamento':'Acompanhar seleção';$('followToggle').setAttribute('aria-pressed',String(follow));$('cameraStatus').textContent=camera.focus?`Câmera · ${getEntity(camera.focus)?.name?.split('·')[0]||camera.focus}`:'Visão geral';
+ for(const e of S.fleet){let el=$('unit-'+e.id);if(!el){el=document.createElement('button');el.className='unit';el.id='unit-'+e.id;el.type='button';el.innerHTML=`<span class="pic" style="background:${e.color};color:#263b43">${e.id}</span><span><strong>${e.name}</strong><small></small></span><i class="light"></i>`;el.addEventListener('click',()=>{select(e.id,true);if(W<680)$('scene').scrollIntoView?.({behavior:'smooth',block:'start'});});$('fleet').appendChild(el);}el.classList.toggle('active',selected===e.id);el.querySelector('small').textContent=e.task;el.querySelector('.light').classList.toggle('busy',e.busy);el.setAttribute('aria-pressed',String(selected===e.id));}
+ for(const el of document.querySelectorAll('[data-person]')){const on=el.dataset.person===selected;el.classList.toggle('active',on);el.setAttribute('aria-pressed',String(on));}
+ const e=getEntity(selected);$('detailTitle').textContent=e?e.name:'Operação integrada';$('detailText').textContent=e?`${e.task}${e.load?` · Palete ${e.load.id} com ${e.load.units} un.`:e.role?` · ${e.role}`:''}`:'Selecione uma máquina para acompanhar sua tarefa.';$('focus').disabled=!e;
+ $('stock').innerHTML=SKUS.map((sku,i)=>{const n=S.bays.filter(b=>b.sku===i).reduce((a,b)=>a+(b.slots[0]?.units||0),0);return `<div class="stock-row ${n<=8?'low':''}"><span><i style="display:inline-block;background:${sku.color};width:8px;height:8px;border-radius:2px;margin-right:4px"></i>${sku.name}</span><span class="stock-track"><i style="width:${clamp(n/48*100,0,100)}%"></i></span><b>${n}</b></div>`}).join('');
+ const html=S.events.slice(0,7).map(e=>`<div class="event"><time>${e.t.slice(0,5)}</time><span>${e.m}</span></div>`).join('');if($('events').dataset.html!==html){$('events').innerHTML=html;$('events').dataset.html=html;}
+}
+$('pause').addEventListener('click',()=>{paused=!paused;updateUI();});for(const el of document.querySelectorAll('[data-speed]'))el.addEventListener('click',()=>{speed=Number(el.dataset.speed);for(const b of document.querySelectorAll('[data-speed]'))b.classList.toggle('active',Number(b.dataset.speed)===speed);});$('wave').addEventListener('click',()=>{S.orders=S.orders.map(n=>n+5);log('Supervisor · adicionou 15 caixas à fila de pedidos.');updateUI();});$('reset').addEventListener('click',()=>{paused=false;speed=1;for(const b of document.querySelectorAll('[data-speed]'))b.classList.toggle('active',b.dataset.speed==='1');resetState();});$('zoomIn').addEventListener('click',()=>zoomBy(1.25));$('zoomOut').addEventListener('click',()=>zoomBy(.8));$('home').addEventListener('click',resetCam);$('routes').addEventListener('click',()=>{routes=!routes;$('routes').classList.toggle('active',routes);$('routes').setAttribute('aria-pressed',String(routes));});$('focus').addEventListener('click',()=>setFollow(true));$('followToggle').addEventListener('click',()=>setFollow(!follow));for(const el of document.querySelectorAll('[data-person]'))el.addEventListener('click',()=>{select(el.dataset.person,true);if(W<680)$('scene').scrollIntoView?.({behavior:'smooth',block:'start'});});
+$('fs').addEventListener('click',async()=>{let e=$('scene');if(document.fullscreenElement){await document.exitFullscreen();return;}if(e.classList.contains('mobile-full')){e.classList.remove('mobile-full');return;}try{if(e.requestFullscreen){await e.requestFullscreen();return;}}catch{}e.classList.add('mobile-full');});
+let pointer=null;canvas.addEventListener('pointerdown',e=>{if(pointer)return;pointer={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);canvas.classList.add('drag');});canvas.addEventListener('pointermove',e=>{if(!pointer||e.pointerId!==pointer.id)return;let dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;if(Math.hypot(e.clientX-pointer.startX,e.clientY-pointer.startY)>5){if(!pointer.moved&&camera.focus){detachFollow();updateUI();}pointer.moved=true;camera.panX+=dx;camera.panY+=dy;}pointer.x=e.clientX;pointer.y=e.clientY;});function endPointer(e){if(!pointer||e.pointerId!==pointer.id)return;if(!pointer.moved&&e.type==='pointerup'){const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const match=hit.slice().reverse().find(q=>Math.hypot(x-q.x,y-q.y)<q.side||Math.hypot(x-q.ground.x,y-q.ground.y)<q.side);if(match)select(match.id,false);}pointer=null;canvas.classList.remove('drag');}canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);canvas.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY>0?.88:1.14);},{passive:false});canvas.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-','Home'].includes(e.key)){e.preventDefault();if(camera.focus)detachFollow();if(e.key==='ArrowLeft')camera.panX+=35;if(e.key==='ArrowRight')camera.panX-=35;if(e.key==='ArrowUp')camera.panY+=35;if(e.key==='ArrowDown')camera.panY-=35;if(e.key==='+')zoomBy(1.25);if(e.key==='-')zoomBy(.8);if(e.key==='Home')resetCam();updateUI();}});
+function portrait(manager){const c=document.createElement('canvas');if(!c.getContext)return '';c.width=96;c.height=96;const g=c.getContext('2d');const skin=manager?'#b87c52':'#f2ba83',hair=manager?'#49364e':'#674333';const dot=(x,y,rx,ry,fill,stroke)=>{g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=2;g.stroke();}};dot(48,88,32,25,manager?'#9776ba':'#d98558','#35464c');if(manager)dot(48,41,31,34,hair,'#35464c');dot(48,43,25,29,skin,'#35464c');if(manager){dot(29,26,15,17,hair);dot(61,20,20,13,hair);dot(73,43,9,21,hair);}else{dot(48,22,28,16,'#edc047','#35464c');g.fillStyle='#d9a732';g.fillRect(16,25,64,7);g.strokeStyle='#35464c';g.strokeRect(16,25,64,7);}for(let i of [35,56]){dot(i,43,8,10,'#fff8dc','#35464c');dot(i+1,45,3,4,'#35464c');}dot(47,53,4,4,skin);g.beginPath();g.moveTo(38,60);g.quadraticCurveTo(47,71,57,59);g.strokeStyle='#754739';g.lineWidth=2.5;g.stroke();return c.toDataURL();}
+for(const [id,isManager] of [['avatar-nando',false],['avatar-bia',true]]){const el=$(id);const url=portrait(isManager);if(url)el.style.backgroundImage=`url(${url})`;}
+resetState();new ResizeObserver(resize).observe(canvas);let last=performance.now(),uiAcc=0,lastPaint=0;function loop(now){let dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;if(!paused){let to=dt*speed;while(to>1e-7){let slice=Math.min(.04,to);step(slice);to-=slice;}}if(now-lastPaint>29){draw();lastPaint=now;}uiAcc+=dt;if(uiAcc>.18){uiAcc=0;updateUI();}frame++;requestAnimationFrame(loop);}requestAnimationFrame(loop);
+// Diagnostic interface supports repeatable verification; no access to external systems.
+Object.defineProperty(window,'vilaDiagnostics',{value:{snapshot:()=>({time:S.t,received:S.received,stored:S.stored,picked:S.picked,shipped:S.shipped,replen:S.replen,inventory:inventoryCheck(),fleet:S.fleet.map(e=>({id:e.id,x:e.x,y:e.y,lift:e.lift,task:e.task,load:e.load?.id||null})),orders:S.orders.slice()}),run:(seconds)=>{for(let t=0;t<seconds;t+=.04)step(Math.min(.04,seconds-t));updateUI();draw();return inventoryCheck();}}});
+</script></body></html>
