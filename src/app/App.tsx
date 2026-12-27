@@ -330,6 +330,15 @@ export default function App() {
                   </button>
                 ),
               )}
+          <button
+            type="button"
+            onClick={() => {
+              window.location.assign('./vila/')
+            }}
+          >
+            <span aria-hidden="true">☀</span>
+            <small>Vila do Palete</small>
+          </button>
         </div>
       </nav>
 
