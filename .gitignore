@@ -1,8 +1,4 @@
-node_modules
-dist
-.vite
-*.local
+dist/
+node_modules/
 *.log
 .DS_Store
-.vscode/*
-!.vscode/extensions.json
