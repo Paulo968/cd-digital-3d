@@ -103,6 +103,18 @@ O motor mantém identidade de paletes, estoque por endereço, demanda e transfer
 
 Teste reprodutível, sem dependências adicionais: `node scripts/verify-distrito.mjs`. Exercita 20 minutos de simulação, avalia balanço e identidade de estoque, transformações finitas, distância entre centros das máquinas e passagem pelos seis setores. Não equivale a teste físico de segurança.
 
+### Sala de controle — modo de liderança
+
+A mesma URL do Distrito Horizonte passa a oferecer dois modos visuais, **Cor viva** e **Industrial**. O galpão tem estantes e etiquetas aprimoradas, portaria, áreas de fila e circulação externas. A geometria permanece em projeção isométrica Canvas; não utiliza HDRI, física 3D ou validação de segurança.
+
+- **Retirada de retrátil:** a máquina conclui a tarefa, deixa de receber novas, e permanece parada até manutenção fictícia de 30 s de simulação.
+- **Qualidade:** retenção de palete de reserva identificado (sem alterar quantidade), indisponível para reposição. Inspeção fictícia de 35 s e aprovação explícita do parecer são necessárias para liberar. Não imita transações de nenhum WMS real.
+- **Portaria e urgência:** fila extraordinária de 3 caminhões e onda de 36 caixas urgentes para o setor. A fila é atendida conforme docas ficam disponíveis; os ícones de espera representam a fila, não manobras físicas.
+- **Equipe:** dois operadores volantes compartilhados, efeito na cadência de picking, pausa e retomada por setor.
+- **WMS de aprendizagem:** consulta por endereço (ex. `R02-A-080-N1`) ou ID de palete, status, saldo, lote sintético, últimos movimentos e localização da posição. Rastreabilidade em memória durante o turno, sem banco de dados ou integração externa.
+
+O teste `node scripts/verify-distrito.mjs` agora também exercita o ciclo de retirada/retorno, impedimento de liberação antecipada de qualidade, restrição da equipe volante, atendimento da fila, prioridade, pausa/retomada, busca de paletes por endereço/ID e invariantes de estoque. Os indicadores são de um cenário fictício, não benchmarks reais.
+
 ## Licenciamento
 
 O repositório ainda não possui licença de código aberto. A publicação do código não concede automaticamente permissão para copiar, redistribuir ou criar trabalhos derivados.
