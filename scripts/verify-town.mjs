@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import vm from 'node:vm'
+const html=readFileSync(new URL('../public/vila/distrito/index.html',import.meta.url),'utf8'),code=html.split('<script>')[1].split('</script>')[0]
+const nodes=new Map(),gradient={addColorStop(){}},painter=new Proxy({measureText:s=>({width:String(s).length*6}),createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},{get:(o,k)=>k in o?o[k]:(()=>{})})
+let width=1120,height=690,serial=0
+function node(id){if(nodes.has(id))return nodes.get(id);const n={id,style:{},dataset:{},innerHTML:'',textContent:'',value:'',classList:{toggle(){},add(){},remove(){}},addEventListener(){},setAttribute(){},appendChild(c){nodes.set(c.id,c)},querySelector(q){return node(id+q)},getBoundingClientRect(){return{width,height}}};if(id==='map')n.getContext=()=>painter;nodes.set(id,n);return n}
+const cx=vm.createContext({window:{devicePixelRatio:3},document:{getElementById:node,querySelectorAll:()=>[],createElement:()=>{const el=node('n'+serial++);el.getContext=()=>painter;el.toDataURL=()=>'';return el}},performance:{now:()=>0},requestAnimationFrame(){},ResizeObserver:class{observe(){}}})
+vm.runInContext(code,cx)
+const call=s=>vm.runInContext(s,cx)
+const result=call(`(()=>{
+ const check=(v,m)=>{if(!v)throw Error(m)};
+ resetState();S.loads=[];S.loadSerial=0;S.nextLoadWave=1e9;
+ const local=addLoad({destination:'Mercado Aurora',volumes:6,sector:0,deadline:480});
+ const local2=addLoad({destination:'Comércio Central',volumes:12,sector:1,deadline:480});
+ const local3=addLoad({destination:'Terminal Horizonte',volumes:18,sector:2,deadline:480});
+ const regional=addLoad({destination:'Rio Verde',volumes:24,sector:3,deadline:600});
+ check([local,local2,local3,regional].every(Boolean),'valid destinations');
+ const seen=new Set();
+ for(let i=0;i<24000;i++){step(.05);for(const t of S.town.trips){const l=S.loads.find(l=>l.id===t.id);check(l?.departed&&l.loaded===l.volumes&&t.volumes===l.volumes,'trip originates after departure');const v=townAlong(t.route,(S.t-t.started)*8.2);check(Number.isFinite(v.x+v.y+v.a)&&v.x>=20&&v.x<=820&&v.y>=20&&v.y<=620,'bounded route');if(t.finished!==null)check(t.finished>=t.arrives,'no premature delivery');seen.add(t.id);}
+ if(i%200===0){check(inventoryCheck(true).ok&&townSummary().ok&&checkLoads().ok,'conservation across town');}}
+ check(seen.size===4&&S.town.delivered===3&&S.town.exited===1&&S.town.deliveredVolumes===36&&S.town.exitedVolumes===24,'local delivery vs regional exit');
+ const before=JSON.stringify({t:S.t,inv:inventoryCheck(true),town:townSummary()});
+ openTown();draw();townZoom(2);townPan(-30,10);draw();night=true;draw();night=false;streetSelect(1);draw();
+ check(before===JSON.stringify({t:S.t,inv:inventoryCheck(true),town:townSummary()}),'camera cannot alter operation');
+ return townSummary()
+})()`)
+assert(result.ok)
+for(const size of [[1120,690],[390,470]]){[width,height]=size;for(const mode of ['light','balanced','cinematic']){for(const art of ['illustrated','classic','pixel'])call('artMode="'+art+'";openTown();setGraphics("'+mode+'");draw();streetSelect(1);draw();equipmentCamera("front");draw();equipmentCamera("trans");draw()')}}
+console.log('PASS: real departure integration, local deliveries, regional exits, 60 tracked volumes, town/camera rendering across visual and graphics profiles',result)
