@@ -26,10 +26,19 @@ O seletor de qualidade no próprio mapa permite alternar entre **Leve**, **Equil
 
 Os efeitos são aproximações em Canvas (não mapas de normais/rugosidade PBR, iluminação volumétrica física ou reflexo planar real). O teste automatizado verifica troca de perfis, vista invertida/geral, dia/noite, resoluções pequena/grande e ausência de alterações operacionais. Desempenho real depende do dispositivo; o modo leve é recomendado se houver engasgos.
 
+## Turno e expedição por carga
+
+O modo **Observador** inicia automaticamente e permite explorar, consultar WMS e acompanhar as cargas, sem acesso aos comandos de alteração do turno. **Supervisor** acrescenta criação e priorização de cargas, ondas de demanda, retirada/manutenção de equipamentos, qualidade e alocação de reforços. A troca de modo não reinicia o turno. São modos locais de interação, não autenticação/autorização de um serviço.
+
+Cada carga tem destino fictício, 6 a 30 volumes, chegada agendada, meta de saída, prioridade, preferência de doca e identificação por volume. A portaria atribui uma doca **de expedição** livre; prioriza cargas urgentes e prazo, respeita a preferência quando indicada e, no automático, pontua a disponibilidade de volumes, equipe e máquinas do setor. Não reserva duas cargas na mesma doca e não simula transferências entre setores. O relógio é acelerado e a meta é um prazo, não horário obrigatório de partida.
+
+A separação atribui cada volume à carga ativa; a conferência simulada ocorre após o tempo definido; a consolidação só reúne seis volumes conferidos da mesma carga. A saída ocorre após a conferência e o carregamento total. Cada volume contém quatro unidades sintéticas, cada palete seis volumes. A carga e a localização podem ser consultadas pelo palete no WMS. A fila visual externa é simbólica; a aproximação e a saída da doca são animadas, sem simular as manobras completas do pátio.
+
+São cargas mistas de caixas, sem prescrições por SKU, nota fiscal, transportador real, integração com o mapa urbano ou controle certificado de tráfego. Todos os dados permanecem em memória e reiniciam com o turno.
+
 ## Próximas etapas
 
-- Modos de observação e supervisão compartilhando o mesmo motor operacional.
-- Cargas por destino, volumes, agendamento, conferência e distribuição de docas.
+- Detalhar pedidos por SKU e unidade, composição de cargas e planejamento de capacidade.
 - Evolução do picking, produtividade, alocação de equipe e eventos de turno.
 - Identidade visual e desempenho em dispositivos móveis.
 
@@ -62,7 +71,7 @@ python3 -m http.server 8000 --directory public
 
 Abra http://localhost:8000/. A publicação na branch `main` continua automatizada com GitHub Pages.
 
-Os testes isolados simulam 20 minutos de operação da vila piloto e do distrito, verificam identidade e conservação do estoque, transformações finitas, distância entre centros de máquinas e cenários de liderança. Os links locais e a sintaxe dos scripts também são verificados. A distância entre centros é um controle regressivo do cenário, não certificação de segurança.
+Os testes isolados simulam 20 minutos de operação da vila piloto e do distrito, verificam identidade e conservação do estoque, transformações finitas, distância entre centros de máquinas e cenários de liderança. O teste de cargas valida prioridade, janela de chegada, reserva exclusiva de doca, conferência, quantidade expedida e vínculo palete/volume. Os links locais e a sintaxe dos scripts também são verificados. A distância entre centros é um controle regressivo do cenário, não certificação de segurança.
 
 ## Limites
 
