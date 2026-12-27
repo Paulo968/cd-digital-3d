@@ -88,6 +88,21 @@ A `main` publica automaticamente a aplicação no GitHub Pages.
 - [`docs/central-operacional-viva.md`](docs/central-operacional-viva.md)
 - [`docs/fluxo-industrial-realista.md`](docs/fluxo-industrial-realista.md)
 
+## Vila do Palete — Distrito Horizonte
+
+[Explorar Distrito Horizonte](https://paulo968.github.io/cd-digital-3d/vila/distrito/)
+
+Expansão fictícia independente da vila piloto. O galpão sintético tem 250 × 128 m, 18 ruas, 80 módulos por face e 8 níveis (23.040 endereços), distribuídos em seis setores, com 12 docas e 42 máquinas. Os números são escolhas de projeto, não informações de uma instalação existente.
+
+O motor mantém identidade de paletes, estoque por endereço, demanda e transferência de carga entre recebimento, staging, armazenamento, reposição N1, separação, conferência, consolidação e expedição. A câmera reduz o detalhe visual à distância; ao acompanhar uma retrátil, aplica um recorte às estantes em primeiro plano. A iluminação dia/noite é estilizada, sem HDRI. Cargas e tempos são simplificados para aprendizagem, sem validação de engenharia ou integração com um WMS real.
+
+**Referências públicas de escala e processo** (não foram reproduzidos plantas, marcas, personagens ou ativos):
+- [IFSP: relato de visita ao CD em Registro, 30.000 m² e capacidade para 24.000 paletes](https://rgt.ifsp.edu.br/portal/index.php/acessibilidade/11-artigos-logistica/26-alunos-do-campus-registro-visitam-unidade-do-boticario).
+- [SSI Schäfer: Natura, CD São Paulo, 26.000 m² e fluxo de separação/conferência](https://www.ssi-schaefer.com/pt-br/tendencias-insights/cases-de-sucesso/natura-cd-sao-paulo).
+- [Interroll: caso Dafiti, 65.000 m² e transportadores](https://www.interroll.com/references/details/dafiti).
+
+Teste reprodutível, sem dependências adicionais: `node scripts/verify-distrito.mjs`. Exercita 20 minutos de simulação, avalia balanço e identidade de estoque, transformações finitas, distância entre centros das máquinas e passagem pelos seis setores. Não equivale a teste físico de segurança.
+
 ## Licenciamento
 
 O repositório ainda não possui licença de código aberto. A publicação do código não concede automaticamente permissão para copiar, redistribuir ou criar trabalhos derivados.
