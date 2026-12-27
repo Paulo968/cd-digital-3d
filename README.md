@@ -8,6 +8,14 @@ Protótipo de centro de distribuição em 3D para visualização operacional, ra
 
 > Projeto demonstrativo. Não é um WMS de produção nem um controlador certificado de equipamentos reais.
 
+## Goiânia Viva — cidade e CD conectados
+
+[Abrir Goiânia Viva](https://paulo968.github.io/cd-digital-3d/goiania/) · experiência autônoma, sem alterar o Distrito Horizonte original.
+
+A cidade tem seis mercados fictícios. O mesmo motor de eventos do Distrito Horizonte processa cada expedição: uma carga de cinco paletes (120 unidades) passa pelo trânsito e só entra no estoque do destino após descarregamento. Pedidos urbanos simulados acrescentam 30 caixas à demanda prioritária de um setor e vinculam a próxima carga expedida desse setor ao destino; o abastecimento é agregado, não rastreia cada caixa por pedido. O usuário pode acompanhar os caminhões, criar pedidos, abrir o CD e retornar à cidade sem reiniciar o turno.
+
+Renderização Canvas 2,5D, com fundo estático e camada de veículos animada. A geometria real, quando disponível, é carregada dos tiles vetoriais públicos do [OpenStreetMap](https://www.openstreetmap.org/copyright) apenas para a área visível, sem pré-carregamento. A alternativa ilustrada usa referências geográficas públicas em um desenho fictício. Rotas sobre vias visíveis são aproximadas, com corredor ilustrativo quando não há conectividade suficiente. Não é navegação, não contém instalações ou fluxos reais de empresas e não usa GPS. O relógio e a velocidade de deslocamento são acelerados. A execução é local no navegador, sem persistência de turno ao recarregar.
+
 ## Modos
 
 ### Operacional
