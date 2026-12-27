@@ -8,6 +8,12 @@ Protótipo de centro de distribuição em 3D para visualização operacional, ra
 
 > Projeto demonstrativo. Não é um WMS de produção nem um controlador certificado de equipamentos reais.
 
+## Distrito Horizonte — ruas vivas
+
+[Abrir o CD em modo imersivo](https://paulo968.github.io/cd-digital-3d/vila/distrito/).
+
+A versão atual abre no interior de uma rua, com câmera em perspectiva acompanhando a retrátil, seletor das 18 ruas, ronda automática, direção inversa e câmera livre. A geometria de armazenagem e os paletes próximos são desenhados a partir dos endereços do mesmo motor de eventos. O painel mostra palete transportado, altura do garfo, etapa de movimento, próximo endereço de tarefa e ocupação; as estantes distantes usam simplificação visual. A visão geral, recebimento, separação, expedição, liderança e WMS continuam disponíveis. A cidade permanece em uma experiência independente. A iluminação é estilizada, não HDRI, e o cenário não representa uma instalação real ou um sistema certificado.
+
 ## Goiânia Viva — cidade e CD conectados
 
 [Abrir Goiânia Viva](https://paulo968.github.io/cd-digital-3d/goiania/) · experiência autônoma, sem alterar o Distrito Horizonte original.
