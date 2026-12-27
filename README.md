@@ -36,6 +36,14 @@ A separação atribui cada volume à carga ativa; a conferência simulada ocorre
 
 São cargas mistas de caixas, sem prescrições por SKU, nota fiscal, transportador real, integração com o mapa urbano ou controle certificado de tráfego. Todos os dados permanecem em memória e reiniciam com o turno.
 
+## Máquinas e rastreabilidade — evolução 6
+
+A geometria original em desenho low-poly é compartilhada pelas duas câmeras. A frontal laranja tem contrapeso, cabine e rodas maiores; a retrátil azul tem chassi elétrico estreito, braços de apoio, mastro telescópico e carro porta-garfos de avanço horizontal independente; a transpaleteira amarela tem garfos baixos, rodas pequenas, timão e operador em pé. O movimento da retrátil estende o carro somente depois de parar e elevar; retrai e baixa antes de deslocar. As rodas acompanham a distância percorrida e há atalhos de câmera de cada equipamento. Não se trata de engenharia dimensional ou reprodução de máquina comercial.
+
+O WMS consulta SKU, endereço, lote, data sintética de recebimento e vencimento; a política FIFO/FEFO seleciona paletes livres e não vencidos na **reserva da mesma rua** quando o nível 1 precisa de reposição (não reordena paletes já posicionados no picking). O supervisor pode mudar a política sem interromper o turno. Cada volume separado carrega SKU, lote e palete de origem, preservados na consolidação e expedição. O coletor RF é uma interface de eventos automáticos do motor, não um leitor físico/manual; o painel de produtividade conta tarefas concluídas, volumes e leituras, com reforço agregado à estação. Datas e lotes são inventados, com calendário-base de 01/01/2027. Cargas ainda são mistas, sem ordem específica por SKU.
+
+Validação automatizada adicional cobre FIFO/FEFO com casos de retenção e vencimento, expansão e deslocamento da retrátil, limites de elevação, conservação do estoque, rastreabilidade por volume, produtividade e câmeras de perto nos três perfis gráficos.
+
 ## Próximas etapas
 
 - Detalhar pedidos por SKU e unidade, composição de cargas e planejamento de capacidade.
