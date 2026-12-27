@@ -11,10 +11,20 @@ Simulação original e fictícia de um centro de distribuição em funcionamento
 - Câmera imersiva dentro das ruas coordenada com o motor de simulação, visão geral e acompanhamento de máquinas.
 - Controle de turno: manutenções, retenção e inspeção de qualidade, fila extraordinária de caminhões, urgências e equipe volante.
 - Consulta didática por endereço ou ID de palete, histórico em memória, eventos e balanço de estoque.
-- Iluminação e personagens originais estilizados; não utiliza HDRI nem física 3D certificada.
+- Iluminação e personagens originais estilizados; três perfis gráficos, sem HDRI nem física 3D certificada.
 - Código estático sem React, Three.js, Vite ou outras dependências de execução ou compilação.
 
 A [vila piloto](https://paulo968.github.io/cd-digital-3d/vila/) e [Goiânia Viva](https://paulo968.github.io/cd-digital-3d/goiania/) continuam acessíveis como experiências secundárias independentes. Goiânia Viva é uma experiência experimental com rotas aproximadas e geometria do OpenStreetMap quando disponível; não é uma ferramenta de navegação.
+
+## Perfis gráficos
+
+O seletor de qualidade no próprio mapa permite alternar entre **Leve**, **Equilibrado** (padrão) e **Cinemático**. Todos compartilham exatamente o mesmo motor e estoque; a escolha apenas limita a distância e o detalhe do desenho, a resolução da superfície e a cadência de renderização. Não reinicia o turno.
+
+- Leve: horizonte reduzido, sombras simples, menor resolução e sem gradientes de materiais ou partículas.
+- Equilibrado: oclusão aproximada, sombras suaves, textura procedural discreta do piso, relevos estilizados, fitas das caixas, rodas e detalhes de máquinas.
+- Cinemático: maior distância, gradientes adicionais de metal/papelão, feixes ilustrados, partículas discretas e reflexos difusos de luz no concreto.
+
+Os efeitos são aproximações em Canvas (não mapas de normais/rugosidade PBR, iluminação volumétrica física ou reflexo planar real). O teste automatizado verifica troca de perfis, vista invertida/geral, dia/noite, resoluções pequena/grande e ausência de alterações operacionais. Desempenho real depende do dispositivo; o modo leve é recomendado se houver engasgos.
 
 ## Próximas etapas
 
