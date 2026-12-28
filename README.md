@@ -10,9 +10,9 @@ Simulação original e fictícia de um centro de distribuição em funcionamento
 - Recebimento, staging, armazenagem elevada, reposição do nível 1, separação, conferência, consolidação e expedição.
 - A experiência principal usa visão aérea da cidade e do CD; a antiga câmera dentro das ruas foi retirada da navegação. As ruas do depósito e máquinas podem ser selecionadas em visão elevada.
 - Região urbana fictícia ampliada de 840 × 640 para 1.800 × 1.350 unidades de desenho (4,52 vezes a área); bairros, polo industrial, rio, duas travessias, parques e comércio.
-- Rede rodoviária compartilhada entre o desenho e a simulação: 87 ligações, caminho mínimo no grafo, 20 automóveis e 2 ônibus simulados, semáforos e reservas de cruzamento. As cargas só circulam após a expedição real do motor.
+- Rede rodoviária compartilhada entre o desenho e a simulação: 283 ligações, caminho mínimo no grafo, 32 automóveis e 2 ônibus simulados, semáforos e reservas de cruzamento. As cargas só circulam após a expedição real do motor.
 - Atalhos para enquadramento regional, polo logístico, centro histórico, bairros e parque; nível de zoom e qualidade ajustáveis no celular.
-- Nova Horizonte: cidade original inspirada genericamente no interior brasileiro, com prefeitura, praça, capela, escola, hospital, posto, feira, comércio e 20 pedestres em caminhos próprios. Sem reprodução de Springfield nem uso de dados de uma cidade real.
+- Nova Horizonte: cidade original inspirada na organização regional de Cravinhos (SP), com prefeitura, praça, capela, escola, hospital, posto, feira, comércio e 20 pedestres em caminhos próprios. Sem reprodução de Springfield nem uso de dados de uma cidade real.
 - Cinco destinos locais integrados ao despacho, incluindo farmácia e supermercado com acessos próprios; os ônibus usam as mesmas reservas de cruzamento do trânsito e fazem paradas programadas fora dos cruzamentos. Entorno rural e arquitetura por bairro são ilustrativos.
 - Controle de turno: manutenções, retenção e inspeção de qualidade, fila extraordinária de caminhões, urgências e equipe volante.
 - Consulta didática por endereço ou ID de palete, histórico em memória, eventos e balanço de estoque.
@@ -68,6 +68,12 @@ A Vila Horizonte agora tem uma identidade de maquete ilustrada mais variada: tel
 **Limites:** sem PBR ou iluminação HDRI verdadeira, simulação física de dispersão de luz/volume, reflexo planar de câmera espelhada ou motion blur por amostras; os efeitos são aproximações econômicas em 2,5D. As faixas, sinais e reservas são um modelo didático de trânsito, não física de colisão, roteirização real ou certificação de segurança. O desempenho em celulares físicos ainda precisa ser medido.
 
 O teste `verify-traffic.mjs` valida fases dos semáforos, detecção de cruzamentos intermediários, reserva e passagem, espera efetiva, limites de posição, caminhada sem entrar na lagoa, seis cargas/36 volumes com conservação (três entregas locais e três saídas regionais) e que a seleção de iluminação não altera a operação. A etapa anterior, incluindo FIFO/FEFO e a consulta WMS, continua coberta pelos testes existentes.
+
+## Evolução 11 — Nova Horizonte regional
+
+Nova malha fictícia de 4.050 × 3.250 unidades de simulação (5,42 vezes a área anterior), com 456 residências, 15 galpões de terceiros além do CD principal, 925 árvores modeladas, 62 novas quadras e 283 segmentos navegáveis. Quatro novos bairros, um parque empresarial ao norte, comércio e serviços já existentes, áreas rurais, vegetação ciliar, rio sinuoso e a Rodovia do Cerrado estruturam os deslocamentos. As saídas regionais usam os acessos rodoviários e o fluxo logístico anterior permanece integrado. As ruas, lotes e prédios são desenhados proceduralmente; não houve importação de dados vetoriais ou imagens do Google Earth/Maps. A referência de organização urbana foi o [mapa municipal de Cravinhos do IBGE](https://www.ibge.gov.br/biblioteca/visualizacao/periodicos/2971/momun_se_sp_cravinhos.pdf#page=17), não uma reprodução cartográfica real.
+
+No celular a vista da cidade agora ocupa a maior parte da tela, com controles de turno recolhíveis, atalhos horizontais para bairros, centro, rodovia, parque e polo logístico, além de alternância de luz. A renderização mantém o cache estático e os perfis gráficos existentes. Não há nova dependência nem captura de imagem externa. Os testes validam conectividade, ausência de cruzamentos geométricos sem nó de tráfego, conservação de estoque e expedição, e a região expandida. O desempenho em aparelho físico ainda não foi medido.
 
 ## Próximas etapas
 
