@@ -75,6 +75,14 @@ Nova malha fictícia de 4.050 × 3.250 unidades de simulação (5,42 vezes a ár
 
 No celular a vista da cidade agora ocupa a maior parte da tela, com controles de turno recolhíveis, atalhos horizontais para bairros, centro, rodovia, parque e polo logístico, além de alternância de luz. A renderização mantém o cache estático e os perfis gráficos existentes. Não há nova dependência nem captura de imagem externa. Os testes validam conectividade, ausência de cruzamentos geométricos sem nó de tráfego, conservação de estoque e expedição, e a região expandida. O desempenho em aparelho físico ainda não foi medido.
 
+## Evolução 13 — Uma região, duas vistas
+
+O acesso principal mostra **Cidade** e **Centro de distribuição** diretamente, com controles do turno recolhidos. Dentro da cidade, Região / Nova Horizonte / Goiânia são enquadramentos do mesmo mapa; dentro do CD, Geral / Recebimento / Estoque / Expedição são enquadramentos aéreos da mesma operação. A câmera de rua não faz parte da navegação principal.
+
+A região ilustrada tem oito distritos e 6.500 × 3.250 unidades de simulação. A Goiânia fictícia tem três bairros originais, torres, praças, arborização e terminal ligado por rodovia ao CD de Nova Horizonte. A carga com destino Goiânia percorre esse trecho no mesmo grafo viário; não é uma reprodução cartográfica de Goiânia. As experiências piloto antigas permanecem arquivadas nos endereços diretos, fora da navegação principal.
+
+Acabamento de maquete: fachadas contínuas com vãos de docas, marquises metálicas, pilares, iluminação, base em relevo, redução dos rótulos em visão geral e melhorias nos equipamentos. Continua sendo Canvas 2.5D com geometria procedural e perfis gráficos; o visual não equivale a uma renderização física 3D. Os dados operacionais e os modos supervisor e observador foram preservados.
+
 ## Evolução 12 — Distrito Horizonte Ultra (acabamento e fotografia)
 
 O renderizador Canvas 2,5D continua independente da lógica de estoque e expedição. A vista aérea passa a ter concreto com variações procedurais, marcas de superfície, iluminação elíptica e sombra de contato, estrutura da parede posterior, docas com moldura, proteção e portas ilustradas, estantes com detalhes de perfuração e viga, caixas com costuras, etiquetas e brilho do filme, operadores com detalhes de vestuário, e as três máquinas com painéis distintos, rodagem, mastros, mecanismos e acabamento. Os efeitos são aproximações gráficas autorais, não HDRI físico, mapas PBR, ray tracing ou um solver de colisões.

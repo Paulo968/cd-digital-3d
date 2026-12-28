@@ -12,6 +12,8 @@ const result=call(`(()=>{
  const check=(v,m)=>{if(!v)throw Error(m)};
  check(!streetMode&&townMode,"city is default, not aisle camera");check(TOWN_BOUNDS.w*TOWN_BOUNDS.h>=5*1800*1350,"region size");check(houses.length>=450&&halls.length>=15&&DISTRICTS.length>=5&&TE.length>=280&&civicSites.length===5&&commercialRow.length===5&&WALKERS.length===20,"urban content");for(const [id] of Object.entries(TN))check(townRoad("gate",id).length>=1,"connected road");// Every drawn road crossing must be represented by a graph node (no invisible junctions).
  for(let i=0;i<TE.length;i++)for(let j=i+1;j<TE.length;j++){const a=TE[i],b=TE[j];if([a.a,a.b].some(id=>id===b.a||id===b.b))continue;const [p,q,r,s]=[TN[a.a],TN[a.b],TN[b.a],TN[b.b]],x=q[0]-p[0],y=q[1]-p[1],u=s[0]-r[0],v=s[1]-r[1],det=x*v-y*u;if(Math.abs(det)<.00001)continue;const t=((r[0]-p[0])*v-(r[1]-p[1])*u)/det,k=((r[0]-p[0])*y-(r[1]-p[1])*x)/det;check(!(t>0&&t<1&&k>0&&k<1),'road crosses without junction');}
+ check(DISTRICTS.length===8&&metroTowers.length>=24,'neighboring metropolitan districts');
+ const g=townPath('Goiânia');check(!g.local&&g.p.includes(TN.hwyE)&&g.p.at(-1)===TN.goianiaTerminal,'Goiânia uses shared regional highway and terminal');
  check(ambientRoutes.every(r=>r.crossings[0]?.d>12),'traffic must spawn away from junction');
  resetState();S.loads=[];S.loadSerial=0;S.nextLoadWave=1e9;
  const local=addLoad({destination:'Mercado Aurora',volumes:6,sector:0,deadline:480});
