@@ -41,7 +41,7 @@ function flowRackSprite(x,y,w,d,h,key,paint){
  if(!entry){
   const canvas=document.createElement('canvas'),ww=right-left,hh=bottom-top,px=Math.ceil(ww*DPR),py=Math.ceil(hh*DPR);
   if(px*py>350000){paint();return;}
-  canvas.width=px;canvas.height=py;const g=canvas.getContext('2d');if(!g){paint();return;}
+  canvas.width=px;canvas.height=py;const g=canvas.getContext?.('2d');if(!g){paint();return;}
   const restore={ctx,ox,oy,W,H,graphicsGradients};try{ctx=g;ox-=left;oy-=top;W=ww;H=hh;graphicsGradients=0;g.setTransform(DPR,0,0,DPR,0,0);paint();}
   finally{({ctx,ox,oy,W,H,graphicsGradients}=restore);}
   entry={canvas,ww,hh,xoff,yoff,pixels:px*py};flowRackMisses++;
