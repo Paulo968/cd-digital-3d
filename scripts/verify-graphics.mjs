@@ -1,7 +1,8 @@
+import { distritoHTML } from './distrito-source.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
-const html=readFileSync(new URL('../public/vila/distrito/index.html',import.meta.url),'utf8')
+const html=distritoHTML()
 const code=html.split('<script>')[1].split('</script>')[0]
 assert(html.includes('id="graphics"'))
 const nodes=new Map(), gradient={addColorStop(){}}

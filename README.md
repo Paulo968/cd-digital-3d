@@ -91,6 +91,33 @@ Os perfis **Leve**, **Equilibrado** e **Cinemático** permanecem disponíveis. *
 
 O botão **4K** exporta a vista atual em PNG nativo 3840 × 2160, desenhada em canvas separado, com enquadramento horizontal e perfil Ultra. Não é um upscale de captura do celular e não exige executar toda a operação nessa resolução. A memória temporária e a geração do PNG podem ser pesadas em aparelhos limitados. O estado da operação, a câmera e o perfil escolhido são preservados. O teste de gráficos cobre os cinco perfis, resolução adaptativa e dimensões/restauração da captura 4K em três vistas.
 
+## Evolução 14 — cidade ampliada e laboratório visual
+
+A região fictícia continua com 6.500 × 3.250 unidades de desenho, mas agora tem **10 distritos, 688 residências, 38 torres, 16 galpões (incluindo o terminal metropolitano e excluindo o CD principal), 1.055 árvores no acervo de vegetação e 479 segmentos viários**. Dois novos bairros com acesso conectado à malha principal ampliam Goiânia ilustrada: Jardim do Lago e Vila das Orquídeas. Quatro novos carros circulam em vias dos novos distritos; todas as 42 unidades urbanas compartilham as regras de trânsito. As cidades são ficcionais, sem copiar a geometria de Cravinhos ou Goiânia. As cargas continuam saindo do mesmo CD e trafegando no grafo.
+
+O modo cidade abre próximo à zona central de Nova Horizonte, com maior preenchimento do visor; Região enquadra as duas cidades e Goiânia aproxima seu centro, sem abrir outro aplicativo. Os controles do CD continuam Geral / Recebimento / Estoque / Expedição. Pinça de dois dedos, arraste e botões de zoom funcionam na mesma câmera; a câmera de rua legada permanece isolada e indisponível na navegação pública. Iluminação, clima, cor e perfis gráficos ficam no mesmo grupo de opções.
+
+### Acabamento visual
+
+- Materiais ilustrados: superfícies com gradientes orientados à geometria, fachadas e telhados de cores variadas, detalhes de cobertura e estrutura, juntas de asfalto e concreto.
+- Clima seco ou chuva: asfalto e pátio escurecidos com brilhos estilizados no plano da via; reflexo artístico de faróis, brilho emissivo de postes, camada de névoa, gotas em movimento e gradação azulada. O interior do CD não recebe chuva.
+- Luz de manhã, fim de tarde e noite, texturas procedurais leves, sombras e realces do galpão. Os efeitos são aproximações em Canvas 2,5D, não materiais PBR físicos, bloom por buffer HDR, reflexos planares de câmera, luz volumétrica física ou GPU instancing.
+- A vegetação de entorno e os raios das junções são calculados uma vez; geometrias fora do enquadramento e efeitos caros são limitados. A opção Adaptativo e o exportador de foto 4K permanecem.
+
+### Organização do projeto
+
+O HTML principal agora é um template. CSS e JavaScript autorais ficam em `src/distrito/`, divididos por responsabilidades (motor de estoque/cargas, renderização do CD, efeitos, câmera legada, malha e tráfego, desenho urbano, cenário e interface). O build Node sem dependências concatena as partes em uma única página estática, preservando a ordem e a execução compartilhada do motor. O código da vila piloto e da antiga Goiânia fica preservado somente por compatibilidade histórica, fora da navegação principal. Esta é uma modularização do source/build, não uma reescrita de todas as dependências em módulos ES independentes.
+
+### Checklist de teste no aparelho
+
+1. Abra a cidade; teste Nova Horizonte, Região e Goiânia. Arraste com um dedo, aproxime com dois e volte ao enquadramento.
+2. Abra Centro de distribuição e os quatro atalhos aéreos; acompanhe uma máquina.
+3. Em Iluminação, clima e qualidade, alterne Noite + Chuva + Cinemático. Se engasgar, tente Adaptativo ou Leve. Verifique a fluidez e a legibilidade.
+4. Alterne Observador/Supervisor em Controles do turno; crie uma carga e acompanhe a expedição e o trânsito.
+5. Experimente o PNG 4K (pode consumir memória temporária) e confira se o turno continua.
+
+O teste automatizado de interface verifica pinça simulada, foco, clima, desenho de cidade/CD e invariantes operacionais. Os testes de carga, estoque, tráfego e iluminação permanecem. A qualidade visual e a taxa de quadros em aparelho físico precisam de validação do autor.
+
 ## Próximas etapas
 
 - Detalhar pedidos por SKU e unidade, composição de cargas e planejamento de capacidade.
@@ -118,10 +145,11 @@ npm test
 npm run build
 ```
 
-O build copia o conteúdo estático de `public/` para `dist/`. Para servir localmente via HTTP, se tiver Python instalado:
+O build copia o conteúdo estático de `public/` para `dist/` e gera a página principal com os arquivos de `src/distrito/`. Para servir localmente via HTTP, se tiver Python instalado:
 
 ```sh
-python3 -m http.server 8000 --directory public
+npm run build
+python3 -m http.server 8000 --directory dist
 ```
 
 Abra http://localhost:8000/. A publicação na branch `main` continua automatizada com GitHub Pages.
