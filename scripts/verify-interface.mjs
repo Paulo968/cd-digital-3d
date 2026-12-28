@@ -25,4 +25,16 @@ call('setGraphics("ultra");setLightMode("night");draw();resetCam();draw();setWea
 assert(calls.gradients>10&&calls.draws>100)
 assert.equal(before,call('JSON.stringify({t:S.t,inventory:inventoryCheck(true),loads:checkLoads(),town:townSummary()})'))
 assert(html.includes('id="weather"')&&html.includes('id="townGoiania"'))
+// Static details and the secondary light pass must not mutate the model.
+assert(call('houses.length>=700 && infillCount>0 && townLamps.length>500 && vergeTrees.length>300'))
+call('openTown();townFocus(357,235,15);setGraphics("cinematic");setLightMode("night");draw()')
+assert(call('Boolean(townCache.emission)'))
+const key=call('townCacheKey'),lightLayer=call('townCache.emission')
+call('draw()')
+assert.equal(call('townCacheKey'),key)
+assert.equal(call('townCache.emission'),lightLayer)
+call('setLightMode("morning");draw()')
+assert.equal(call('townCache.emission'),false)
+assert.equal(before,call('JSON.stringify({t:S.t,inventory:inventoryCheck(true),loads:checkLoads(),town:townSummary()})'))
+
 console.log('PASS: touch pinch, direct city focus, weather toggle, daytime/nighttime rendering, CD and city, simulation unchanged.')

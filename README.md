@@ -161,3 +161,13 @@ Os testes isolados simulam 20 minutos de operação da vila piloto e do distrito
 Todos os dados, dimensões, tempos, famílias de produto e processos são sintéticos. Este é um projeto de estudo, não um WMS de produção, treinamento certificado, simulador físico de segurança ou controlador de equipamentos. O turno fica em memória e reinicia ao recarregar.
 
 O código não possui licença de código aberto. Sua publicação não concede automaticamente permissão para redistribuição ou trabalhos derivados.
+
+
+### Evolução 15 — acabamento de maquete e iluminação
+
+- 707 casas (19 novos lotes pequenos no tecido existente), com telhas, soleiras, jardins, cores de fachadas e placas solares decorativas; ruas e rotas de veículos permanecem as mesmas.
+- 982 luminárias procedurais e 424 árvores de calçada, distribuídas conforme as vias; postes e vegetação são componentes ilustrativos, não agentes físicos.
+- Folhagem graduada, contraste de materiais, janelas acesas no plano real de cada fachada e camada de emissão com máscaras de profundidade. A iluminação estática reaproveita o cache até a câmera, qualidade ou faixa de iluminação mudar; sem filtro por pixel a cada quadro.
+- Galpão: barreiras com aberturas, juntas de piso, marcas discretas de pneus, faróis projetados no chão, pés dos paletes, contraventamentos nas estantes e acabamento adicional nas três famílias de máquinas. Menos placas repetitivas em zoom intermediário.
+- Exportação 4K preservada. Tudo em Canvas 2.5D; não é um renderizador PBR, iluminação volumétrica física ou reflexos por ray tracing.
+- Renderizações PNG reais do Canvas (motor nativo auxiliar, 640×720) para revisão visual; validação de FPS em um telefone físico ainda pendente.

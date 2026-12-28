@@ -2,8 +2,8 @@ const houses=[], halls=[], shops=[], trees=[];
 function houseProfile(x,y,seed){
  const modern=x>1000,old=x<650&&y<650,flat=modern&&(seed%4===0||seed%7===0);
  return{flat,h:flat?24:12+seed%4*3,roof:flat?6:7+seed%5,
- wall:old?['#f5d69a','#de927d','#b8d6a4','#f8e7b6','#c7b6dc'][seed%5]:modern?['#e1eadb','#c4d9e6','#f4d0a1','#ccb8dc','#e5a992','#a9cbb9'][seed%6]:null,
- color:old?['#b65e45','#c47c51','#a65c4b'][seed%3]:null,lawn:modern?'#b8ccac':old?'#b7c194':'#b3c989'};
+ wall:old?['#f9d788','#ee9277','#9ac99a','#fae7b2','#bc9bd3'][seed%5]:modern?['#e1eadb','#c4d9e6','#f4d0a1','#ccb8dc','#e5a992','#a9cbb9'][seed%6]:null,
+ color:old?['#bd503c','#d48849','#a34b4b','#527e85','#9a6d47'][seed%5]:null,lawn:modern?'#a6c59b':old?'#a7c37f':'#a5c982'};
 }
 const civicSites=[
  {type:'municipal',name:'Prefeitura',x:289,y:130,w:56,d:41,h:32},
@@ -47,6 +47,18 @@ for(const [x0,y0,x1,y1] of [[42,45,620,625],[40,680,605,1308],[1040,685,1755,130
  if(Math.abs(b.x-riverX(b.y))<178||!clearLot(b,[...houses,...occupied])||TE.some(e=>roadDistance(b.x+b.w/2,b.y+b.d/2,e)<e.width/2+Math.hypot(b.w,b.d)*.48+8))continue;
  houses.push(b);}
 }
+// Infill existing developed blocks with small homes, not a new rectangular grid.
+const smallLots=[];
+for(const [x0,y0,x1,y1] of [[40,45,615,625],[40,680,605,1308],[1040,685,1755,1308]]){
+ for(let yc=y0+20;yc<y1-20;yc+=31)for(let xc=x0+15;xc<x1-20;xc+=31){
+  const seed=Math.round(330001+xc*31+yc*17),w=20+graphicHash(seed)*5,d=22+graphicHash(seed+4)*5,x=xc-w/2+graphicHash(seed+9)*4,y=yc-d/2+graphicHash(seed+13)*4;
+  const b={x,y,w,d,seed},cx=x+w/2,cy=y+d/2,r=Math.hypot(w,d)*.5;
+  if(Math.abs(cx-riverX(cy))<165||!clearLot(b,[...houses,...occupied])||TE.some(e=>roadDistance(cx,cy,e)<e.width*.5+r+7))continue;
+  if(!TE.some(e=>roadDistance(cx,cy,e)<e.width*.5+62))continue;
+  smallLots.push({b,rank:graphicHash(seed+17)});
+ }}
+smallLots.sort((a,b)=>a.rank-b.rank);
+let infillCount=0;for(const {b} of smallLots){if(infillCount>=72)break;if(clearLot(b,[...houses,...occupied])){houses.push(b);infillCount++;}}
 // New lots sit inside irregular rotated blocks. Reject any plot close to an actual road.
 function lotPoint(b,x,y){const a=b.rot||0,c=Math.cos(a),d=Math.sin(a);return[b.x+x*c-y*d,b.y+x*d+y*c];}
 for(const b of districtLots){const [x,y]=lotPoint(b,b.w/2,b.d/2);if(!TE.some(e=>roadDistance(x,y,e)<e.width/2+Math.hypot(b.w,b.d)*.47+3))houses.push(b);}
@@ -84,6 +96,21 @@ for(let i=0;i<410;i++){const y=25+graphicHash(i*37+3)*1300,x=riverX(y)+(graphicH
 for(let i=0;i<160;i++){const x=35+graphicHash(i*67)*1730,y=35+graphicHash(i*97+7)*1280;if(TE.some(e=>roadDistance(x,y,e)<e.width*.5+10)||[...houses,...occupied].some(b=>x>b.x-15&&x<b.x+b.w+15&&y>b.y-15&&y<b.y+b.d+17)||Math.abs(x-riverX(y))<50)continue;trees.push({x,y,r:4+graphicHash(i*19)*5,seed:i+10});}
 for(const z of DISTRICTS)for(const block of z.blocks)if(z.metro){const [i,j]=[block.i,block.j];for(const [dx,dy] of [[17,z.dy-28],[z.dx-25,z.dy-28]]){const [x,y]=zonePoint(z,(i-z.cols/2)*z.dx+dx,(j-z.rows/2)*z.dy+dy);trees.push({x,y,r:6+graphicHash(z.seed+i*9+j*5)*5,seed:z.seed+i*13+j});}}
 for(const z of DISTRICTS)for(const block of z.blocks)if(block.park){const q=block.pts.reduce((a,p)=>[a[0]+p[0]/4,a[1]+p[1]/4],[0,0]);for(let i=0;i<6;i++){const a=i*TAU/6;trees.push({x:q[0]+Math.cos(a)*36,y:q[1]+Math.sin(a)*30,r:7+graphicHash(z.seed+i)*4,seed:z.seed+i});}}
+// Site furniture and small vegetation are immutable world assets, independent of routes.
+const vergeTrees=[],townLamps=[];
+for(const e of TE){const a=TN[e.a],b=TN[e.b],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<40)continue;
+ const seed=Math.round(a[0]*19+a[1]*31+b[0]*7);
+ const side=graphicHash(seed)>.5?1:-1;
+ for(let k=25;k<len-20;k+=e.width>=28?70:86){
+  const x=a[0]+dx*k/len-dy/len*side*(e.width*.5+5),y=a[1]+dy*k/len+dx/len*side*(e.width*.5+5);
+  if(Math.abs(x-riverX(y))<35||TE.some(q=>q!==e&&roadDistance(x,y,q)<q.width/2+3))continue;
+  townLamps.push({x,y,a:Math.atan2(dy,dx),side,seed:seed+k});
+ }
+ for(let k=38;k<len-25;k+=67){if(graphicHash(seed+k)<.32)continue;
+  const x=a[0]+dx*k/len-dy/len*(-side)*(e.width*.5+11),y=a[1]+dy*k/len+dx/len*(-side)*(e.width*.5+11);
+  if(Math.abs(x-riverX(y))<55||TE.some(q=>roadDistance(x,y,q)<q.width/2+6)||[...houses,...halls,...occupied,...metroTowers].some(b=>{const c=centerOf(b);return Math.hypot(x-c[0],y-c[1])<Math.hypot(b.w,b.d)/2+9;}))continue;
+  vergeTrees.push({x,y,r:4.7+graphicHash(seed+k+3)*3,seed:Math.abs(seed+k)});
+ }}
 const TOWN_BUILDINGS=()=>[...houses.map(b=>({...b,...houseProfile(b.x,b.y,b.seed)})),...halls,...shops,...civicSites,...commercialRow,...metroTowers,{x:1290,y:277,w:236,d:121,h:34}];
 let townMaskKey='',townMasks=[];
 function convexHull(points){
@@ -122,12 +149,14 @@ function drawTownBase(g){const p=new TownPainter(g);g.setTransform(DPR,0,0,DPR,0
  ];
  for(let i=0;i<fields.length;i++){const f=fields[i],c=['#a7bc86','#c8c48a','#9eb77b','#c1c58b'][i%4];p.face(f.map(a=>[...a,-.12]),c);if(i%2&&p.s>.14){const a=f[0],b=f[1],d=f[3],e=f[2];for(let t=.1;t<.96;t+=.13)p.line([[lerp(a[0],b[0],t),lerp(a[1],b[1],t),-.09],[lerp(d[0],e[0],t),lerp(d[1],e[1],t),-.09]],'#acb77d',Math.max(.55,p.s*.9));}}
  // Former core is only one district; its neighborhoods now have irregular urban edges.
- for(const [pts,c] of [[[[35,55],[605,34],[660,490],[565,655],[45,622]],'#c3cf9b'],[[[38,689],[495,669],[645,855],[586,1120],[504,1310],[55,1318],[24,978]],'#bdcd97'],[[[1015,45],[1708,30],[1790,235],[1755,620],[1060,606],[982,270]],'#c4c8b4'],[[[1050,703],[1735,664],[1770,1010],[1715,1310],[1080,1320],[1005,1030]],'#c3d0a0']])p.face(pts.map(q=>[...q,.09]),c);
+ for(const [pts,c] of [[[[35,55],[605,34],[660,490],[565,655],[45,622]],'#b7ca88'],[[[38,689],[495,669],[645,855],[586,1120],[504,1310],[55,1318],[24,978]],'#b2c989'],[[[1015,45],[1708,30],[1790,235],[1755,620],[1060,606],[982,270]],'#c4c8b4'],[[[1050,703],[1735,664],[1770,1010],[1715,1310],[1080,1320],[1005,1030]],'#b8cc91']])p.face(pts.map(q=>[...q,.09]),c);
  // Each generated block has a non-square footprint and its own orientation / pavement.
  for(const b of districtBlocks){const q=b.pts.reduce((a,v)=>[a[0]+v[0]/4,a[1]+v[1]/4],[0,0]),c=b.park?'#a2bf87':b.z.industrial?'#c8cabe':['#c5d0a2','#c6ce9b','#bcd09c'][(b.i+b.j)%3];p.face(b.pts.map(v=>[lerp(v[0],q[0],.05),lerp(v[1],q[1],.05),.1]),c);if(b.park){roadDisk(p,q[0],q[1],25,'#e0d2ac',.17);roadDisk(p,q[0],q[1],18,'#a7b998',.19);}}
  // Scenic roadside vegetation was generated once during world assembly.
  for(const t of scenicTrees)p.tree(t.x,t.y,t.r,t.seed);
  p.face(riverPoly(154,.12),'#8eb578');p.face(riverPoly(87,.13),'#a9c68a');const q=p.p(740,200),v=p.p(905,1100),water=g.createLinearGradient(q.x,q.y,v.x,v.y);water.addColorStop(0,'#76bec2');water.addColorStop(.5,'#5ba8b4');water.addColorStop(1,'#79c0bd');p.face(POND,water,'#b9d1ad',.7);
+ if(p.s>.22&&graphicsMode!=='light'){for(let i=0;i<110;i++){const yy=-750+graphicHash(i*83+11)*3050,xx=riverX(yy)+(graphicHash(i*123+19)-.5)*48;if(!p.visible(xx-5,yy-5,10,10))continue;p.line([[xx-3,yy,.19],[xx+4,yy+1.1,.19]],i%2?'#def7e15d':'#3e889e44',Math.max(.6,p.s*.8));}}
+
  for(let i=0;i<160;i++){const x=28+graphicHash(i*7+9)*1740,y=28+graphicHash(i*9+23)*1290;if(Math.abs(x-riverX(y))>40)p.plate(x,y,5+graphicHash(i+8)*13,2+graphicHash(i+11)*5,i%2?'#9db77975':'#dbe2ad7a',.15);}
  // Civic square, distinctive stone pattern and formal gardens from imaginary interior towns.
  p.plate(276,117,160,144,'#d8cba8',.18);
@@ -150,9 +179,10 @@ function drawTownBase(g){const p=new TownPainter(g);g.setTransform(DPR,0,0,DPR,0
  p.plate(1625,866,105,105,'#97b982',.18);p.plate(1633,874,89,88,'#ddd1ad',.2);p.plate(1640,881,75,74,'#a9c889',.22);p.plate(1672,874,10,88,'#e6d8b4',.24);p.plate(1633,912,89,9,'#e6d8b4',.24);
  // Beyond the simulation boundary, the highway continues into the wider region visually.
  for(const [id,next] of [['hwyN',[1380,-3200]],['hwyS',[2650,4550]]]){const a=TN[id],w=id==='hwyE'?30:42;roadStrip(p,a,next,w+9,'#dad9c2',.18);roadStrip(p,a,next,w,'#647d82',.22);const len=Math.hypot(next[0]-a[0],next[1]-a[1]);for(let k=8;k<len-10;k+=36){const f=k/len,t=(k+12)/len;p.line([[lerp(a[0],next[0],f),lerp(a[1],next[1],f),.25],[lerp(a[0],next[0],t),lerp(a[1],next[1],t),.25]],'#f1e7ba',Math.max(.55,p.s*.9));}}
- for(const e of TE){const a=TN[e.a],b=TN[e.b];if(visibleRoad(p,a,b,e.width+9))roadStrip(p,a,b,e.width+9,'#dad9c2',.18);}
- for(const e of TE){const a=TN[e.a],b=TN[e.b];if(visibleRoad(p,a,b,e.width+9))roadStrip(p,a,b,e.width,weatherMode==='rain'?(e.width>=28?'#536b78':'#627987'):(e.width>=40?'#5b717c':e.width>=28?'#677f87':'#778d92'),.22);}
+ for(const e of TE){const a=TN[e.a],b=TN[e.b];if(visibleRoad(p,a,b,e.width+9))roadStrip(p,a,b,e.width+9,'#e0d3b0',.18);}
+ for(const e of TE){const a=TN[e.a],b=TN[e.b];if(visibleRoad(p,a,b,e.width+9))roadStrip(p,a,b,e.width,weatherMode==='rain'?(e.width>=28?'#536b78':'#627987'):(e.width>=40?'#435b67':e.width>=28?'#526a75':'#607681'),.22);}
  for(const e of TE){const a=TN[e.a],b=TN[e.b],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(p.s<.19||!p.visible(Math.min(a[0],b[0])-20,Math.min(a[1],b[1])-20,Math.abs(dx)+40,Math.abs(dy)+40))continue;
+  if(p.s>.3&&graphicsMode!=='light'){for(const side of [-1,1]){const off=side*(e.width*.5+1.2),xx=-dy/len*off,yy=dx/len*off;p.line([[a[0]+xx,a[1]+yy,.225],[b[0]+xx,b[1]+yy,.225]],'#f4e8cb',Math.max(.55,p.s*.7));}}
   // Deterministic asphalt seams and broad wet sheen, confined to the road itself.
   const wet=weatherMode==='rain',off=e.width*.29,r=Math.atan2(dy,dx);
   for(let k=14;k<len-14;k+=wet?31:58){const t=k/len,x=a[0]+dx*t,y=a[1]+dy*t;const mark=graphicHash(Math.round(x*17+y*29));
@@ -198,10 +228,17 @@ function drawTownBase(g){const p=new TownPainter(g);g.setTransform(DPR,0,0,DPR,0
  p.plate(1409,418,12,29,'#728b90',.31);p.line([[1405,444,.32],[1425,444,.32]],'#f3e1a3',1.2);
  for(const [x,y] of [[677,789],[680,856],[725,955]]){p.plate(x-8,y-7,16,14,'#dfd1a4',.2);p.box(x-5,y,.21,10,3,2,'#b08758');p.box(x-5,y+2.5,2,10,.8,3,'#b08758');}
  p.cast(1293,280,230,115,32);objs.push({order:townDepth(1523,395),fn:()=>{if(p.visible(1290,277,236,170,35))p.warehouse();}});
+ for(const t of vergeTrees)if(p.visible(t.x-8,t.y-8,16,16,26))objs.push({order:townDepth(t.x,t.y),fn:()=>p.tree(t.x,t.y,t.r,t.seed)});
+ if(p.s>.25&&graphicsMode!=='light')for(const t of townLamps){if(!p.visible(t.x-8,t.y-8,16,16,12))continue;
+  const nx=Math.sin(t.a)*t.side,ny=-Math.cos(t.a)*t.side;objs.push({order:townDepth(t.x,t.y),fn:()=>{p.soft(t.x,t.y,2.4,1.6,.25);p.box(t.x-.45,t.y-.45,0,.9,.9,11,'#6e8384','#51686c');
+  p.line([[t.x,t.y,10.4],[t.x+nx*4,t.y+ny*4,11]],'#647b80',Math.max(.7,p.s*.8));
+  p.box(t.x+nx*4-1,t.y+ny*4-.6,10.8,2,1.2,.55,'#d3ded2');}});
+ }
  for(const t of trees)objs.push({order:townDepth(t.x,t.y),fn:()=>p.tree(t.x,t.y,t.r,t.seed)});
- objs.sort((a,b)=>a.order-b.order);for(const o of objs)o.fn();
+ objs.sort((a,b)=>a.order-b.order);for(const o of objs){p.objectDepth=o.order;o.fn();}p.objectDepth=null;
  for(const [x,y,c] of [[1120,959,'#e8dfc0'],[1148,960,'#c77f6a'],[1190,958,'#63838d'],[1220,958,'#f0e7cd'],[1652,758,'#d58c60'],[1696,760,'#748798'],[1380,1137,'#dfb970'],[1406,1137,'#78929d'],[1474,1137,'#b47670']])if(p.visible(x-8,y-6,16,12,6))p.vehicle(x,y,Math.PI/2,'car',c);
  for(const [x,y,c] of [[1318,410,'#d08354'],[1355,410,'#3d8b92'],[1464,410,'#7b9a82'],[1500,410,'#d8ad69']])if(p.visible(x-15,y-15,30,30,10))p.vehicle(x,y,Math.PI/2,'truck',c);
+ return p.emissive;
 }
 const POND=riverPoly(32,.16);
 const TOWN_COLORS=['#db8269','#4d939e','#e8bd62','#ebe1c7','#798caf','#6caa86','#b680a0'];
@@ -243,21 +280,41 @@ function pondReflections(p,l){
 }
 function rainAtmosphere(p,l){
  if(weatherMode!=='rain')return;
- const g=p.g;g.fillStyle='rgba(39,66,91,.10)';g.fillRect(0,0,W,H);
+ const g=p.g;g.fillStyle=l.dark>.4?'rgba(25,47,81,.07)':'rgba(39,66,91,.10)';g.fillRect(0,0,W,H);
  if(graphicsMode==='light'||artMode==='pixel')return;
  // Limited, procedural particles in screen space. No physical weather model.
  const count=highFx()?85:32;
  for(let i=0;i<count;i++){const x=(graphicHash(i*19+72)*W+S.t*23)%W,y=(graphicHash(i*51+7)*H+S.t*(145+graphicHash(i+5)*80))%H;g.strokeStyle=l.dark>.4?'#b9dff94d':'#e0efff56';g.lineWidth=.6;g.beginPath();g.moveTo(x,y);g.lineTo(x-3,y+10+graphicHash(i*7)*9);g.stroke();}
- const haze=g.createLinearGradient(0,0,0,H);haze.addColorStop(0,'#9db5d14b');haze.addColorStop(.65,'#b0c2cc0b');haze.addColorStop(1,'#b0c2cc00');g.fillStyle=haze;g.fillRect(0,0,W,H);
+ const haze=g.createLinearGradient(0,0,0,H);haze.addColorStop(0,l.dark>.4?'#6483b22c':'#9db5d14b');haze.addColorStop(.65,'#b0c2cc0b');haze.addColorStop(1,'#b0c2cc00');g.fillStyle=haze;g.fillRect(0,0,W,H);
+}
+function buildTownEmission(p,emissions){
+ if(p.light.dark<=.5||graphicsMode==='light'||p.s<.24)return null;
+ const c=document.createElement('canvas'),g=c.getContext('2d');if(!g)return null;c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);g.setTransform(DPR,0,0,DPR,0,0);
+ const path=pts=>{g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y));g.closePath();};
+ for(const w of emissions||[]){const xs=w.hull.map(v=>v.x),ys=w.hull.map(v=>v.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const masks=townMasks.filter(b=>b.depth>w.depth+.1&&b.left<x1+2&&b.right>x0-2&&b.top<y1+2&&b.bottom>y0-2);
+  g.save();for(const b of masks){g.beginPath();g.rect(-1,-1,W+2,H+2);b.hull.forEach((q,i)=>i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y));g.closePath();g.clip('evenodd');}
+  path(w.hull);g.fillStyle='#ffd889';g.fill();
+  if(highFx()&&p.s>.45){const x=(x0+x1)/2,y=(y0+y1)/2,r=Math.max(3,Math.min(12,(x1-x0)*1.5));const glow=g.createRadialGradient(x,y,0,x,y,r);glow.addColorStop(0,'#ffd68c75');glow.addColorStop(1,'#ffd68c00');g.fillStyle=glow;g.fillRect(x-r,y-r,r*2,r*2);}
+  g.restore();
+ }
+ // Secondary static light layer, rebuilt only when the view/quality/light bucket changes.
+ const lamps=new TownPainter(g,p.light);
+ for(const t of townLamps){if(!lamps.visible(t.x-9,t.y-9,18,18,13))continue;
+  const nx=Math.sin(t.a)*t.side,ny=-Math.cos(t.a)*t.side,x=t.x+nx*4,y=t.y+ny*4;
+  withTownDepth(lamps,x,y,14,12,()=>{lamps.pool(x+nx*2,y+ny*2,12,.48);const q=lamps.p(x,y,10.9),r=Math.max(2,lamps.s*6),glow=g.createRadialGradient(q.x,q.y,0,q.x,q.y,r);glow.addColorStop(0,'#ffe289c7');glow.addColorStop(1,'#ffe28700');g.fillStyle=glow;g.fillRect(q.x-r,q.y-r,r*2,r*2);lamps.circle(x,y,11,1.0,.46,'#fff1ba');});
+ }
+ return c;
 }
 function townAtmosphere(p,l){
  if(p.s>.35&&p.visible(341,204,32,32,7)){const t=S.t*.9;for(let i=0;i<4;i++){const a=i*TAU/4+t;p.line([[357,220,1],[357+Math.cos(a)*3,220+Math.sin(a)*3,5],[357+Math.cos(a)*7,220+Math.sin(a)*7,.7]],'#d4eeea',.65);}}
  colorGrade(l,p.g,false);
+ if(townCache?.emission&&l.dark>.5){p.g.save();p.g.globalAlpha=l.dark*.88;p.g.drawImage(townCache.emission,0,0,W,H);p.g.restore();}
  if(l.dark>.16){
   const a=l.dark;
   for(const {x,y} of townJunctions){if(!p.visible(x,y-6,24,12,12))continue;withTownDepth(p,x+12,y,14,10,()=>{if(graphicsMode!=='light'){p.pool(x+12,y,13,a*.34);if(highFx()){const q=p.p(x+12,y,8.6),g=p.g,r=Math.max(3,p.s*13),glow=g.createRadialGradient(q.x,q.y,0,q.x,q.y,r);glow.addColorStop(0,'rgba(255,227,161,'+(a*.4)+')');glow.addColorStop(1,'#ffca7800');g.fillStyle=glow;g.fillRect(q.x-r,q.y-r,r*2,r*2);}}p.circle(x+12,y,8.6,1.1,.75,'rgba(255,229,161,'+a+')');});}
-  // Lit windows only within the actual facade plane; no full-screen postprocessing.
-  if(p.s>.24)for(const h of houses)p.rotated(h,()=>{if(!p.visible(h.x,h.y,h.w,h.d,30))return;for(let xx=h.x+5;xx<h.x+h.w-5;xx+=12){if((h.seed+Math.round(xx))%4===0)continue;p.face([[xx,h.y+h.d+.1,6],[xx+7,h.y+h.d+.1,6],[xx+7,h.y+h.d+.1,12],[xx,h.y+h.d+.1,12]],'rgba(255,218,137,'+(a*.78)+')');}});
+
+
  }
  if(highFx()&&l.warm>.2&&artMode!=='pixel'){
   // Low-count pollen accents only in the park; no simulated smoke or weather.
@@ -273,10 +330,10 @@ function roadTrail(p,a){
 function drawTown(){if(!W||!H)return;const active=S.town.trips.filter(t=>t.finished===null);const followed=active.find(t=>t.id===townFollow);
  if(followed){const q=roadRenderPose(followed);townCam.x=q.x;townCam.y=q.y;}else if(townFollow){townFollow=null;}
  townScale=Math.min(W/(.94*TOWN_BOUNDS.w+.342*TOWN_BOUNDS.h+140),H/(.72*(.342*TOWN_BOUNDS.w+.94*TOWN_BOUNDS.h)+140))*townCam.zoom;
- const key=[W,H,DPR,graphicsMode,townCam.x.toFixed(2),townCam.y.toFixed(2),townCam.zoom,artMode,weatherMode].join('|');ctx.setTransform(DPR,0,0,DPR,0,0);
+ const key=[W,H,DPR,graphicsMode,townCam.x.toFixed(2),townCam.y.toFixed(2),townCam.zoom,artMode,weatherMode,lightNow().dark>.5,Math.round(lightNow().warm*2)].join('|');ctx.setTransform(DPR,0,0,DPR,0,0);
  if(!townCache){const c=document.createElement('canvas');if(c.getContext){const g=c.getContext('2d');if(g)townCache={c,g};}}
- if(townCache){if(key!==townCacheKey){townCache.c.width=Math.round(W*DPR);townCache.c.height=Math.round(H*DPR);drawTownBase(townCache.g);townCacheKey=key;}ctx.drawImage(townCache.c,0,0,W,H);}else drawTownBase(ctx);
- const p=new TownPainter(ctx),moving=[],light=lightNow();ensureTownMasks(p,key);
+ if(townCache){if(key!==townCacheKey){townCache.c.width=Math.round(W*DPR);townCache.c.height=Math.round(H*DPR);townCache.emissions=drawTownBase(townCache.g);townCache.emission=null;townCacheKey=key;}ctx.drawImage(townCache.c,0,0,W,H);}else drawTownBase(ctx);
+ const p=new TownPainter(ctx),moving=[],light=lightNow();ensureTownMasks(p,key);if(townCache&&townCache.emission===null){townCache.emission=buildTownEmission(p,townCache.emissions)||false;townCache.emissions=null;}
  pondReflections(p,light);
  for(const a of [...S.town.cars,...active])if(a.onRoad){const v=roadRenderPose(a);moving.push({...v,actor:a,kind:a.kind,color:a.kind==='truck'?'#e8a85d':a.kind==='bus'?'#3b9b89':TOWN_COLORS[Number(a.id.slice(5))%TOWN_COLORS.length],trip:a.kind==='truck'?a:null});}
  // Pedestrian animation uses path distance; its walk stops at graph endpoints.

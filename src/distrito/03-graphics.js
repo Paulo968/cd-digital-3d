@@ -25,8 +25,8 @@ $('weather').addEventListener('click',()=>setWeather(weatherMode==='dry'?'rain':
 function lightNow(){const l=sceneLight();return night&&lightMode==='auto'?{...l,dark:1,warm:0,phase:'Noite'}:l;}
 function colorGrade(l=lightNow(),g=ctx,warehouse=false){
  // Color grading and edge shading: one cheap overlay, not a pixel-processing pass.
- if(l.dark>.001){g.fillStyle='rgba(19,40,74,'+(l.dark*(warehouse?.20:.43)).toFixed(3)+')';g.fillRect(0,0,W,H);}
- if(l.warm>.001){g.fillStyle='rgba(255,172,89,'+(l.warm*(warehouse?.12:.21)).toFixed(3)+')';g.fillRect(0,0,W,H);}
+ if(l.dark>.001){g.fillStyle='rgba(13,28,63,'+(l.dark*(warehouse?.28:.64)).toFixed(3)+')';g.fillRect(0,0,W,H);}
+ if(l.warm>.001){g.fillStyle='rgba(255,173,92,'+(l.warm*(warehouse?.08:.13)).toFixed(3)+')';g.fillRect(0,0,W,H);}
  if(highFx()&&artMode!=='pixel'){const glow=g.createRadialGradient(W*.18,H*.18,0,W*.26,H*.25,Math.max(W,H)*.80);glow.addColorStop(0,'rgba(255,218,154,'+(.018+l.warm*.17)+')');glow.addColorStop(1,'#fff1b900');g.fillStyle=glow;g.fillRect(0,0,W,H);}
 }
 function graphicHash(n){let x=Math.imul(n|0,0x9e3779b1);x^=x>>>16;x=Math.imul(x,0x85ebca6b);x^=x>>>13;return (x>>>0)/4294967295;}
