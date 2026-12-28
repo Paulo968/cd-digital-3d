@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#edf3ee"><title>Horizonte Logística · TESTE 17</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#edf3ee"><title>Horizonte Logística · TESTE 18</title><style>
 :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#263b43;background:#edf3ee;font-synthesis:none;--ink:#263b43;--muted:#657779;--cream:#fffdf6;--line:#dce6df;--green:#197e69;--blue:#307ca8;--yellow:#f1be43;--orange:#dc733b}*{box-sizing:border-box}body{margin:0}button,a{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,a:focus-visible{outline:3px solid #168d81;outline-offset:3px}button{border:1px solid #d6e2db;background:#fffdf7;border-radius:10px;padding:9px 13px;font-weight:760;transition:background .15s,color .15s,transform .15s}button:hover{background:#e5f0e8}button:active{transform:translateY(1px)}button.active{background:#284e4b;border-color:#284e4b;color:#fff}.shell{max-width:1800px;margin:auto;padding:18px clamp(12px,2.5vw,35px) 22px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}.brand{display:flex;align-items:center;gap:11px}.logo{width:46px;height:46px;display:grid;place-items:center;background:#ffc963;border:2px solid #243d43;box-shadow:3px 3px 0 #243d43;border-radius:13px;font-size:26px}.brand h1{margin:0;font-size:clamp(21px,3vw,30px);font-weight:950;letter-spacing:-1.4px;line-height:1.03}.brand p{margin:4px 0 0;color:var(--muted);font-size:12px;font-weight:600}.back{font-size:12px;text-decoration:none;color:#45635d;font-weight:700;padding:9px 0;white-space:nowrap}.back:hover{text-decoration:underline}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.live{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:850;color:#287f65}.dot{width:9px;height:9px;background:#2bac77;border:2px solid #a7e0be;border-radius:50%;box-shadow:0 0 0 3px #d6eadb}.live.paused{color:#887235}.paused .dot{background:#bf9b55;box-shadow:none;border-color:#f1dba5}.controls{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.controls button{padding:8px 10px;font-size:12px}.speed{display:flex;gap:3px;background:#dce8df;padding:3px;border-radius:11px}.speed button{border:0;background:transparent;border-radius:8px;padding:6px 10px}.speed button.active{background:#263f40;color:white}.tabclock{font-variant-numeric:tabular-nums;color:#69817a;font-weight:750;margin-left:5px}.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:13px;align-items:start}.scene{position:relative;border:2px solid #263c43;border-radius:17px;overflow:hidden;background:#cfe5e8;box-shadow:4px 4px 0 #b1c5b9;isolation:isolate;min-width:0}.map-wrap{position:relative;height:clamp(480px,65vh,760px);min-height:420px}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas.drag{cursor:grabbing}.scene-info{position:absolute;top:13px;left:13px;pointer-events:none;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 80px)}.chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:850;background:#fffdf0ed;padding:7px 9px;border:1px solid #9aafa4;border-radius:8px;box-shadow:0 2px 0 #758e8933}.chip .pin{height:8px;width:8px;border-radius:50%;background:#27ac79}.map-tools{display:flex;flex-direction:column;gap:5px;position:absolute;right:10px;top:10px}.map-tools button{width:35px;height:35px;padding:0;background:#fffdf1f5;border:1.5px solid #384c50;font-size:19px;box-shadow:2px 2px 0 #304d4950}.map-tools button.active{background:#254e48}.legend{position:absolute;bottom:11px;left:11px;display:flex;gap:5px;flex-wrap:wrap;right:10px;pointer-events:none}.legend span{background:#fffdf0e8;border:1px solid #8da7a0;border-radius:6px;padding:5px 7px;font-size:10px;font-weight:750;display:flex;align-items:center;gap:5px}.swatch{display:block;width:10px;height:10px;border:1px solid #455b5c;border-radius:2px}.scene-footer{display:flex;justify-content:space-between;align-items:center;gap:9px;background:#fffdf6;padding:9px 12px;border-top:1px solid #839d96;font-size:11px;color:#66766c;font-weight:650}.scene-footer button{font-size:10px;padding:5px 8px}.panel{display:flex;flex-direction:column;gap:10px}.card{background:#fffdf7;border:1px solid #d6e3dc;border-radius:13px;padding:13px;box-shadow:0 2px 0 #cbdad0}.card h2{font-size:13px;margin:0 0 9px;font-weight:900;letter-spacing:.1px;color:#3c5551}.kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px}.kpi{padding:9px 9px 8px;background:#eef5ed;border-radius:8px;min-width:0}.kpi strong{display:block;font-size:24px;font-weight:950;letter-spacing:-1px;color:#244843;line-height:1.15;font-variant-numeric:tabular-nums}.kpi small{font-weight:700;color:#698078;font-size:10px}.kpi.emph{background:#ffedb8}.kpi.emph strong{color:#78551b}.fleet{display:flex;flex-direction:column;gap:5px}.unit{width:100%;display:grid;grid-template-columns:29px minmax(0,1fr) auto;gap:8px;text-align:left;align-items:center;border:1px solid #e6e9df;background:#faf9f0;border-radius:9px;padding:7px 8px}.unit.active{background:#e6f1eb;border:1px solid #70b6a4;color:#263b43}.unit .pic{width:29px;height:29px;border:1px solid #33464b;border-radius:7px;display:grid;place-items:center;font-weight:950;font-size:10px;color:#fff}.unit strong{display:block;font-size:11px;white-space:nowrap}.unit small{font-size:10px;display:block;font-weight:600;color:#617673;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}.unit .light{width:7px;height:7px;border-radius:50%;background:#b8c6bd}.unit .light.busy{background:#27a975}.stock-row{display:grid;grid-template-columns:1fr 55px 34px;gap:7px;align-items:center;font-size:10px;font-weight:750;margin:8px 0}.stock-track{height:8px;border-radius:4px;background:#e7e9df;overflow:hidden}.stock-track i{display:block;height:100%;background:#30a780;transition:width .25s}.stock-row b{text-align:right;font-variant-numeric:tabular-nums}.stock-row.low i{background:#e9ad43}.event-list{display:flex;flex-direction:column;gap:6px;max-height:139px;overflow:auto}.event{display:flex;align-items:start;gap:7px;font-size:11px;color:#4f625d;line-height:1.35}.event time{color:#8a9d94;font-weight:750;font-size:10px;white-space:nowrap}.event span{overflow-wrap:anywhere}.event:first-child span{font-weight:800;color:#31564c}.note{font-size:11px;line-height:1.5;color:#758579;margin:12px 0 0}.details{background:#fff7d7;border:1px solid #e5d29b;padding:10px;border-radius:9px;margin-top:9px;font-size:11px;line-height:1.4}.detail-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.details strong{font-size:12px}.details button{padding:5px 8px;font-size:10px}.people{display:flex;gap:7px}.person{flex:1;border:1px solid #e8e6db;border-radius:9px;background:#faf9f1;padding:8px 6px;font-size:10px;text-align:left;min-width:0;display:flex;align-items:center;gap:7px}.avatar{width:29px;height:29px;border-radius:50%;border:1.5px solid #33464b;display:grid;place-items:center;font-size:15px;flex-shrink:0;background:#ffcd78;overflow:hidden;background-size:cover}.person strong{display:block;font-size:11px}.person small{display:block;font-size:9px;font-weight:600;color:#758579}.person.active{background:#e6f1eb;color:#263b43;border-color:#70b6a4}.muted{color:#7d9086}.pill-warn{color:#936827}.mobile-only{display:none}.scene:fullscreen{border:0;border-radius:0;background:#cfe5e8}.scene:fullscreen .map-wrap{height:calc(100vh - 37px)}.mobile-full{position:fixed;inset:0;z-index:100;border:0;border-radius:0}.mobile-full .map-wrap{height:calc(100dvh - 40px)}
 @media(max-width:1080px){.main{grid-template-columns:minmax(0,1fr) 255px}.card{padding:10px}.map-wrap{height:62vh;min-height:440px}.kpi strong{font-size:22px}}@media(max-width:780px){.shell{padding:12px 10px 20px}.top{gap:8px;margin-bottom:12px}.logo{width:39px;height:39px;font-size:22px}.brand h1{font-size:23px}.brand p{font-size:10px}.back{font-size:10px}.main{grid-template-columns:1fr}.map-wrap{height:61vh;min-height:325px;max-height:650px}.toolbar{gap:7px}.controls{gap:4px}.controls button{font-size:11px;padding:7px 8px}.speed button{padding:6px 9px}.panel{display:grid;grid-template-columns:1fr 1fr;gap:8px}.panel .wide{grid-column:1/-1}.card{padding:10px}.legend span{font-size:9px;padding:4px 5px}.scene-info{top:10px;left:9px}.chip{font-size:10px;padding:5px 6px}.scene-footer{font-size:10px;padding:8px}.desktop-only{display:none}.mobile-only{display:inline}.panel .fleet-card{grid-column:1/-1}.fleet{display:grid;grid-template-columns:1fr 1fr}.kpi{padding:7px}.kpi strong{font-size:24px}}@media(max-width:390px){.brand p{max-width:200px}.panel{grid-template-columns:1fr}.fleet{display:flex}.map-wrap{height:57vh}.legend{gap:3px}.legend span{font-size:8px}.scene-footer{font-size:9px}.brand h1{font-size:21px}.back{white-space:normal;text-align:right}.controls button{font-size:10px}}
 
@@ -31,9 +31,7 @@
 .city-tools{display:none}
 @media(max-width:680px){.city-first .top{margin-bottom:5px}.city-first .top-links,.city-first .brand p{display:none}.city-first .top .logo{width:32px;height:32px}.city-first .top h1{font-size:19px}.city-first .city-tools{display:inline-flex;font-size:11px;padding:6px 9px;margin:0 0 7px;border:1px solid #c1d3c7;border-radius:7px;background:#f7fbf4;color:#41665b}.city-first:not(.city-tools-open) .facts,.city-first:not(.city-tools-open) .mode-bar,.city-first:not(.city-tools-open) .toolbar{display:none}.city-first .town-shortcuts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.city-first .town-shortcuts button{flex:none;white-space:nowrap;font-size:11px}.city-first .town-mode .map-wrap{height:67vh;height:67dvh;min-height:370px;max-height:none}.city-first .street-nav{padding:5px 7px}.city-first .display-options summary{padding:5px 9px}}
 
-#photo4k{font-weight:900;font-size:12px;letter-spacing:-.4px;color:#27595b;background:#fffdf1;min-width:40px}
-#photo4k:disabled{opacity:.6;cursor:wait}.photo-status{position:absolute;z-index:5;left:12px;right:65px;bottom:38px;background:#244b4ce9;color:#fffdf0;padding:9px 12px;border-radius:9px;font-size:12px;pointer-events:none;box-shadow:0 3px 12px #172d3533}.photo-status[hidden]{display:none}.inspection-tools{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#f3f7ed;border-top:1px solid #d9e5db;flex-wrap:wrap}.inspection-tools span{color:#426459;font-size:11px;font-weight:800}.inspection-tools button{border:1px solid #b6ccc1;border-radius:8px;font-size:11px;font-weight:750;color:#355d58;background:#fffdf5;padding:7px 9px}.town-mode .inspection-tools{display:none}
-@media(max-width:480px){.display-settings{flex-wrap:wrap}.map-tools #photo4k{font-size:11px;min-width:34px}}
+@media(max-width:480px){.display-settings{flex-wrap:wrap}}
 
 /* One world, two views: navigation is independent of the shift controls. */
 .city-tools{display:inline-flex!important;align-items:center;margin:0 0 8px;padding:7px 10px;font-size:12px;border:1px solid #b9ccc3;border-radius:8px;background:#fdfdf6;color:#315e56}
@@ -58,10 +56,10 @@
 
 @media(max-width:680px){.cd-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.cd-shortcuts select{grid-column:1/-1;width:100%;min-height:34px}.town-mode .cd-shortcuts{display:none}.flow-mode .map-wrap{height:58vh!important;height:58dvh!important;min-height:410px!important}}
 </style></head><body>
-<div class="shell observer-mode" id="appShell"><header class="top"><div class="brand"><div class="logo" aria-hidden="true">🏭</div><div><h1>Horizonte Logística · TESTE 17</h1><p>Região fictícia · Laboratório de logística</p></div></div></header>
+<div class="shell observer-mode" id="appShell"><header class="top"><div class="brand"><div class="logo" aria-hidden="true">🏭</div><div><h1>Horizonte Logística · TESTE 18</h1><p>Região fictícia · Laboratório de logística</p></div></div></header>
 <button id="cityTools" class="city-tools" aria-expanded="false">Controles do turno ▾</button><div class="facts"><span><b>32.000 m²</b> de galpão</span><span><b>18</b> ruas</span><span><b>23.040</b> posições</span><span><b>12</b> docas</span><span><b>42</b> equipamentos</span></div>
 <div class="mode-bar"><div class="mode-tabs" aria-label="Modo de experiência"><button id="modeObserver" class="active" aria-pressed="true">Observador</button><button id="modeSupervisor" aria-pressed="false">Supervisor</button></div><span id="modeInfo">Acompanhe o turno automático.</span><a id="loadShortcut" href="#control-desk">Cargas e docas ↓</a></div><div class="toolbar"><div class="live" id="live"><i class="dot"></i><span id="liveText">Turno em operação</span><span class="tabclock" id="clock">06:00:00</span></div><div class="controls"><button id="pause" type="button" aria-pressed="false">Ⅱ Pausar</button><div class="speed" aria-label="Velocidade"><button data-speed="1">1×</button><button data-speed="4" class="active" aria-pressed="true">4×</button><button data-speed="8">8×</button><button data-speed="16">16×</button></div><button id="wave" class="supervisor-only">+ Onda de pedidos</button><a href="#control-desk" class="desk-link">Sala de controle ↓</a><button id="reset" class="supervisor-only">↻ Reiniciar</button></div></div>
-<main class="main"><section class="scene" id="scene" aria-label="Mapa interativo do centro de distribuição"><div class="street-nav"><div class="view-tabs"><button id="streetOpen" class="active" aria-pressed="true">Dentro das ruas</button><button id="streetOverview" aria-pressed="false">Centro de distribuição</button><button id="townOpen" aria-pressed="false">Cidade</button></div><div id="streetControls"><button id="streetPrev" aria-label="Rua anterior">‹</button><select id="streetSelect" aria-label="Selecione uma rua do CD"></select><button id="streetNext" aria-label="Próxima rua">›</button><button id="streetFollow" aria-pressed="true">Câmera seguindo</button><button id="streetDirection">Virar para entrada</button><button id="streetTour" aria-pressed="false">Ronda automática</button></div></div><div class="equipment-cameras" aria-label="Câmeras de equipamentos"><span>Ao vivo:</span><button id="camFront">Frontal · doca</button><button id="camReach">Retrátil · rua</button><button id="camTrans">Transpaleteira</button></div><div class="town-shortcuts"><button id="townFit">Região</button><button id="townCenter">Nova Horizonte</button><button id="townGoiania">Goiânia</button><div hidden><button id="townServices">Serviços</button><button id="townDistrict">Polo logístico</button><button id="townHighway">Rodovia</button><button id="townPark">Parque</button><button id="townHomes">Bairros</button><button id="townDay">Luz</button></div></div><div class="cd-shortcuts"><button id="flowView" aria-pressed="true">Galpão aberto</button><button id="flowFit" aria-pressed="false">Ver todos</button><button id="cdFit">Mapa técnico</button><label class="flow-sector-label" for="flowSector">Setor</label><select id="flowSector" aria-label="Setor do CD"><option value="0">1 · Aurora</option><option value="1">2 · Brisa</option><option value="2">3 · Horizonte</option><option value="3">4 · Jardim</option><option value="4">5 · Nascente</option><option value="5">6 · Poente</option></select></div><details class="display-options"><summary>Iluminação, clima e qualidade</summary><div class="display-settings"><button id="light" aria-label="Alternar iluminação: automático, manhã, tarde e noite" title="Alternar iluminação">◐ Luz automática</button><button id="palette" aria-pressed="false">🎨 Cor viva</button><button id="weather" type="button" aria-pressed="false" title="Chuva visual na cidade e no pátio">Clima: seco</button><label for="artMode">Arte</label><select id="artMode" aria-label="Estilo visual"><option value="illustrated" selected>Maquete ilustrada</option><option value="pixel">Pixel retrô</option><option value="classic">Clássico</option></select><label for="graphics">Qualidade gráfica</label><select id="graphics" aria-label="Qualidade gráfica"><option value="light">Leve</option><option value="auto">Adaptativo</option><option value="balanced" selected>Equilibrado</option><option value="cinematic">Cinemático</option><option value="ultra">Ultra</option></select></div><div class="inspection-tools" aria-label="Inspeção aérea de máquinas"><span>Inspecionar:</span><button id="inspectFront">Frontal</button><button id="inspectReach">Retrátil</button><button id="inspectTrans">Transpaleteira</button></div></details><div class="map-wrap"><canvas id="map" aria-label="Simulação do Distrito Horizonte e Nova Horizonte. Selecione a vista, arraste para mover a câmera e use pinça ou mais ou menos para zoom." tabindex="0"></canvas><div class="scene-info"><span class="chip"><i class="pin"></i> DISTRITO HORIZONTE</span><span class="chip" id="cameraStatus">Visão geral</span></div><div class="map-tools"><button id="zoomIn" aria-label="Aproximar">+</button><button id="zoomOut" aria-label="Afastar">−</button><button id="home" aria-label="Centralizar vista" title="Centralizar vista">⌂</button><button id="plan" aria-label="Vista baixa das estantes" aria-pressed="false" title="Vista baixa">▤</button><button id="routes" aria-label="Mostrar trajeto selecionado" aria-pressed="false" title="Trajeto selecionado">↝</button><button id="photo4k" aria-label="Salvar imagem 4K da vista atual" title="Salvar imagem 4K">4K</button><button id="fs" aria-label="Tela cheia" title="Tela cheia">⛶</button></div><div id="photoStatus" class="photo-status" role="status" aria-live="polite" hidden></div><div class="legend"><span><i class="swatch" style="background:#e97d46"></i> Frontal</span><span><i class="swatch" style="background:#47a6d4"></i> Retrátil</span><span><i class="swatch" style="background:#f7c544"></i> Transpaleteira</span><span><i class="swatch" style="background:#408e78"></i> Pedestres</span></div></div><section id="flowPanel" class="flow-panel" aria-label="Etapas do setor"><div class="flow-heading"><b>3 ruas · 2 docas</b><span id="flowDemand"></span></div><div class="flow-steps"><button data-area="in"><i class="flow-dot in"></i><span>Recebimento</span><b id="flowReceived">0</b><small>paletes recebidos</small></button><button data-area="rack"><i class="flow-dot rack"></i><span>Estoque</span><b id="flowStock">0</b><small>posições ocupadas</small></button><button data-area="pick"><i class="flow-dot pick"></i><span>Separação</span><b id="flowPicked">0</b><small>caixas separadas</small></button><button data-area="out"><i class="flow-dot out"></i><span>Expedição</span><b id="flowShipped">0</b><small>paletes expedidos</small></button></div><div class="flow-note"><span id="flowLive">Acompanhe o fluxo do setor</span><small id="flowHint">Galpão aberto · arraste para ver os setores ao fundo. Posições agrupadas na maquete.</small></div></section><section id="streetLive" class="street-live" aria-label="Tarefa ao vivo da retrátil"><div class="street-task-main"><span id="streetTitle">R02 · Brisa</span><b id="streetTask">Aguardando tarefa</b><div class="street-phase"><span id="streetPhase">Aguardando</span><i><i id="streetProgress"></i></i></div></div><div class="street-live-cell"><small>Palete nos garfos</small><strong id="streetLoad">Sem carga</strong></div><div class="street-live-cell"><small>Elevação / avanço</small><strong id="streetLift">0,00 m / 0,00 m</strong></div><div class="street-live-cell"><small>Próximo endereço</small><strong id="streetTarget">—</strong></div><div class="street-live-cell"><small>Ocupação da rua</small><strong id="streetStock">0 / 1.280</strong></div></section><section class="town-live" id="townLive" hidden><div class="town-head"><div><b>Nova Horizonte</b><small>Cidade fictícia do interior · operação logística integrada</small></div><button id="townReturn">Ver CD por cima</button></div><div class="town-stats"><div><small>Em trânsito</small><b id="townTransit">0</b></div><div><small>Entregas locais</small><b id="townDelivered">0</b></div><div><small>Saídas regionais</small><b id="townExited">0</b></div></div><div class="town-traffic"><span><i class="traffic-dot"></i><b id="townRoadCount">0</b> veículos nas vias</span><span><b id="townWaiting">0</b> cargas aguardando passagem</span><span id="townLighting">Manhã</span></div><div class="town-actions"><button id="townFollow" disabled>Seguir última carga</button></div><div id="townTrips" class="town-trips"></div><small style="font-size:10px;color:#61786e">Cidade fictícia · inspiração urbana: Cravinhos, SP (<a href="https://www.ibge.gov.br/biblioteca/visualizacao/periodicos/2971/momun_se_sp_cravinhos.pdf#page=17" target="_blank" rel="noopener">IBGE</a>). Malha e edifícios autorais; sem imagens de satélite.</small></section><div class="street-picker"><div><b>Ruas do depósito</b><span><i></i> em tarefa · <i></i> aguardando · <i></i> manutenção</span></div><div id="streetGrid" aria-label="Acessar uma das 18 ruas"></div></div><div class="scene-footer"><button id="followToggle" aria-pressed="false">Acompanhar seleção</button></div><div class="sector-nav"><div class="sector-title">Explorar setores</div><div id="sectors"></div></div><section class="control-desk" id="control-desk" aria-label="Central de liderança">
+<main class="main"><section class="scene" id="scene" aria-label="Mapa interativo do centro de distribuição"><div class="street-nav"><div class="view-tabs"><button id="streetOpen" class="active" aria-pressed="true">Dentro das ruas</button><button id="streetOverview" aria-pressed="false">Centro de distribuição</button><button id="townOpen" aria-pressed="false">Cidade</button></div><div id="streetControls"><button id="streetPrev" aria-label="Rua anterior">‹</button><select id="streetSelect" aria-label="Selecione uma rua do CD"></select><button id="streetNext" aria-label="Próxima rua">›</button><button id="streetFollow" aria-pressed="true">Câmera seguindo</button><button id="streetDirection">Virar para entrada</button><button id="streetTour" aria-pressed="false">Ronda automática</button></div></div><div class="equipment-cameras" aria-label="Câmeras de equipamentos"><span>Ao vivo:</span><button id="camFront">Frontal · doca</button><button id="camReach">Retrátil · rua</button><button id="camTrans">Transpaleteira</button></div><div class="town-shortcuts"><button id="townFit">Região</button><button id="townCenter">Nova Horizonte</button><button id="townGoiania">Goiânia</button><div hidden><button id="townServices">Serviços</button><button id="townDistrict">Polo logístico</button><button id="townHighway">Rodovia</button><button id="townPark">Parque</button><button id="townHomes">Bairros</button><button id="townDay">Luz</button></div></div><div class="cd-shortcuts"><button id="flowView" aria-pressed="true">Galpão aberto</button><button id="flowFit" aria-pressed="false">Ver todos</button><button id="cdFit">Mapa técnico</button><label class="flow-sector-label" for="flowSector">Setor</label><select id="flowSector" aria-label="Setor do CD"><option value="0">1 · Aurora</option><option value="1">2 · Brisa</option><option value="2">3 · Horizonte</option><option value="3">4 · Jardim</option><option value="4">5 · Nascente</option><option value="5">6 · Poente</option></select></div><details class="display-options"><summary>Iluminação, clima e qualidade</summary><div class="display-settings"><button id="light" aria-label="Alternar iluminação: automático, manhã, tarde e noite" title="Alternar iluminação">◐ Luz automática</button><button id="palette" aria-pressed="false">🎨 Cor viva</button><button id="weather" type="button" aria-pressed="false" title="Chuva visual na cidade e no pátio">Clima: seco</button><label for="artMode">Arte</label><select id="artMode" aria-label="Estilo visual"><option value="illustrated" selected>Maquete ilustrada</option><option value="pixel">Pixel retrô</option><option value="classic">Clássico</option></select><label for="graphics">Qualidade gráfica</label><select id="graphics" aria-label="Qualidade gráfica"><option value="light">Leve</option><option value="auto">Adaptativo</option><option value="balanced" selected>Equilibrado</option><option value="cinematic">Cinemático</option><option value="ultra">Ultra</option></select></div><div class="inspection-tools" aria-label="Inspeção aérea de máquinas"><span>Inspecionar:</span><button id="inspectFront">Frontal</button><button id="inspectReach">Retrátil</button><button id="inspectTrans">Transpaleteira</button></div></details><div class="map-wrap"><canvas id="map" aria-label="Simulação do Distrito Horizonte e Nova Horizonte. Selecione a vista, arraste para mover a câmera e use pinça ou mais ou menos para zoom." tabindex="0"></canvas><div class="scene-info"><span class="chip"><i class="pin"></i> DISTRITO HORIZONTE</span><span class="chip" id="cameraStatus">Visão geral</span></div><div class="map-tools"><button id="zoomIn" aria-label="Aproximar">+</button><button id="zoomOut" aria-label="Afastar">−</button><button id="home" aria-label="Centralizar vista" title="Centralizar vista">⌂</button><button id="plan" aria-label="Vista baixa das estantes" aria-pressed="false" title="Vista baixa">▤</button><button id="routes" aria-label="Mostrar trajeto selecionado" aria-pressed="false" title="Trajeto selecionado">↝</button><button id="fs" aria-label="Tela cheia" title="Tela cheia">⛶</button></div><div class="legend"><span><i class="swatch" style="background:#e97d46"></i> Frontal</span><span><i class="swatch" style="background:#47a6d4"></i> Retrátil</span><span><i class="swatch" style="background:#f7c544"></i> Transpaleteira</span><span><i class="swatch" style="background:#408e78"></i> Pedestres</span></div></div><section id="flowPanel" class="flow-panel" aria-label="Etapas do setor"><div class="flow-heading"><b id="flowScope">3 ruas · 2 docas</b><span id="flowDemand"></span></div><div class="flow-steps"><button data-area="in"><i class="flow-dot in"></i><span>Recebimento</span><b id="flowReceived">0</b><small>paletes recebidos</small></button><button data-area="rack"><i class="flow-dot rack"></i><span>Estoque</span><b id="flowStock">0</b><small>posições ocupadas</small></button><button data-area="pick"><i class="flow-dot pick"></i><span>Separação</span><b id="flowPicked">0</b><small>caixas separadas</small></button><button data-area="out"><i class="flow-dot out"></i><span>Expedição</span><b id="flowShipped">0</b><small>paletes expedidos</small></button></div><div class="flow-note"><span id="flowLive">Acompanhe o fluxo do setor</span><small id="flowHint">Galpão aberto · arraste para ver os setores ao fundo. Posições agrupadas na maquete.</small></div></section><section id="streetLive" class="street-live" aria-label="Tarefa ao vivo da retrátil"><div class="street-task-main"><span id="streetTitle">R02 · Brisa</span><b id="streetTask">Aguardando tarefa</b><div class="street-phase"><span id="streetPhase">Aguardando</span><i><i id="streetProgress"></i></i></div></div><div class="street-live-cell"><small>Palete nos garfos</small><strong id="streetLoad">Sem carga</strong></div><div class="street-live-cell"><small>Elevação / avanço</small><strong id="streetLift">0,00 m / 0,00 m</strong></div><div class="street-live-cell"><small>Próximo endereço</small><strong id="streetTarget">—</strong></div><div class="street-live-cell"><small>Ocupação da rua</small><strong id="streetStock">0 / 1.280</strong></div></section><section class="town-live" id="townLive" hidden><div class="town-head"><div><b>Nova Horizonte</b><small>Cidade fictícia do interior · operação logística integrada</small></div><button id="townReturn">Ver CD por cima</button></div><div class="town-stats"><div><small>Em trânsito</small><b id="townTransit">0</b></div><div><small>Entregas locais</small><b id="townDelivered">0</b></div><div><small>Saídas regionais</small><b id="townExited">0</b></div></div><div class="town-traffic"><span><i class="traffic-dot"></i><b id="townRoadCount">0</b> veículos nas vias</span><span><b id="townWaiting">0</b> cargas aguardando passagem</span><span id="townLighting">Manhã</span></div><div class="town-actions"><button id="townFollow" disabled>Seguir última carga</button></div><div id="townTrips" class="town-trips"></div><small style="font-size:10px;color:#61786e">Cidade fictícia · inspiração urbana: Cravinhos, SP (<a href="https://www.ibge.gov.br/biblioteca/visualizacao/periodicos/2971/momun_se_sp_cravinhos.pdf#page=17" target="_blank" rel="noopener">IBGE</a>). Malha e edifícios autorais; sem imagens de satélite.</small></section><div class="street-picker"><div><b>Ruas do depósito</b><span><i></i> em tarefa · <i></i> aguardando · <i></i> manutenção</span></div><div id="streetGrid" aria-label="Acessar uma das 18 ruas"></div></div><div class="scene-footer"><button id="followToggle" aria-pressed="false">Acompanhar seleção</button></div><div class="sector-nav"><div class="sector-title">Explorar setores</div><div id="sectors"></div></div><section class="control-desk" id="control-desk" aria-label="Central de liderança">
  <div class="desk-head"><div><span class="desk-eyebrow">SALA DE CONTROLE</span><h2 id="desk-title">Liderança de turno · Setor 1</h2></div><div class="desk-tabs" aria-label="Modo de controle"><button id="desk-operations" class="active" aria-pressed="true">Operação</button><button id="desk-wms" aria-pressed="false">WMS</button><button id="desk-loads" aria-pressed="false">Cargas</button></div></div>
  <div id="operations-pane">
   <div class="ops-metrics"><div><span>Prioridade pendente</span><strong id="ops-urgent">0 caixas</strong></div><div><span>Fila extraordinária</span><strong id="ops-queue">0 caminhões</strong></div><div><span>Qualidade no setor</span><strong id="ops-q">0 paletes</strong></div><div><span>Equipe volante</span><strong id="ops-staff">2 disponíveis</strong></div></div>
@@ -386,6 +384,7 @@ function machineParts(e,box,wheel,head,detail=true){
   B(f-.17,s-.235,z+(standing?1.01:.66),.36,.47,.065,'#f7efad');
   B(f+.12,s-.29+hand,z+(standing?.83:.52),.33,.11,.13,'#c58d65');B(f+.12,s+.18+hand,z+(standing?.83:.52),.33,.11,.13,'#c58d65');
   if(detail){B(f+.37,s-.29+hand,z+(standing?.83:.52),.105,.10,.10,'#d9aa82');B(f+.37,s+.18+hand,z+(standing?.83:.52),.105,.10,.10,'#d9aa82');B(f-.17+lean,s-.22,z+(standing?.86:.53),.36,.04,.10,'#f9e9ad');}
+  if(detail&&scale>=5&&illustrated()){const zz=z+(standing?.83:.52);B(f-.12,s-.245,zz,.10,.04,.15,'#f4dc87');B(f-.12,s+.20,zz,.10,.04,.15,'#f4dc87');B(f+.02,s-.235,z+(standing?.70:.33),.10,.035,.20,'#f3e4ac');}
   head(f+lean,s+hand*.18,z+(standing?1.43:1.07));
  };
  if(e.type==='trans'){
@@ -483,7 +482,7 @@ function machineParts(e,box,wheel,head,detail=true){
  B(base+.12+r,-.43,h+.12,.20,.86,.30,dark);
  B(base+.28+r,-.36,h+.34,.09,.72,.42,dark);
  if(detail)for(const s of [-.35,-.12,.12,.31])B(base+.29+r,s,h+.40,.08,.035,.40,steel);
- for(const s of [-.32,.16]){B(.78+r,s,h+.04,1.11,.16,.10,'#a6b4b5');if(detail)B(1.78+r,s+.01,h+.035,.14,.14,.055,'#c9d6d1');}
+ for(const s of [-.32,.16]){B(.78+r,s,h+.04,1.11,.16,.10,'#a6b4b5');if(detail){B(1.78+r,s+.01,h+.035,.14,.14,.055,'#c9d6d1');if(scale>=5&&illustrated())B(.82+r,s+.025,h+.141,.94,.055,.018,'#d8e3de');}}
 }
 function isoMachine(e,detail=true){
  const parts=[], a=e.a, F=Math.cos(a), G=Math.sin(a),xy=(f,s)=>({x:e.x+F*f-G*s,y:e.y+G*f+F*s});
@@ -748,7 +747,7 @@ const GRAPHICS=Object.freeze({
  ultra:{label:'Ultra',farMobile:53,farDesktop:75,detail:23,gradientBudget:180,dprMobile:1.65,dprDesktop:2.5,streetMobile:55,streetDesktop:39,isoMobile:55,isoDesktop:39,grain:54,lights:9}
 });
 let graphicsMode='balanced',graphicsGradients=0,graphicsFrame=0,machineGradients=0;
-let autoFactor=1,autoSamples=0,autoCost=0,photoRendering=false;
+let autoFactor=1,autoSamples=0,autoCost=0;
 const highFx=()=>graphicsMode==='cinematic'||graphicsMode==='ultra';
 const gfx=()=>GRAPHICS[graphicsMode];
 function setGraphics(mode){if(!Object.hasOwn(GRAPHICS,mode))return;graphicsMode=mode;autoFactor=1;autoSamples=0;autoCost=0;const el=$('graphics');if(el)el.value=mode;resize();}
@@ -1345,7 +1344,16 @@ class TownPainter{
  this.box(x-2,y-2,h,w+4,d+4,2.2,shade(c,-9));this.box(x+8,y+8,h+2.2,12,10,3,'#a9bbb1');for(let wx=x+8;wx<x+w-7;wx+=15)this.windowY(wx,y+d+.025,4,11,8);
  for(let yy=y+7;yy<y+d-8;yy+=15)this.windowX(x+w+.04,yy,4,10,8);
  this.face([[x-1,y+d+1,h-3],[x+w+1,y+d+1,h-3],[x+w+1,y+d+7,h-6],[x-1,y+d+7,h-6]],kind,'#52665c');
- if(this.s>.48)for(let i=0;i<w;i+=8)this.line([[x+i,y+d+1,h-2.9],[x+i,y+d+7,h-5.9]],'#fff4c675',1.05);}
+ if(this.s>.48){
+  for(let i=0;i<w;i+=8)this.line([[x+i,y+d+1,h-2.9],[x+i,y+d+7,h-5.9]],'#fff4c675',1.05);
+  if(graphicsMode!=='light'&&artMode!=='classic'){
+   const cx=x+w*.50;this.face([[cx-4,y+d+.12,0],[cx+4,y+d+.12,0],[cx+4,y+d+.12,11],[cx-4,y+d+.12,11]],'#345965','#506c68');
+   this.line([[cx,y+d+.17,1],[cx,y+d+.17,10]],'#c1dfd6',.7);
+   this.box(x+3,y+d+2,0,5,3,1.9,'#b68e68');this.circle(x+5.5,y+d+3.5,3,2.4,1.8,'#5c9c64');
+   this.box(x+w-8,y+d+2,0,5,3,1.9,'#b68e68');this.circle(x+w-5.5,y+d+3.5,3,2.4,1.8,'#76a65f');
+   for(let xx=x+6;xx<x+w-6;xx+=12)this.line([[xx,y+d+8,.16],[xx+7,y+d+8,.16]],'#f4ead0',.65);
+  }
+ }}
  civic(x,y,w,d){if(!this.visible(x,y,w,d,32))return;
   this.plate(x-5,y-6,w+10,d+11,'#d6d8bb',.18);this.soft(x+w*.55,y+d*.55,w*.74,d*.48,.37);
   this.box(x,y,0,w,d,27,'#e2c5a1','#81796a');this.box(x-1,y-1,27,w+2,d+2,2.4,'#709d95');
@@ -1795,11 +1803,27 @@ function flowStock(c){return c.aisles.reduce((v,a)=>v+a.rows.reduce((q,r)=>q+r.c
 function flowSetZoom(k){flowZoom=clamp(flowZoom*k,.65,3.5);}
 function flowTrackedPoint(){const e=getEntity(selected);if(!e||!S.cells[e.cell])return null;const c=S.cells[e.cell];return {x:flowMapX(e.x),y:flowMapY(e.y,c)};}
 function flowStopFollow(){const p=flowTrackedPoint();if(p)flowManualCenter=p;follow=false;}
+function flowFocusEntity(e){
+ if(!e||!S.cells[e.cell])return;
+ selected=e.id;selectedCell=e.cell;flowAnchorCell=e.cell;flowLayout='expanded';flowManualCenter=null;follow=true;flowZoom=2.25;flowPanX=flowPanY=0;wmsHighlight=null;updateUI();
+}
 function flowToggleFollow(){
  if(follow){flowStopFollow();updateUI();return;}
- const e=getEntity(selected)||S.cells[selectedCell].aisles[1].r;
- if(!e||!S.cells[e.cell])return;
- selected=e.id;selectedCell=e.cell;flowAnchorCell=e.cell;flowLayout='expanded';flowManualCenter=null;follow=true;flowZoom=2.25;flowPanX=flowPanY=0;updateUI();
+ flowFocusEntity(getEntity(selected)||S.cells[selectedCell].aisles[1].r);
+}
+function flowFocusArea(where){
+ const phase=FLOW_PHASES.find(p=>p.key===where);
+ flowLayout='expanded';flowAnchorCell=selectedCell;follow=false;selected=null;wmsHighlight=null;
+ flowManualCenter=phase?{x:phase.x,y:flowBase(S.cells[selectedCell])+12}:null;
+ flowZoom=phase?1.65:1;flowPanX=flowPanY=0;updateUI();
+}
+// Fade only rack modules whose projected foreground overlaps the followed machine.
+let flowFadedRacks=0;
+function flowRackOccludes(x,y,w,d,h){
+ if(!follow)return false;
+ const target=flowTrackedPoint();if(!target||x+w*.5+y+d*.5<=target.x+target.y)return false;
+ const ps=[...plane(x,y,w,d,0),...plane(x,y,w,d,h)],p=P(target.x,target.y,1.35);
+ return p.x>=Math.min(...ps.map(q=>q.x))-scale*.5&&p.x<=Math.max(...ps.map(q=>q.x))+scale*.5&&p.y>=Math.min(...ps.map(q=>q.y))-scale&&p.y<=Math.max(...ps.map(q=>q.y))+scale;
 }
 
 function flowCanvasBackground(){
@@ -1810,7 +1834,6 @@ function flowCanvasBackground(){
 // animated vehicles retain their separate, depth-sorted drawing and never enter this cache.
 let flowRackCache=new Map(),flowRackCachePixels=0,flowRackCacheSignature='',flowRackHits=0,flowRackMisses=0;
 function flowRackSprite(x,y,w,d,h,key,paint){
- if(photoRendering){paint();return;}
  const signature=[scale,DPR,flowAX,flowAY,flowBX,flowBY,Z,visualStyle,artMode,graphicsMode].join('|');
  if(signature!==flowRackCacheSignature){flowRackCache.clear();flowRackCachePixels=0;flowRackCacheSignature=signature;}
  const ps=[...plane(x,y,w,d,0),...plane(x,y,w,d,h)],left=Math.floor(Math.min(...ps.map(p=>p.x)))-3,top=Math.floor(Math.min(...ps.map(p=>p.y)))-3,right=Math.ceil(Math.max(...ps.map(p=>p.x)))+3,bottom=Math.ceil(Math.max(...ps.map(p=>p.y)))+3;
@@ -1836,7 +1859,7 @@ function flowRack(a,row,y){
  for(let j=0;j<8;j++){
   const x=x0+j*dx,count=row.counts[j],fill=count/(CFG.baysPerBlock*CFG.levels);
   if(!visible(x,y,dx,d,h))continue;
-  queue(x+dx*.5,y+d*.5,()=>flowRackSprite(x,y,dx,d+.13,h+.1,[a.i,j,count,far].join(':'),()=>{
+  queue(x+dx*.5,y+d*.5,()=>{const fade=flowRackOccludes(x,y,dx,d,h);ctx.save();if(fade){ctx.globalAlpha=.15;flowFadedRacks++;}try{flowRackSprite(x,y,dx,d+.13,h+.1,[a.i,j,count,far].join(':'),()=>{
    if(far){const hh=clamp(fill,.08,1)*h;block(x+.08,y+.1,.1,dx-.20,d-.18,hh,blendHex('#c9ad87',color,.46),'#657b82');for(const xx of [x,x+dx-.16])block(xx,y+d-.08,0,.13,.13,h,'#397ea5','#365b73');for(const z of [1.4,2.8,4.2,5.65])line([P(x,y+d,z),P(x+dx-.06,y+d,z)],'#d18b54',Math.max(.65,scale*.09));return;}
    block(x,y,0,dx-.10,d,.10,'#a1acaa','#647e85');
    // Four illustrative shelves; total fill is computed from live aggregate, not a fabricated pallet ID.
@@ -1844,7 +1867,7 @@ function flowRack(a,row,y){
     const zz=.16+l*1.38;block(x,y,zz-.06,dx-.10,d,.09,'#a9b5af','#5e7378');
     const amount=clamp(fill*4-l,0,1);
     if(amount>.02){const w=(dx-.34)*(.26+.74*amount),boxColor=visualStyle==='vivid'?blendHex(paletteCarton(color,a.i*37+j*11+l*5),color,.66):paletteCarton(color,a.i*37+j*11+l*5);
-     const n=scale>=5.2?3:1;for(let k=0;k<n;k++){const cx=x+.13+k*w/n;block(cx,y+.12,zz+.04,Math.max(.05,w/n-.035),d-.23,1.10,shade(boxColor,(k%2)*13),'#856f59');if(scale>=5.2){poly(plane(cx+w/n*.38,y+.16,w/n*.16,d-.31,zz+1.15),'#ead8b7',null);line([P(cx+w/n*.46,y+d-.10,zz+1.12),P(cx+w/n*.46,y+d-.10,zz+.75)],'#e7d4aa',.7);}}
+     const n=scale>=5.2?3:1;for(let k=0;k<n;k++){const cx=x+.13+k*w/n;block(cx,y+.12,zz+.04,Math.max(.05,w/n-.035),d-.23,1.10,shade(boxColor,(k%2)*13),'#856f59');if(scale>=5.2){poly(plane(cx+w/n*.38,y+.16,w/n*.16,d-.31,zz+1.15),'#ead8b7',null);line([P(cx+w/n*.46,y+d-.10,zz+1.12),P(cx+w/n*.46,y+d-.10,zz+.75)],'#e7d4aa',.7);const labelW=w/n*.27;poly([P(cx+.07,y+d-.105,zz+.30),P(cx+.07+labelW,y+d-.105,zz+.30),P(cx+.07+labelW,y+d-.105,zz+.51),P(cx+.07,y+d-.105,zz+.51)],'#f6f1d8',null);if(scale>8)line([P(cx+.10,y+d-.103,zz+.37),P(cx+.04+labelW,y+d-.103,zz+.37)],'#685e51',.45);}}
      if(scale>3.5){line([P(x+.18,y+d-.10,zz+.50),P(x+w+.10,y+d-.10,zz+.50)],'#f4e4c187',.65);line([P(x+w*.52,y+d-.10,zz+.1),P(x+w*.52,y+d-.10,zz+.80)],'#9e805c',.5);}
     }
     block(x,y+d-.11,zz-.07,dx-.10,.15,.13,'#e48d48','#a26a42');
@@ -1852,7 +1875,7 @@ function flowRack(a,row,y){
    }
    for(const xx of [x,x+dx-.21]){block(xx,y,0,.12,.14,h,'#397ea5','#305c77');block(xx,y+d-.10,0,.13,.14,h,'#397ea5','#305c77');block(xx-.06,y+d-.16,0,.25,.27,.24,'#eebc42','#926e3a');}
    if(scale>7)line([P(x+.08,y+.12,.2),P(x+.08,y+d-.06,5.60)],'#6f9ab2',.7);
-  }));
+  });}finally{ctx.restore();}});
  }
 }
 function flowTruck(t,inbound,c){
@@ -1911,7 +1934,7 @@ function flowMachine(e,c){
   const mini=scale<3.65||(Math.abs(c.i-flowAnchorCell)>1&&scale<6.2)||graphicsMode==='light'&&scale<6.5;
   flowEnlarge(data.x,data.y,k,()=>mini?flowMiniMachine(data):isoMachine(data,detail));
   const q=P(data.x,data.y,(machineTop(data)+.46)*k);hit.push({id:e.id,x:q.x,y:q.y,ground:P(data.x,data.y,0),side:Math.max(13,scale*.84)});
-  if(selected===e.id)sign(e.id,data.x,data.y,(machineTop(data)+1)*k,'#236e64',true);
+  if(selected===e.id&&!follow)sign(e.id,data.x,data.y,(machineTop(data)+1)*k,'#236e64',true);
   else if(e.maintenance)oval(q,4,4,'#e95d50','#fff5d6',1);
   if(c.i===selectedCell&&!follow&&scale>=4.45&&e.id!==selected)flowVehicleBadges.push({id:e.id,p:q,color:e.color});
  });
@@ -1936,7 +1959,11 @@ function flowSectorFloor(c,o){
  const y=n=>o+n;
  for(const [x,w,col] of [[-2,16,'#e8d4b4'],[14,26,'#c4d5d6'],[40,13,'#dce2ce'],[53,11,'#add1c8']])poly(plane(x,y(2),w,20,.026),col,null);
  if(graphicsMode!=='light'&&scale>=3.5)for(let i=0;i<14;i++)for(let j=0;j<5;j++){const x=-2+i*4.7,yy=y(2+j*4);if(!visible(x,yy,4.65,3.95))continue;poly(plane(x,yy,4.65,3.95,.027),graphicHash(i*37+j*119+c.i*511)>.5?'#ffffff11':'#52685b09',null);if(scale>4.2)linesOnFloor(x,yy,x+4.65,yy,'#85948c40',.035);}
- for(const x of [14,40,53])linesOnFloor(x,y(2),x,y(22),'#f3d57f',.12);
+ for(const x of [14,40,53]){linesOnFloor(x,y(2),x,y(22),'#f3d57f',.12);if(scale>4)linesOnFloor(x+.24,y(2),x+.24,y(22),'#fff4ce',.045);}
+ if(scale>=3.5&&graphicsMode!=='light'){
+  for(const [x,w] of [[2,9],[41.5,10.5],[54,8]]){const yy=y(8.5);if(!visible(x,yy,w,7,0))continue;for(const xx of [x,x+w])linesOnFloor(xx,yy,xx,yy+7,'#e7c15a',.09);for(const d of [0,7])linesOnFloor(x,yy+d,x+w,yy+d,'#e7c15a',.09);}
+  for(const x of [1.9,61.65])for(let j=0;j<7;j++){const yy=y(8.45+j*1.02);if(visible(x,yy,.8,.55))poly(plane(x,yy,.8,.50,.038),'#f4d486',null);}
+ }
  for(const a of c.aisles){const ay=flowMapY(a.y,c);poly(plane(14,ay-1.37,26,2.74,.029),'#a2b0aa',null);linesOnFloor(14,ay,40,ay,'#fff9e5',.09,true);
   if(scale>=3.2){arrow(21,ay+.6,EAST,1.7);arrow(34,ay+.6,EAST,1.7);}
   for(const yy of [ay-2.6,ay+1.4])poly(plane(14.35,yy-.18,24.85,1.95,.033),'#39475530',null);
@@ -1950,10 +1977,22 @@ let flowVehicleBadges=[];
 function flowSectorObjects(c,o){
  const y=n=>o+n,close=scale>=4.4&&graphicsMode!=='light';
  // Dock openings: no obstructing closed front panels.
- for(const x of [1.2,61.0]){
-  if(!visible(x-1,y(8.2),2,7.7,3.9))continue;
-  queue(x,y(12),()=>{for(const yy of [y(8.2),y(15.6)]){block(x-.16,yy,0,.32,.32,3.75,'#6e8e98','#4c6b74');block(x-.30,yy-.15,0,.61,.61,.38,'#efc34f','#916b36');}block(x-.37,y(8.2),3.75,.78,7.72,.27,'#8db2bb','#517581');
-  if(close)block(x-.50,y(10.9),3.95,1.04,2.1,.10,c.i===selectedCell?'#efbd54':'#d7e4db','#66888e');});
+ for(const inbound of [true,false]){
+  const x=inbound?1.2:61.0,t=inbound?c.truckIn:c.truckOut,accent=inbound?'#da9557':'#4a9d96';
+  if(!visible(x-1,y(8.2),2,7.7,4.8))continue;
+  queue(x,y(12),()=>{
+   for(const yy of [y(8.2),y(15.6)]){
+    block(x-.16,yy,0,.32,.32,3.75,'#547785','#355865');
+    block(x-.32,yy-.18,0,.65,.65,.40,'#eac454','#916b36');
+    if(close){block(x-.23,yy-.10,.42,.13,.48,1.28,'#394d55');for(let z=.52;z<1.61;z+=.29)block(x-.245,yy-.105,z,.14,.49,.12,'#f2c64e');}
+   }
+   block(x-.37,y(8.2),3.75,.78,7.72,.27,'#8db2bb','#517581');
+   block(x-.80,y(8.05),4.02,1.60,8.05,.20,accent,'#446b74');
+   if(close){block(x-.81,y(8.12),4.20,1.61,7.9,.085,shade(accent,24),'#66888e');for(const yy of [y(9.1),y(14.65)])block(x-.62,yy,3.90,1.24,.23,.08,'#fff4c6');}
+   const lamp=t.mode==='docked'?'#55bc78':t.mode==='away'?'#e9b852':'#eb775c';
+   block(x-.17,y(15.78),2.75,.34,.46,.34,'#273f49');block(x-.19,y(15.79),2.82,.38,.36,.18,lamp);
+   if(close)sign((inbound?'R':'D')+String(c.i+1).padStart(2,'0'),x,y(12),4.48,accent,true);
+  });
  }
  for(const a of c.aisles){const ay=flowMapY(a.y,c);
   flowRack(a,a.rows[0],ay-2.6);flowRack(a,a.rows[1],ay+1.4);
@@ -1963,6 +2002,7 @@ function flowSectorObjects(c,o){
  const plt=(p,x,yy)=>{if(p&&visible(x-1,yy-1,2,2,2))queue(x,yy,()=>simplePallet(x,yy,0,p));};
  plt(c.stage,flowMapX(11),y(12));for(const a of c.aisles){plt(a.in,13.1,flowMapY(a.y,c));plt(a.out,40.7,flowMapY(a.y,c));}plt(c.raw,45.2,y(12));plt(c.ship,52.7,y(12));
  if(visible(43.5,y(10.9),9,4,1.95))queue(47,y(14),()=>{if(close){desk(45.7,y(13.4));desk(48.0,y(13.4));}else{block(45.7,y(13.4),0,1.8,1.1,1.03,'#dfb577');block(48,y(13.4),0,1.8,1.1,1.03,'#dfb577');}
+  if(close){for(const x of [44.0,46.4,48.8,51.0]){for(const yy of [y(11.55),y(12.35)])block(x,yy,0,.12,.12,.65,'#57717b');}for(const x of [45.9,48.2]){block(x,y(13.7),1.08,.40,.39,.05,'#54717c');block(x+.10,y(13.80),1.14,.12,.13,.24,'#455c65');block(x-.10,y(13.77),1.38,.50,.12,.37,'#364f5e');block(x-.07,y(13.90),1.42,.44,.018,.27,'#9cdbcf');} }
   block(43.6,y(11.5),.65,8.1,1,.18,'#698993');if(close)for(let x=43.8;x<51.4;x+=.55)block(x,y(11.6),.85,.32,.78,.06,'#bcd4cf','#65878b');
   for(let i=0;i<Math.min(c.cartons.length,9);i++){const box=c.cartons[i];let u=clamp((S.t-box.started)/3.2,0,1),x=u>=1?51.2-(i%5)*.51:lerp(43.9,50.6,u);block(x,y(11.75),.93,.43,.44,.38,SKUS[box.sku].color,'#6f6b56');}
  });
@@ -1984,7 +2024,7 @@ function flowForeground(depth){
  for(const [x,yy] of [[-4,y+1.5],[65,y+1.5]]){if(!visible(x-1,yy-1,2,2,3))continue;queue(x,yy,()=>{disk(x,yy,0,1.15,'#7d9c67');block(x-.12,yy-.12,0,.24,.24,1.45,'#946d47');const p=P(x,yy,2.5);oval(p,scale*.84,scale*1.01,'#5bab72','#527d5b',.65);oval({x:p.x-scale*.22,y:p.y-scale*.26},scale*.52,scale*.52,'#95ca89');});}
 }
 function drawFlow(){
- const c=S.cells[selectedCell];graphicsBegin();flowRender=true;flowDrawnSectors=flowDrawnMachines=0;flowVehicleBadges=[];
+ const c=S.cells[selectedCell];graphicsBegin();flowRender=true;flowDrawnSectors=flowDrawnMachines=flowFadedRacks=0;flowVehicleBadges=[];
  try{
   const mobile=W<680,module=flowLayout==='module',fit=flowLayout==='fit',depth=module?FLOW_PITCH:CFG.cells*FLOW_PITCH;
   flowAX=mobile?.86:.88;flowAY=mobile?.46:.44;flowBX=mobile?-.53:-.68;flowBY=mobile?.45:.46;Z=.86;
@@ -2005,15 +2045,20 @@ function drawFlow(){
   if(scale>=3.2){linesOnFloor(-6.9,0,-6.9,depth+4.5,'#f3edcf',.10,true);linesOnFloor(71.7,0,71.7,depth+4.5,'#f3edcf',.10,true);}
   const cells=module?[c]:[...S.cells].reverse();
   for(const sector of cells){const o=flowBase(sector);if(!visible(-11,o,89,FLOW_PITCH,6.2))continue;flowDrawnSectors++;flowSectorFloor(sector,o);}
+  const l0=lightNow();
+  if(highFx()&&l0.dark>.12&&scale>=3.1){const o=flowBase(c);for(const [x,yy] of [[3,o+12],[45,o+12],[61,o+12]]){const p=P(x,yy,.04),rx=scale*4.2,ry=scale*2.0;if(p.x+rx<0||p.x-rx>W||p.y+ry<0||p.y-ry>H)continue;ctx.save();ctx.translate(p.x,p.y);ctx.scale(rx,ry);const g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(255,220,142,'+(l0.dark*.48)+')');g.addColorStop(1,'rgba(255,220,142,0)');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();}}
   flowWall(depth);
   for(const sector of cells){const o=flowBase(sector);if(!visible(-11,o,89,FLOW_PITCH,6.2))continue;flowSectorObjects(sector,o);}
   flowForeground(depth);
   things.sort((a,b)=>a.d-b.d);for(const item of things)item.fn();
+  // X-ray view: keep the followed machine readable over its deliberately ghosted foreground.
+  if(follow&&flowFadedRacks){const e=getEntity(selected);if(e&&S.fleet.includes(e)){const c=S.cells[e.cell],data={...e,x:flowMapX(e.x),y:flowMapY(e.y,c),lift:e.lift*.39,extension:(e.extension||0)*.72};flowEnlarge(data.x,data.y,scale>=4?1.18:1,()=>graphicsMode==='light'?flowMiniMachine(data):isoMachine(data,scale>=3.8));}}
   graphicsFinish();const l=lightNow();
   if(l.dark>.2&&graphicsMode!=='light'){for(const x of [4,12,28,41,52,62]){const q=P(x,.2,5.3),r=Math.max(6,scale*2.8),g=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,r);g.addColorStop(0,'rgba(255,219,132,'+(l.dark*.65)+')');g.addColorStop(1,'#ffe7a200');ctx.fillStyle=g;ctx.fillRect(q.x-r,q.y-r,r*2,r*2);}}
   // Retain only the selected module's process annotations, other sectors remain uncluttered.
   if(!fit&&flowZoom<1.8){const o=flowBase(c);flowCallout('ENTRADA',5,o+22.7,'#aa643a',18);flowCallout('ESTOQUE',27,o+22.7,'#356b88',16);flowCallout('SEPARAÇÃO',47,o+22.7,'#56836f',18);flowCallout('SAÍDA',62,o+22.7,'#2c7a74',20);}
   if(!follow&&(fit||scale>=4)){for(const sector of cells){const p=P(1,flowBase(sector)+2.6,1.1);if(p.x<20||p.x>W-28||p.y<45||p.y>H-22)continue;const fs=fit?9:11;ctx.font='800 '+fs+'px sans-serif';const name=fit?'S'+(sector.i+1):'S'+(sector.i+1)+' · '+cellName(sector.i),ww=ctx.measureText(name).width+10;roundRect(p.x-ww/2,p.y-8,ww,16,4,sector.i===selectedCell?'#266b63':'#eeeadee8','#416d73');textAt(name,p,fs,sector.i===selectedCell?'#fffaf0':'#31565b');}}
+  if(follow){const q=hit.find(v=>v.id===selected);if(q){const p={x:clamp(q.x,30,W-32),y:clamp(q.y-13,45,H-30)};roundRect(p.x-22,p.y-10,44,20,5,'#236e64','#d6f5da',1);textAt(selected,p,11,'#fffdf1');}}
   const used=[];for(const a of flowVehicleBadges){const p={x:a.p.x,y:a.p.y-9};if(p.x<23||p.x>W-36||p.y<64||p.y>H-42||used.some(q=>Math.abs(q.x-p.x)<35&&Math.abs(q.y-p.y)<22))continue;used.push(p);roundRect(p.x-14,p.y-8,28,16,4,'#fffdf2','#517477');textAt(a.id,p,9,'#345960');}
  }finally{flowRender=false;}
 }
@@ -2023,11 +2068,13 @@ function flowUI(){
  const c=S.cells[selectedCell];$('flowSector').value=String(c.i);
  if(townMode||streetMode)return;
  if(on)$('cameraStatus').textContent=follow&&selected?'Acompanhando '+selected:flowLayout==='fit'?'6 setores · Galpão aberto':'Setor '+(c.i+1)+' · '+cellName(c.i);
- $('flowStock').textContent=fmt(flowStock(c))+' / '+fmt(CFG.bays*CFG.levels*6);
- $('flowReceived').textContent=fmt(c.received);$('flowPicked').textContent=fmt(c.picked);$('flowShipped').textContent=fmt(c.shipped);
- $('flowDemand').textContent=fmt(c.aisles.reduce((n,a)=>n+a.demand,0))+' caixas pendentes';
- $('flowHint').textContent=on?'Galpão aberto · arraste para ver os setores ao fundo. Posições agrupadas na maquete.':'Visão aérea detalhada. Toque numa etapa para mudar de área.';
- const e=getEntity(selected);$('flowLive').textContent=e?e.id+' · '+maintenanceLabel(e):c.holdPicking?'Separação pausada':c.queue?'Fila de recebimento: '+c.queue+' caminhões':'Acompanhe o fluxo real do setor';
+ const whole=on&&flowLayout==='fit',cells=whole?S.cells:[c],sum=f=>cells.reduce((n,v)=>n+f(v),0);
+ $('flowScope').textContent=whole?'CD inteiro · 18 ruas · 12 docas':'Setor '+(c.i+1)+' · 3 ruas · 2 docas';
+ $('flowStock').textContent=fmt(sum(flowStock))+' / '+fmt(CFG.bays*CFG.levels*6*cells.length);
+ $('flowReceived').textContent=fmt(sum(v=>v.received));$('flowPicked').textContent=fmt(sum(v=>v.picked));$('flowShipped').textContent=fmt(sum(v=>v.shipped));
+ $('flowDemand').textContent=fmt(sum(v=>v.aisles.reduce((n,a)=>n+a.demand,0)))+' caixas pendentes';
+ $('flowHint').textContent=on?(whole?'CD inteiro · indicadores dos 6 setores. Toque numa etapa para ampliar o setor selecionado.':follow?'Acompanhamento · estantes à frente ficam transparentes.':'Galpão aberto · arraste para explorar ou toque em uma etapa.'):'Visão aérea detalhada. Toque numa etapa para mudar de área.';
+ const e=getEntity(selected);$('flowLive').textContent=whole?'Selecione um setor para acompanhar de perto':e?e.id+' · '+maintenanceLabel(e):c.holdPicking?'Separação pausada':c.queue?'Fila de recebimento: '+c.queue+' caminhões':'Acompanhe o fluxo real do setor';
 }
 $('flowView').addEventListener('click',()=>openFlow());$('flowFit').addEventListener('click',()=>openFlow(selectedCell,'fit'));$('flowSector').addEventListener('change',()=>openFlow($('flowSector').value));
 
@@ -2089,45 +2136,20 @@ function baseScale(){return Math.min(W/405,H/225)||1;}
 function effectiveDpr(w=W){const cap=w<680?gfx().dprMobile:gfx().dprDesktop;return Math.min(window.devicePixelRatio||1,cap*(graphicsMode==='auto'?autoFactor:1),artMode==='pixel'?.70:Infinity);}
 function resize(redraw=true){const r=canvas.getBoundingClientRect();W=r.width;H=r.height;DPR=effectiveDpr();canvas.style.imageRendering=artMode==='pixel'?'pixelated':'auto';canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);if(redraw!==false)draw();}
 function adaptiveSample(ms,interval){
- if(graphicsMode!=='auto'||photoRendering||artMode==='pixel')return;
+ if(graphicsMode!=='auto'||artMode==='pixel')return;
  autoSamples++;autoCost+=ms;if(autoSamples<24)return;
  const mean=autoCost/autoSamples;autoSamples=0;autoCost=0;const old=autoFactor;
  if(mean>interval*.77)autoFactor=Math.max(.70,autoFactor-.15);else if(mean<interval*.37)autoFactor=Math.min(1,autoFactor+.075);
  if(old!==autoFactor&&Math.abs(effectiveDpr()-DPR)>.04)resize(false);
 }
-function renderPhoto4K(){
- if(photoRendering||!W||!H)throw Error('Aguarde a visualização carregar.');
- const image=document.createElement('canvas');image.width=3840;image.height=2160;const g=image.getContext('2d');if(!g)throw Error('Não foi possível criar a imagem.');
- const restore={ctx,W,H,DPR,scale,ox,oy,Z,hit,things,drawn,graphicsMode,graphicsFrame,graphicsGradients,machineGradients,artMode,streetFaces,streetF,streetEye,streetHorizon,streetFar,streetY,streetDrawn,streetLast,streetCam,streetTour,streetFollow,townScale,townCache,townCacheKey,townMaskKey,townMasks,townFollow,follow,camera:{...camera},townCam:{...townCam}};
- try{
-  photoRendering=true;ctx=g;W=1920;H=1080;DPR=2;graphicsMode='ultra';artMode=artMode==='pixel'?'illustrated':artMode;
-  // Separate cache and camera state from the running view; the export is a single native 4K render.
-  townCache=null;townCacheKey='';townMaskKey='';townMasks=[];streetTour=false;streetFollow=false;
-  draw();return image;
- }finally{
-  ({ctx,W,H,DPR,scale,ox,oy,Z,hit,things,drawn,graphicsMode,graphicsFrame,graphicsGradients,machineGradients,artMode,streetFaces,streetF,streetEye,streetHorizon,streetFar,streetY,streetDrawn,streetLast,streetCam,streetTour,streetFollow,townScale,townCache,townCacheKey,townMaskKey,townMasks,townFollow,follow}=restore);Object.assign(camera,restore.camera);Object.assign(townCam,restore.townCam);photoRendering=false;
- }
-}
-async function savePhoto4K(){
- const button=$('photo4k'),status=$('photoStatus');if(button.disabled)return;button.disabled=true;status.hidden=false;status.textContent='Gerando PNG 4K…';button.textContent='…';
- try{
-  // Yield one frame so the status is visible before the isolated render begins.
-  await new Promise(resolve=>requestAnimationFrame(resolve));
-  const image=renderPhoto4K(),blob=await new Promise((resolve,reject)=>image.toBlob(b=>b?resolve(b):reject(Error('Não foi possível codificar o PNG.')),'image/png'));
-  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Distrito_Horizonte_'+(townMode?'Cidade':'CD')+'_4K_'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
-  status.textContent='PNG 3840 × 2160 gerado. Confira os downloads.';image.width=image.height=1;
- }catch(error){status.textContent='Não foi possível salvar a imagem 4K neste aparelho. '+(error?.message||'');}
- finally{button.disabled=false;button.textContent='4K';setTimeout(()=>{if(!button.disabled)status.hidden=true;},8000);}
-}
-$('photo4k').addEventListener('click',savePhoto4K);
 function zoomBy(k){if(flowMode){flowSetZoom(k);return;}if(townMode){townZoom(k);return;}if(streetMode){streetZoom=clamp(streetZoom*k,.75,1.65);return;}camera.zoom=clamp(camera.zoom*k,.65,64);}
 function resetCam(){streetExit();wmsHighlight=null;follow=false;camera.focus=null;camera.x=125;camera.y=64;camera.zoom=1;updateUI();}
-function gotoArea(where){streetExit();wmsHighlight=null;follow=false;const c=S.cells[selectedCell];camera.y=c.y;camera.x=where==='in'?15:where==='out'?245:where==='pick'?232:where==='rack'?121:125;camera.zoom=where==='sector'?clamp((W<650?2.1:4.0)/baseScale(),1,12):clamp((W<650?6.5:8.7)/baseScale(),1,26);updateUI();}
+function gotoArea(where){if(flowMode){flowFocusArea(where);return;}streetExit();wmsHighlight=null;follow=false;const c=S.cells[selectedCell];camera.y=c.y;camera.x=where==='in'?15:where==='out'?245:where==='pick'?232:where==='rack'?121:125;camera.zoom=where==='sector'?clamp((W<650?2.1:4.0)/baseScale(),1,12):clamp((W<650?6.5:8.7)/baseScale(),1,26);updateUI();}
 function selectCell(i,focus=true){if(flowMode){openFlow(i);return;}selectedCell=i;selected=null;follow=false;if(focus)gotoArea('sector');updateUI();}
-function selectEntity(id,focus=true){wmsHighlight=null;const e=getEntity(id);if(!e)return;if(flowMode&&follow&&!focus)flowStopFollow();if(streetMode||townMode||flowMode&&focus)streetExit();selected=e.id;if(e.id!=='supervisor'&&e.id!=='manager')selectedCell=e.cell;follow=focus;if(focus){camera.x=e.x;camera.y=e.y;camera.zoom=clamp((W<650?17:26)/baseScale(),1,26);}updateUI();if(focus&&W<680)$('scene').scrollIntoView?.({behavior:'smooth',block:'start'});}
+function selectEntity(id,focus=true){wmsHighlight=null;const e=getEntity(id);if(!e)return;if(flowMode&&focus){flowFocusEntity(e);if(W<680)$('scene').scrollIntoView?.({behavior:'smooth',block:'start'});return;}if(flowMode&&follow&&!focus)flowStopFollow();if(streetMode||townMode)streetExit();selected=e.id;if(e.id!=='supervisor'&&e.id!=='manager')selectedCell=e.cell;follow=focus;if(focus){camera.x=e.x;camera.y=e.y;camera.zoom=clamp((W<650?17:26)/baseScale(),1,26);}updateUI();if(focus&&W<680)$('scene').scrollIntoView?.({behavior:'smooth',block:'start'});}
 function inspectMachine(kind){
  const c=S.cells[selectedCell],e=kind==='front'?c.fi:kind==='reach'?controlAisle(c).r:c.to;
- selectEntity(e.id,true);camera.zoom=clamp((W<650?31:42)/baseScale(),1,64);detailMode='auto';updateUI();
+ streetExit();selectEntity(e.id,true);camera.zoom=clamp((W<650?31:42)/baseScale(),1,64);detailMode='auto';updateUI();
 }
 $('inspectFront').addEventListener('click',()=>inspectMachine('front'));
 $('inspectReach').addEventListener('click',()=>inspectMachine('reach'));
