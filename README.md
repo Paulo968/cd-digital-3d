@@ -75,6 +75,14 @@ Nova malha fictícia de 4.050 × 3.250 unidades de simulação (5,42 vezes a ár
 
 No celular a vista da cidade agora ocupa a maior parte da tela, com controles de turno recolhíveis, atalhos horizontais para bairros, centro, rodovia, parque e polo logístico, além de alternância de luz. A renderização mantém o cache estático e os perfis gráficos existentes. Não há nova dependência nem captura de imagem externa. Os testes validam conectividade, ausência de cruzamentos geométricos sem nó de tráfego, conservação de estoque e expedição, e a região expandida. O desempenho em aparelho físico ainda não foi medido.
 
+## Evolução 12 — Distrito Horizonte Ultra (acabamento e fotografia)
+
+O renderizador Canvas 2,5D continua independente da lógica de estoque e expedição. A vista aérea passa a ter concreto com variações procedurais, marcas de superfície, iluminação elíptica e sombra de contato, estrutura da parede posterior, docas com moldura, proteção e portas ilustradas, estantes com detalhes de perfuração e viga, caixas com costuras, etiquetas e brilho do filme, operadores com detalhes de vestuário, e as três máquinas com painéis distintos, rodagem, mastros, mecanismos e acabamento. Os efeitos são aproximações gráficas autorais, não HDRI físico, mapas PBR, ray tracing ou um solver de colisões.
+
+Os perfis **Leve**, **Equilibrado** e **Cinemático** permanecem disponíveis. **Ultra** amplia o orçamento de detalhes e sombreamento em dispositivos capazes. **Adaptativo** monitora o custo do desenho e reduz/recupera a resolução do canvas com limites e histerese; não altera velocidade, tarefas, inventário ou posição de veículos. Os efeitos de alto custo permanecem limitados por visibilidade, zoom e orçamento.
+
+O botão **4K** exporta a vista atual em PNG nativo 3840 × 2160, desenhada em canvas separado, com enquadramento horizontal e perfil Ultra. Não é um upscale de captura do celular e não exige executar toda a operação nessa resolução. A memória temporária e a geração do PNG podem ser pesadas em aparelhos limitados. O estado da operação, a câmera e o perfil escolhido são preservados. O teste de gráficos cobre os cinco perfis, resolução adaptativa e dimensões/restauração da captura 4K em três vistas.
+
 ## Próximas etapas
 
 - Detalhar pedidos por SKU e unidade, composição de cargas e planejamento de capacidade.
