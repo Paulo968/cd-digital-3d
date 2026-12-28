@@ -4,8 +4,8 @@ let streetMode=false,streetIndex=1,streetFollow=true,streetTour=false,streetCam=
 let streetFaces=[],streetF=0,streetEye=2.10,streetHorizon=0,streetNear=.65,streetFar=75,streetDir=1,streetY=0,streetDrawn=0;
 const streetColors={floor:'#abb8b4',steel:'#3c779d',beam:'#e89c50',post:'#234f70',roof:'#c5d3d0'};
 function streetAisle(){return S.aisles[streetIndex];}
-function streetSelect(i,keepTour=false){exitTown();streetIndex=clamp(Number(i)||0,0,CFG.aisles-1);streetMode=true;streetFollow=true;if(!keepTour)streetTour=false;const a=streetAisle();selected=a.r.id;selectedCell=a.r.cell;follow=false;wmsHighlight=null;streetDir=1;streetCam=a.r.x-7.5;streetLast=0;streetZoom=1;updateUI();}
-function streetExit(){exitTown();streetMode=false;streetTour=false;streetFollow=false;streetLast=0;}
+function streetSelect(i,keepTour=false){flowMode=false;exitTown();streetIndex=clamp(Number(i)||0,0,CFG.aisles-1);streetMode=true;streetFollow=true;if(!keepTour)streetTour=false;const a=streetAisle();selected=a.r.id;selectedCell=a.r.cell;follow=false;wmsHighlight=null;streetDir=1;streetCam=a.r.x-7.5;streetLast=0;streetZoom=1;updateUI();}
+function streetExit(){flowMode=false;exitTown();streetMode=false;streetTour=false;streetFollow=false;streetLast=0;}
 function streetSetView(name){if(name==='street'){streetSelect(streetMode?streetIndex:Math.min(17,selectedCell*3+1));return;}streetExit();if(name==='overview'){resetCam();return;}gotoArea(name);}
 function streetDepth(p){return (p[0]-streetCam)*streetDir;}
 function streetProject(p){const d=streetDepth(p);return{x:W*.5+streetF*(p[1]-streetY)*streetDir/d,y:streetHorizon+streetF*(streetEye-p[2])/d,d};}
@@ -138,4 +138,4 @@ function streetUpdate(){if(!$('streetSelect'))return;const a=streetAisle(),e=a.r
  const sig=S.aisles.map(q=>q.r.maintenance?'m':q.r.busy?'b':'i').join('')+'|'+streetIndex+'|'+active+'|'+selected;if($('streetGrid').dataset.sig!==sig){$('streetGrid').dataset.sig=sig;$('streetGrid').innerHTML=S.aisles.map(q=>'<button type="button" data-street="'+q.i+'" class="'+((active&&q.i===streetIndex||selected===q.r.id)?'active ':'')+'" aria-pressed="'+((active&&q.i===streetIndex||selected===q.r.id))+'"><i style="background:'+(q.r.maintenance?'#de7653':q.r.busy?'#2b9f79':'#a6b4ad')+'"></i>'+streetName(q.i)+'</button>').join('');}
 }
 function selectAisleOverview(i){streetIndex=clamp(Number(i)||0,0,CFG.aisles-1);const a=S.aisles[streetIndex];selectedCell=a.r.cell;selectEntity(a.r.id,true);follow=false;updateUI();}
-function streetInit(){$('townDay').addEventListener('click',()=>{const modes=['morning','sunset','night','auto'];const idx=modes.indexOf(lightMode);setLightMode(modes[(idx+1)%modes.length]);});$('streetOverview').addEventListener('click',resetCam);$('streetGrid').addEventListener('click',ev=>{const b=ev.target.closest('[data-street]');if(b)selectAisleOverview(b.dataset.street);});openTown();}
+function streetInit(){$('townDay').addEventListener('click',()=>{const modes=['morning','sunset','night','auto'];const idx=modes.indexOf(lightMode);setLightMode(modes[(idx+1)%modes.length]);});$('streetOverview').addEventListener('click',()=>openFlow());$('streetGrid').addEventListener('click',ev=>{const b=ev.target.closest('[data-street]');if(b)selectAisleOverview(b.dataset.street);});openFlow();}

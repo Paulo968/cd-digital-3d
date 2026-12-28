@@ -32,13 +32,13 @@ call('streetExit();resetCam();draw()')
 assert.equal(call('JSON.stringify(inventoryCheck(true))'),before)
 call('streetSelect(2);setGraphics("balanced");for(let t=0;t<150;t+=.05)step(.05);draw()')
 assert(call('inventoryCheck(true).ok'));assert(call('S.received>0'))
-// Verify the detached 4K render, all three views, no changes to time, stock, or camera.
-for(const view of ['resetCam();','openTown(true);','streetSelect(1);']){
+// Verify the detached 4K render, all four views, no changes to time, stock, or camera.
+for(const view of ['resetCam();','openFlow(3);','openTown(true);','streetSelect(1);']){
  call(view+'setGraphics("balanced");draw()')
- const old=call('JSON.stringify({t:S.t,graphicsMode,W,H,DPR,camera,townCam,streetCam,streetFollow,selected,inventory:inventoryCheck(true),town:townSummary()})')
+ const old=call('JSON.stringify({t:S.t,graphicsMode,W,H,DPR,camera,townCam,streetCam,streetFollow,selected,flowMode,flowZoom,flowPanX,flowPanY,inventory:inventoryCheck(true),town:townSummary()})')
  const size=call('(()=>{const c=renderPhoto4K();return [c.width,c.height]})()')
  assert.equal(JSON.stringify(size),'[3840,2160]')
- assert.equal(call('JSON.stringify({t:S.t,graphicsMode,W,H,DPR,camera,townCam,streetCam,streetFollow,selected,inventory:inventoryCheck(true),town:townSummary()})'),old)
+ assert.equal(call('JSON.stringify({t:S.t,graphicsMode,W,H,DPR,camera,townCam,streetCam,streetFollow,selected,flowMode,flowZoom,flowPanX,flowPanY,inventory:inventoryCheck(true),town:townSummary()})'),old)
 }
 call('resetCam();setGraphics("auto");for(let i=0;i<48;i++)adaptiveSample(100,43)')
 assert(call('autoFactor<1&&autoFactor>=.70'))

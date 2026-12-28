@@ -1,6 +1,6 @@
 let W=0,H=0,DPR=1,scale=1,ox=0,oy=0,hit=[];
 const C=.92,V=.52;let Z=.92;
-function project(x,y,z=0){return {x:ox+(x-y)*scale*C,y:oy+(x+y)*scale*V-z*scale*Z};}
+function project(x,y,z=0){if(flowRender)return{x:ox+(x*flowAX+y*flowBX)*scale,y:oy+(x*flowAY+y*flowBY)*scale-z*scale*Z};return {x:ox+(x-y)*scale*C,y:oy+(x+y)*scale*V-z*scale*Z};}
 function P(x,y,z=0){return project(x,y,z)}
 function plane(x,y,w,d,z=0){return [P(x,y,z),P(x+w,y,z),P(x+w,y+d,z),P(x,y+d,z)];}
 function poly(points,fill,stroke=COL.ink,weight=1){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=weight;ctx.stroke()}}
@@ -420,7 +420,7 @@ function warehouseFloorLighting(){
   }
  }
 }
-function draw(){if(!W||!H)return;if(townMode){drawTown();return;}if(streetMode){drawStreet();return;}graphicsBegin();const f=follow&&getEntity(selected);if(f){camera.x=f.x;camera.y=f.y;}
+function draw(){if(!W||!H)return;if(townMode){drawTown();return;}if(streetMode){drawStreet();return;}if(flowMode){drawFlow();return;}graphicsBegin();const f=follow&&getEntity(selected);if(f){camera.x=f.x;camera.y=f.y;}
  const base=Math.min(W/405,H/225);scale=base*camera.zoom;Z=detailMode==='overview'?.24:scale<4.0?.64:.95;ox=W*.5-(camera.x-camera.y)*scale*C;oy=H*.51-(camera.x+camera.y)*scale*V+(scale>5?2.6:2.0)*scale*Z;ctx.setTransform(DPR,0,0,DPR,0,0);background();things=[];hit=[];floor();isoGroundEffects();warehouseFloorLighting();racks();warehouseDecor();
  for(const c of S.cells){queue(3+c.truckIn.offset,c.y,()=>cargoTruck(c,true));queue(250+c.truckOut.offset,c.y,()=>cargoTruck(c,false));if(c.stage&&visible(10,c.y-1,2,2,2))queue(11,c.y,()=>scale>7?pallet(11,c.y,0,c.stage):simplePallet(11,c.y,0,c.stage));for(const a of c.aisles){if(a.in&&visible(18,a.y-1,2,2,2))queue(19.1,a.y,()=>simplePallet(19.1,a.y,0,a.in));if(a.out&&visible(219,a.y-1,2,2,2))queue(219.8,a.y,()=>simplePallet(219.8,a.y,0,a.out));}}
  if(routes&&selected){const e=getEntity(selected);if(e?.steps){const pts=[P(e.x,e.y,.06)];if(e.step?.kind==='move')pts.push(P(e.step.x,e.step.y,.06));for(const s of e.steps)if(s.kind==='move')pts.push(P(s.x,s.y,.06));if(pts.length>1)line(pts,shade(e.color,-30),Math.max(1.2,scale*.12),[5,4]);}}
