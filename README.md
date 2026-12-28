@@ -8,7 +8,10 @@ Simulação original e fictícia de um centro de distribuição em funcionamento
 
 - Galpão fictício de 32.000 m²: 18 ruas, 23.040 endereços, 12 docas e 42 equipamentos.
 - Recebimento, staging, armazenagem elevada, reposição do nível 1, separação, conferência, consolidação e expedição.
-- Câmera imersiva dentro das ruas coordenada com o motor de simulação, visão geral e acompanhamento de máquinas.
+- A experiência principal usa visão aérea da cidade e do CD; a antiga câmera dentro das ruas foi retirada da navegação. As ruas do depósito e máquinas podem ser selecionadas em visão elevada.
+- Região urbana fictícia ampliada de 840 × 640 para 1.800 × 1.350 unidades de desenho (4,52 vezes a área); bairros, polo industrial, rio, duas travessias, parques e comércio.
+- Rede rodoviária compartilhada entre o desenho e a simulação: 83 ligações, caminho mínimo no grafo, 22 automóveis simulados, semáforos e reservas de cruzamento. As cargas só circulam após a expedição real do motor.
+- Atalhos para enquadramento regional, polo logístico, bairros e parque; nível de zoom e qualidade ajustáveis no celular.
 - Controle de turno: manutenções, retenção e inspeção de qualidade, fila extraordinária de caminhões, urgências e equipe volante.
 - Consulta didática por endereço ou ID de palete, histórico em memória, eventos e balanço de estoque.
 - Iluminação e personagens originais estilizados; três perfis gráficos, sem HDRI nem física 3D certificada.
@@ -24,7 +27,7 @@ O seletor de qualidade no próprio mapa permite alternar entre **Leve**, **Equil
 - Equilibrado: oclusão aproximada, sombras suaves, textura procedural discreta do piso, relevos estilizados, fitas das caixas, rodas e detalhes de máquinas.
 - Cinemático: maior distância, gradientes adicionais de metal/papelão, feixes ilustrados, partículas discretas e reflexos difusos de luz no concreto.
 
-Os efeitos são aproximações em Canvas (não mapas de normais/rugosidade PBR, iluminação volumétrica física ou reflexo planar real). O teste automatizado verifica troca de perfis, vista invertida/geral, dia/noite, resoluções pequena/grande e ausência de alterações operacionais. Desempenho real depende do dispositivo; o modo leve é recomendado se houver engasgos.
+Os efeitos são aproximações em Canvas (não mapas de normais/rugosidade PBR, iluminação volumétrica física ou reflexo planar real). O teste automatizado verifica troca de perfis, vista aérea e renderizadores legados, dia/noite, resoluções pequena/grande e ausência de alterações operacionais. Desempenho real depende do dispositivo; o modo leve é recomendado se houver engasgos.
 
 ## Turno e expedição por carga
 

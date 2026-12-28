@@ -11,7 +11,7 @@ function node(id){if(nodes.has(id))return nodes.get(id);const n={id,style:{},dat
 const context=vm.createContext({window:{devicePixelRatio:3},document:{getElementById:node,querySelectorAll:()=>[],createElement:()=>node('temp'+created++)},performance:{now:()=>clock+=45},requestAnimationFrame(){},ResizeObserver:class{observe(){}}})
 vm.runInContext(code,context)
 const call=s=>vm.runInContext(s,context)
-const before=call('JSON.stringify(inventoryCheck(true))')
+call('streetSelect(1)');const before=call('JSON.stringify(inventoryCheck(true))')
 const signature=()=>call('JSON.stringify({t:S.t,selected,streetIndex,inventory:inventoryCheck(true),fleet:S.fleet.map(e=>[e.x,e.y,e.lift,e.task,e.load?.id])})')
 const initial=signature();let prior=0
 for(const mode of ['light','balanced','cinematic']){

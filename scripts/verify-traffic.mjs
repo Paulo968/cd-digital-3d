@@ -11,13 +11,13 @@ const call=s=>vm.runInContext(s,cx)
 const result=call(`(()=>{
  const check=(v,m)=>{if(!v)throw Error(m)};
  const j={offset:0};check(townSignal(j,0)==='x'&&townSignal(j,11)==='clear'&&townSignal(j,16)==='y'&&townSignal(j,24)==='clear','semaphore phase');
- const road=roadRoute([[112,315],[740,315]]);check(road.crossings.length===5,'intermediate intersection detection');
- for(const w of WALKERS){check(w.route.length>0,'pedestrian route');for(let d=0;d<w.route.length;d+=1){const p=townAlong(w.route,d);check(!(p.x>=584&&p.x<=667&&p.y>=159&&p.y<=216),'pedestrian in pond');}}
+ const road=roadRoute(townRoad("west","east"));check(road.crossings.length>=5,'intermediate intersection detection');
+ for(const w of WALKERS){check(w.route.length>0,'pedestrian route');for(let d=0;d<w.route.length;d+=1){const p=townAlong(w.route,d);check(Math.abs(p.x-riverX(p.y))>32,'pedestrian in pond');}}
  resetState();S.loads=[];S.loadSerial=0;S.nextLoadWave=1e9;
  const planned=['Mercado Aurora','Comércio Central','Terminal Horizonte','Rio Verde','Brasília','Goiânia'].map((destination,i)=>addLoad({destination,volumes:6,sector:i,arrival:0,deadline:600}));
  check(planned.every(Boolean),'scheduled test loads');
  let maxLocks=0,waitSamples=0,minDistance=Infinity,stoppedSamples=0;const prior=new Map();
- for(let i=0;i<36000;i++){
+ for(let i=0;i<48000;i++){
   step(.05);
   if(i%4!==0)continue;
   const t=S.town,actors=[...t.cars,...t.trips.filter(a=>a.finished===null)].filter(a=>a.onRoad);
