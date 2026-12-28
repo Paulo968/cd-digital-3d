@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#edf3ee"><title>Distrito Horizonte · Vila do Palete</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#edf3ee"><title>Distrito Horizonte · Nova Horizonte</title><style>
 :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#263b43;background:#edf3ee;font-synthesis:none;--ink:#263b43;--muted:#657779;--cream:#fffdf6;--line:#dce6df;--green:#197e69;--blue:#307ca8;--yellow:#f1be43;--orange:#dc733b}*{box-sizing:border-box}body{margin:0}button,a{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,a:focus-visible{outline:3px solid #168d81;outline-offset:3px}button{border:1px solid #d6e2db;background:#fffdf7;border-radius:10px;padding:9px 13px;font-weight:760;transition:background .15s,color .15s,transform .15s}button:hover{background:#e5f0e8}button:active{transform:translateY(1px)}button.active{background:#284e4b;border-color:#284e4b;color:#fff}.shell{max-width:1800px;margin:auto;padding:18px clamp(12px,2.5vw,35px) 22px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}.brand{display:flex;align-items:center;gap:11px}.logo{width:46px;height:46px;display:grid;place-items:center;background:#ffc963;border:2px solid #243d43;box-shadow:3px 3px 0 #243d43;border-radius:13px;font-size:26px}.brand h1{margin:0;font-size:clamp(21px,3vw,30px);font-weight:950;letter-spacing:-1.4px;line-height:1.03}.brand p{margin:4px 0 0;color:var(--muted);font-size:12px;font-weight:600}.back{font-size:12px;text-decoration:none;color:#45635d;font-weight:700;padding:9px 0;white-space:nowrap}.back:hover{text-decoration:underline}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.live{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:850;color:#287f65}.dot{width:9px;height:9px;background:#2bac77;border:2px solid #a7e0be;border-radius:50%;box-shadow:0 0 0 3px #d6eadb}.live.paused{color:#887235}.paused .dot{background:#bf9b55;box-shadow:none;border-color:#f1dba5}.controls{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.controls button{padding:8px 10px;font-size:12px}.speed{display:flex;gap:3px;background:#dce8df;padding:3px;border-radius:11px}.speed button{border:0;background:transparent;border-radius:8px;padding:6px 10px}.speed button.active{background:#263f40;color:white}.tabclock{font-variant-numeric:tabular-nums;color:#69817a;font-weight:750;margin-left:5px}.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:13px;align-items:start}.scene{position:relative;border:2px solid #263c43;border-radius:17px;overflow:hidden;background:#cfe5e8;box-shadow:4px 4px 0 #b1c5b9;isolation:isolate;min-width:0}.map-wrap{position:relative;height:clamp(480px,65vh,760px);min-height:420px}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas.drag{cursor:grabbing}.scene-info{position:absolute;top:13px;left:13px;pointer-events:none;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 80px)}.chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:850;background:#fffdf0ed;padding:7px 9px;border:1px solid #9aafa4;border-radius:8px;box-shadow:0 2px 0 #758e8933}.chip .pin{height:8px;width:8px;border-radius:50%;background:#27ac79}.map-tools{display:flex;flex-direction:column;gap:5px;position:absolute;right:10px;top:10px}.map-tools button{width:35px;height:35px;padding:0;background:#fffdf1f5;border:1.5px solid #384c50;font-size:19px;box-shadow:2px 2px 0 #304d4950}.map-tools button.active{background:#254e48}.legend{position:absolute;bottom:11px;left:11px;display:flex;gap:5px;flex-wrap:wrap;right:10px;pointer-events:none}.legend span{background:#fffdf0e8;border:1px solid #8da7a0;border-radius:6px;padding:5px 7px;font-size:10px;font-weight:750;display:flex;align-items:center;gap:5px}.swatch{display:block;width:10px;height:10px;border:1px solid #455b5c;border-radius:2px}.scene-footer{display:flex;justify-content:space-between;align-items:center;gap:9px;background:#fffdf6;padding:9px 12px;border-top:1px solid #839d96;font-size:11px;color:#66766c;font-weight:650}.scene-footer button{font-size:10px;padding:5px 8px}.panel{display:flex;flex-direction:column;gap:10px}.card{background:#fffdf7;border:1px solid #d6e3dc;border-radius:13px;padding:13px;box-shadow:0 2px 0 #cbdad0}.card h2{font-size:13px;margin:0 0 9px;font-weight:900;letter-spacing:.1px;color:#3c5551}.kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px}.kpi{padding:9px 9px 8px;background:#eef5ed;border-radius:8px;min-width:0}.kpi strong{display:block;font-size:24px;font-weight:950;letter-spacing:-1px;color:#244843;line-height:1.15;font-variant-numeric:tabular-nums}.kpi small{font-weight:700;color:#698078;font-size:10px}.kpi.emph{background:#ffedb8}.kpi.emph strong{color:#78551b}.fleet{display:flex;flex-direction:column;gap:5px}.unit{width:100%;display:grid;grid-template-columns:29px minmax(0,1fr) auto;gap:8px;text-align:left;align-items:center;border:1px solid #e6e9df;background:#faf9f0;border-radius:9px;padding:7px 8px}.unit.active{background:#e6f1eb;border:1px solid #70b6a4;color:#263b43}.unit .pic{width:29px;height:29px;border:1px solid #33464b;border-radius:7px;display:grid;place-items:center;font-weight:950;font-size:10px;color:#fff}.unit strong{display:block;font-size:11px;white-space:nowrap}.unit small{font-size:10px;display:block;font-weight:600;color:#617673;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}.unit .light{width:7px;height:7px;border-radius:50%;background:#b8c6bd}.unit .light.busy{background:#27a975}.stock-row{display:grid;grid-template-columns:1fr 55px 34px;gap:7px;align-items:center;font-size:10px;font-weight:750;margin:8px 0}.stock-track{height:8px;border-radius:4px;background:#e7e9df;overflow:hidden}.stock-track i{display:block;height:100%;background:#30a780;transition:width .25s}.stock-row b{text-align:right;font-variant-numeric:tabular-nums}.stock-row.low i{background:#e9ad43}.event-list{display:flex;flex-direction:column;gap:6px;max-height:139px;overflow:auto}.event{display:flex;align-items:start;gap:7px;font-size:11px;color:#4f625d;line-height:1.35}.event time{color:#8a9d94;font-weight:750;font-size:10px;white-space:nowrap}.event span{overflow-wrap:anywhere}.event:first-child span{font-weight:800;color:#31564c}.note{font-size:11px;line-height:1.5;color:#758579;margin:12px 0 0}.details{background:#fff7d7;border:1px solid #e5d29b;padding:10px;border-radius:9px;margin-top:9px;font-size:11px;line-height:1.4}.detail-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.details strong{font-size:12px}.details button{padding:5px 8px;font-size:10px}.people{display:flex;gap:7px}.person{flex:1;border:1px solid #e8e6db;border-radius:9px;background:#faf9f1;padding:8px 6px;font-size:10px;text-align:left;min-width:0;display:flex;align-items:center;gap:7px}.avatar{width:29px;height:29px;border-radius:50%;border:1.5px solid #33464b;display:grid;place-items:center;font-size:15px;flex-shrink:0;background:#ffcd78;overflow:hidden;background-size:cover}.person strong{display:block;font-size:11px}.person small{display:block;font-size:9px;font-weight:600;color:#758579}.person.active{background:#e6f1eb;color:#263b43;border-color:#70b6a4}.muted{color:#7d9086}.pill-warn{color:#936827}.mobile-only{display:none}.scene:fullscreen{border:0;border-radius:0;background:#cfe5e8}.scene:fullscreen .map-wrap{height:calc(100vh - 37px)}.mobile-full{position:fixed;inset:0;z-index:100;border:0;border-radius:0}.mobile-full .map-wrap{height:calc(100dvh - 40px)}
 @media(max-width:1080px){.main{grid-template-columns:minmax(0,1fr) 255px}.card{padding:10px}.map-wrap{height:62vh;min-height:440px}.kpi strong{font-size:22px}}@media(max-width:780px){.shell{padding:12px 10px 20px}.top{gap:8px;margin-bottom:12px}.logo{width:39px;height:39px;font-size:22px}.brand h1{font-size:23px}.brand p{font-size:10px}.back{font-size:10px}.main{grid-template-columns:1fr}.map-wrap{height:61vh;min-height:325px;max-height:650px}.toolbar{gap:7px}.controls{gap:4px}.controls button{font-size:11px;padding:7px 8px}.speed button{padding:6px 9px}.panel{display:grid;grid-template-columns:1fr 1fr;gap:8px}.panel .wide{grid-column:1/-1}.card{padding:10px}.legend span{font-size:9px;padding:4px 5px}.scene-info{top:10px;left:9px}.chip{font-size:10px;padding:5px 6px}.scene-footer{font-size:10px;padding:8px}.desktop-only{display:none}.mobile-only{display:inline}.panel .fleet-card{grid-column:1/-1}.fleet{display:grid;grid-template-columns:1fr 1fr}.kpi{padding:7px}.kpi strong{font-size:24px}}@media(max-width:390px){.brand p{max-width:200px}.panel{grid-template-columns:1fr}.fleet{display:flex}.map-wrap{height:57vh}.legend{gap:3px}.legend span{font-size:8px}.scene-footer{font-size:9px}.brand h1{font-size:21px}.back{white-space:normal;text-align:right}.controls button{font-size:10px}}
 
@@ -28,10 +28,10 @@
 .town-shortcuts{display:none}.town-mode .town-shortcuts{display:flex;gap:5px;padding:6px 8px;background:#fafaf1;flex-wrap:wrap}.town-shortcuts button{flex:1;font-size:11px;padding:7px 8px;white-space:nowrap}.street-nav{padding:7px 10px}.view-tabs{display:flex}.view-tabs button{flex:1}.display-options{background:#f3f7ed;border-bottom:1px solid #cad9ce}.display-options summary{cursor:pointer;padding:7px 12px;font-size:12px;font-weight:700;color:#426459}.town-mode #routes,.town-mode #plan{display:none}.town-mode .street-picker,.town-mode .scene-footer,.town-mode .sector-nav{display:none}
 @media(max-width:679px){.town-mode .map-wrap{height:62vh;min-height:360px}.town-mode canvas{height:100%!important}.town-actions button{flex:1;font-size:11px}.scene-info .chip:first-child{display:none}.display-options .display-settings{padding:6px 10px}}
 </style></head><body>
-<div class="shell observer-mode" id="appShell"><header class="top"><div class="brand"><div class="logo" aria-hidden="true">🏭</div><div><h1>Vila do Palete <span class="campus-tag">Distrito Horizonte</span></h1><p>Centro de distribuição fictício · Operação em tempo real</p></div></div><div class="top-links"><a class="back" href="../../goiania/">Goiânia Viva ↗</a><a class="back" href="../">← Vila piloto</a></div></header>
+<div class="shell observer-mode" id="appShell"><header class="top"><div class="brand"><div class="logo" aria-hidden="true">🏭</div><div><h1>Nova Horizonte <span class="campus-tag">Distrito Horizonte</span></h1><p>Cidade fictícia · Logística em tempo real</p></div></div><div class="top-links"><a class="back" href="../../goiania/">Goiânia Viva ↗</a><a class="back" href="../">← Vila piloto</a></div></header>
 <div class="facts"><span><b>32.000 m²</b> de galpão</span><span><b>18</b> ruas</span><span><b>23.040</b> posições</span><span><b>12</b> docas</span><span><b>42</b> equipamentos</span></div>
 <div class="mode-bar"><div class="mode-tabs" aria-label="Modo de experiência"><button id="modeObserver" class="active" aria-pressed="true">Observador</button><button id="modeSupervisor" aria-pressed="false">Supervisor</button></div><span id="modeInfo">Acompanhe o turno automático.</span><a id="loadShortcut" href="#control-desk">Cargas e docas ↓</a></div><div class="toolbar"><div class="live" id="live"><i class="dot"></i><span id="liveText">Turno em operação</span><span class="tabclock" id="clock">06:00:00</span></div><div class="controls"><button id="pause" type="button" aria-pressed="false">Ⅱ Pausar</button><div class="speed" aria-label="Velocidade"><button data-speed="1">1×</button><button data-speed="4" class="active" aria-pressed="true">4×</button><button data-speed="8">8×</button><button data-speed="16">16×</button></div><button id="wave" class="supervisor-only">+ Onda de pedidos</button><a href="#control-desk" class="desk-link">Sala de controle ↓</a><button id="palette" aria-pressed="false">🎨 Cor viva</button><button id="light" aria-label="Alternar iluminação: automático, manhã, tarde e noite" title="Alternar iluminação">◐ Luz automática</button><button id="reset" class="supervisor-only">↻ Reiniciar</button></div></div>
-<main class="main"><section class="scene" id="scene" aria-label="Mapa interativo do centro de distribuição"><div class="street-nav"><div class="view-tabs"><button id="streetOpen" class="active" aria-pressed="true">Dentro das ruas</button><button id="streetOverview" aria-pressed="false">CD · vista aérea</button><button id="townOpen" aria-pressed="false">Cidade</button></div><div id="streetControls"><button id="streetPrev" aria-label="Rua anterior">‹</button><select id="streetSelect" aria-label="Selecione uma rua do CD"></select><button id="streetNext" aria-label="Próxima rua">›</button><button id="streetFollow" aria-pressed="true">Câmera seguindo</button><button id="streetDirection">Virar para entrada</button><button id="streetTour" aria-pressed="false">Ronda automática</button></div></div><div class="equipment-cameras" aria-label="Câmeras de equipamentos"><span>Ao vivo:</span><button id="camFront">Frontal · doca</button><button id="camReach">Retrátil · rua</button><button id="camTrans">Transpaleteira</button></div><div class="town-shortcuts"><button id="townFit">Ver região inteira</button><button id="townDistrict">Polo logístico</button><button id="townPark">Parque</button><button id="townHomes">Bairros</button></div><details class="display-options"><summary>Visual e qualidade</summary><div class="display-settings"><label for="artMode">Arte</label><select id="artMode" aria-label="Estilo visual"><option value="illustrated" selected>Maquete ilustrada</option><option value="pixel">Pixel retrô</option><option value="classic">Clássico</option></select><label for="graphics">Qualidade gráfica</label><select id="graphics" aria-label="Qualidade gráfica"><option value="light">Leve</option><option value="balanced" selected>Equilibrado</option><option value="cinematic">Cinemático</option></select></div></details><div class="map-wrap"><canvas id="map" aria-label="Simulação do Distrito Horizonte e Vila Horizonte. Selecione a vista, arraste para mover a câmera e use mais ou menos para zoom." tabindex="0"></canvas><div class="scene-info"><span class="chip"><i class="pin"></i> DISTRITO HORIZONTE</span><span class="chip" id="cameraStatus">Visão geral</span></div><div class="map-tools"><button id="zoomIn" aria-label="Aproximar">+</button><button id="zoomOut" aria-label="Afastar">−</button><button id="home" aria-label="Centralizar vista" title="Centralizar vista">⌂</button><button id="plan" aria-label="Vista baixa das estantes" aria-pressed="false" title="Vista baixa">▤</button><button id="routes" aria-label="Mostrar trajeto selecionado" aria-pressed="false" title="Trajeto selecionado">↝</button><button id="fs" aria-label="Tela cheia" title="Tela cheia">⛶</button></div><div class="legend"><span><i class="swatch" style="background:#e97d46"></i> Frontal</span><span><i class="swatch" style="background:#47a6d4"></i> Retrátil</span><span><i class="swatch" style="background:#f7c544"></i> Transpaleteira</span><span><i class="swatch" style="background:#408e78"></i> Pedestres</span></div></div><section id="streetLive" class="street-live" aria-label="Tarefa ao vivo da retrátil"><div class="street-task-main"><span id="streetTitle">R02 · Brisa</span><b id="streetTask">Aguardando tarefa</b><div class="street-phase"><span id="streetPhase">Aguardando</span><i><i id="streetProgress"></i></i></div></div><div class="street-live-cell"><small>Palete nos garfos</small><strong id="streetLoad">Sem carga</strong></div><div class="street-live-cell"><small>Elevação / avanço</small><strong id="streetLift">0,00 m / 0,00 m</strong></div><div class="street-live-cell"><small>Próximo endereço</small><strong id="streetTarget">—</strong></div><div class="street-live-cell"><small>Ocupação da rua</small><strong id="streetStock">0 / 1.280</strong></div></section><section class="town-live" id="townLive" hidden><div class="town-head"><div><b>Vila Horizonte</b><small>Expedição, trânsito e vida urbana simulados</small></div><button id="townReturn">Ver CD por cima</button></div><div class="town-stats"><div><small>Em trânsito</small><b id="townTransit">0</b></div><div><small>Entregas locais</small><b id="townDelivered">0</b></div><div><small>Saídas regionais</small><b id="townExited">0</b></div></div><div class="town-traffic"><span><i class="traffic-dot"></i><b id="townRoadCount">0</b> veículos nas vias</span><span><b id="townWaiting">0</b> cargas aguardando passagem</span><span id="townLighting">Manhã</span></div><div class="town-actions"><button id="townFollow" disabled>Seguir última carga</button></div><div id="townTrips" class="town-trips"></div></section><div class="street-picker"><div><b>Ruas do depósito</b><span><i></i> em tarefa · <i></i> aguardando · <i></i> manutenção</span></div><div id="streetGrid" aria-label="Acessar uma das 18 ruas"></div></div><div class="scene-footer"><div class="quick-nav"><button data-area="in">Entrada</button><button data-area="rack">Armazém</button><button data-area="out">Separação e saída</button></div><button id="followToggle" aria-pressed="false">Acompanhar seleção</button></div><div class="sector-nav"><div class="sector-title">Explorar setores</div><div id="sectors"></div></div><section class="control-desk" id="control-desk" aria-label="Central de liderança">
+<main class="main"><section class="scene" id="scene" aria-label="Mapa interativo do centro de distribuição"><div class="street-nav"><div class="view-tabs"><button id="streetOpen" class="active" aria-pressed="true">Dentro das ruas</button><button id="streetOverview" aria-pressed="false">CD · vista aérea</button><button id="townOpen" aria-pressed="false">Cidade</button></div><div id="streetControls"><button id="streetPrev" aria-label="Rua anterior">‹</button><select id="streetSelect" aria-label="Selecione uma rua do CD"></select><button id="streetNext" aria-label="Próxima rua">›</button><button id="streetFollow" aria-pressed="true">Câmera seguindo</button><button id="streetDirection">Virar para entrada</button><button id="streetTour" aria-pressed="false">Ronda automática</button></div></div><div class="equipment-cameras" aria-label="Câmeras de equipamentos"><span>Ao vivo:</span><button id="camFront">Frontal · doca</button><button id="camReach">Retrátil · rua</button><button id="camTrans">Transpaleteira</button></div><div class="town-shortcuts"><button id="townFit">Região</button><button id="townCenter">Centro histórico</button><button id="townServices">Serviços</button><button id="townDistrict">Polo logístico</button><button id="townPark">Parque</button><button id="townHomes">Bairros</button></div><details class="display-options"><summary>Visual e qualidade</summary><div class="display-settings"><label for="artMode">Arte</label><select id="artMode" aria-label="Estilo visual"><option value="illustrated" selected>Maquete ilustrada</option><option value="pixel">Pixel retrô</option><option value="classic">Clássico</option></select><label for="graphics">Qualidade gráfica</label><select id="graphics" aria-label="Qualidade gráfica"><option value="light">Leve</option><option value="balanced" selected>Equilibrado</option><option value="cinematic">Cinemático</option></select></div></details><div class="map-wrap"><canvas id="map" aria-label="Simulação do Distrito Horizonte e Nova Horizonte. Selecione a vista, arraste para mover a câmera e use mais ou menos para zoom." tabindex="0"></canvas><div class="scene-info"><span class="chip"><i class="pin"></i> DISTRITO HORIZONTE</span><span class="chip" id="cameraStatus">Visão geral</span></div><div class="map-tools"><button id="zoomIn" aria-label="Aproximar">+</button><button id="zoomOut" aria-label="Afastar">−</button><button id="home" aria-label="Centralizar vista" title="Centralizar vista">⌂</button><button id="plan" aria-label="Vista baixa das estantes" aria-pressed="false" title="Vista baixa">▤</button><button id="routes" aria-label="Mostrar trajeto selecionado" aria-pressed="false" title="Trajeto selecionado">↝</button><button id="fs" aria-label="Tela cheia" title="Tela cheia">⛶</button></div><div class="legend"><span><i class="swatch" style="background:#e97d46"></i> Frontal</span><span><i class="swatch" style="background:#47a6d4"></i> Retrátil</span><span><i class="swatch" style="background:#f7c544"></i> Transpaleteira</span><span><i class="swatch" style="background:#408e78"></i> Pedestres</span></div></div><section id="streetLive" class="street-live" aria-label="Tarefa ao vivo da retrátil"><div class="street-task-main"><span id="streetTitle">R02 · Brisa</span><b id="streetTask">Aguardando tarefa</b><div class="street-phase"><span id="streetPhase">Aguardando</span><i><i id="streetProgress"></i></i></div></div><div class="street-live-cell"><small>Palete nos garfos</small><strong id="streetLoad">Sem carga</strong></div><div class="street-live-cell"><small>Elevação / avanço</small><strong id="streetLift">0,00 m / 0,00 m</strong></div><div class="street-live-cell"><small>Próximo endereço</small><strong id="streetTarget">—</strong></div><div class="street-live-cell"><small>Ocupação da rua</small><strong id="streetStock">0 / 1.280</strong></div></section><section class="town-live" id="townLive" hidden><div class="town-head"><div><b>Nova Horizonte</b><small>Cidade fictícia do interior · operação logística integrada</small></div><button id="townReturn">Ver CD por cima</button></div><div class="town-stats"><div><small>Em trânsito</small><b id="townTransit">0</b></div><div><small>Entregas locais</small><b id="townDelivered">0</b></div><div><small>Saídas regionais</small><b id="townExited">0</b></div></div><div class="town-traffic"><span><i class="traffic-dot"></i><b id="townRoadCount">0</b> veículos nas vias</span><span><b id="townWaiting">0</b> cargas aguardando passagem</span><span id="townLighting">Manhã</span></div><div class="town-actions"><button id="townFollow" disabled>Seguir última carga</button></div><div id="townTrips" class="town-trips"></div></section><div class="street-picker"><div><b>Ruas do depósito</b><span><i></i> em tarefa · <i></i> aguardando · <i></i> manutenção</span></div><div id="streetGrid" aria-label="Acessar uma das 18 ruas"></div></div><div class="scene-footer"><div class="quick-nav"><button data-area="in">Entrada</button><button data-area="rack">Armazém</button><button data-area="out">Separação e saída</button></div><button id="followToggle" aria-pressed="false">Acompanhar seleção</button></div><div class="sector-nav"><div class="sector-title">Explorar setores</div><div id="sectors"></div></div><section class="control-desk" id="control-desk" aria-label="Central de liderança">
  <div class="desk-head"><div><span class="desk-eyebrow">SALA DE CONTROLE</span><h2 id="desk-title">Liderança de turno · Setor 1</h2></div><div class="desk-tabs" aria-label="Modo de controle"><button id="desk-operations" class="active" aria-pressed="true">Operação</button><button id="desk-wms" aria-pressed="false">WMS</button><button id="desk-loads" aria-pressed="false">Cargas</button></div></div>
  <div id="operations-pane">
   <div class="ops-metrics"><div><span>Prioridade pendente</span><strong id="ops-urgent">0 caixas</strong></div><div><span>Fila extraordinária</span><strong id="ops-queue">0 caminhões</strong></div><div><span>Qualidade no setor</span><strong id="ops-q">0 paletes</strong></div><div><span>Equipe volante</span><strong id="ops-staff">2 disponíveis</strong></div></div>
@@ -206,7 +206,7 @@ function inventoryCheck(full=false){let n=0,occ=0;const ids=full?new Set():null;
 
 // Orders are real entities in the synthetic operation. One carton = 4 units; one pallet = 6 cartons.
 // Dock allocator chooses only free outbound stations; no cross-sector movement is invented.
-const DESTINATIONS=['Goiânia','Anápolis','Rio Verde','Brasília','Uberlândia','Catalão','Palmas','Aparecida de Goiânia','Mercado Aurora','Comércio Central','Terminal Horizonte'];
+const DESTINATIONS=['Goiânia','Anápolis','Rio Verde','Brasília','Uberlândia','Catalão','Palmas','Aparecida de Goiânia','Mercado Aurora','Comércio Central','Terminal Horizonte','Farmácia São Lucas','Supermercado das Flores'];
 let userMode='observer';
 const isSupervisor=()=>userMode==='supervisor';
 const dockName=i=>'S'+String(i+1).padStart(2,'0');
@@ -755,9 +755,9 @@ function streetUpdate(){if(!$('streetSelect'))return;const a=streetAisle(),e=a.r
 }
 function selectAisleOverview(i){streetIndex=clamp(Number(i)||0,0,CFG.aisles-1);const a=S.aisles[streetIndex];selectedCell=a.r.cell;selectEntity(a.r.id,true);follow=false;updateUI();}
 function streetInit(){$('streetOverview').addEventListener('click',resetCam);$('streetGrid').addEventListener('click',ev=>{const b=ev.target.closest('[data-street]');if(b)selectAisleOverview(b.dataset.street);});openTown();}
-// Vila Horizonte: original procedural isometric illustration, independent of outside map imagery.
+// Nova Horizonte: original procedural isometric illustration, independent of outside map imagery.
 // Fixed road graph, logistics trips originate from the real outbound completion event.
-const LOCAL_DESTINATIONS=['Mercado Aurora','Comércio Central','Terminal Horizonte'];
+const LOCAL_DESTINATIONS=['Mercado Aurora','Comércio Central','Terminal Horizonte','Farmácia São Lucas','Supermercado das Flores'];
 const TOWN_BOUNDS={w:1800,h:1350},townCam={x:900,y:675,zoom:1};
 let townMode=false,townFollow=null,townCache=null,townCacheKey='',townScale=1;
 // Original urban plan, in simulation units; roads and visuals share the same graph.
@@ -773,19 +773,19 @@ nodes([
  ['i1',1010,460],['i2',1260,460],['gateJ',1415,460],['i3',1580,460],['gate',1415,419],
  ['ia',1000,260],['ib',1270,260],['ic',1560,260],['in1',1040,100],['in2',1300,100],['in3',1580,100],['north',1040,25],['ne2',1300,25],['ne3',1580,25],
  ['se1',1080,820],['se2',1310,820],['seM',1440,820],['se3',1560,820],['terminal',1440,855],
- ['sea',1060,1010],['seb',1290,1010],['sec',1580,1010],['sen1',1080,1200],['sen2',1320,1200],['sen3',1590,1200],['south',1080,1325],['south2',1330,1325],['south3',1600,1325]
+ ['sea',1060,1010],['seb',1290,1010],['sec',1580,1010],['sen1',1080,1200],['sen2',1320,1200],['sen3',1590,1200],['south',1080,1325],['south2',1330,1325],['south3',1600,1325],['hospitalJ',1165,820],['clinic',1165,854],['flowersJ',1435,1010],['flowers',1435,1048]
 ]);
 for(const [ids,w] of [
  [['west','w1','w2','r1','r2','east1','east2','east3','east'],32],
  [['nwexit','nwa','nw1','wb','w1','sw1','swb','s1','swest'],24],
  [['nbexit','nwb','nw2','wc','w2','sw2','swc','s2','swest2'],20],
  [['nw0','nw1','nwM','nw2','nw3'],19],[['nwa','nwb'],19],[['wa','wb','wc','wd'],18],[['nwM','market'],17],
- [['sw0','sw1','swM','sw2'],20],[['swM','commerce'],17],[['swa','swb','swc','swd','swe','sea','seb','sec'],28],[['s1','s2'],18],
+ [['sw0','sw1','swM','sw2'],20],[['swM','commerce'],17],[['swa','swb','swc','swd','swe','sea','seb','flowersJ','sec'],28],[['s1','s2'],18],
  [['north','in1','ia','i1','east1','se1','sea','sen1','south'],24],
  [['ne2','in2','ib','i2','east2','se2','seb','sen2','south2'],26],
  [['ne3','in3','ic','i3','east3','se3','sec','sen3','south3'],22],
  [['in1','in2','in3'],20],[['ia','ib','ic'],23],[['i1','i2','gateJ','i3'],26],[['gateJ','gate'],18],
- [['se1','se2','seM','se3'],22],[['seM','terminal'],17],[['sen1','sen2','sen3'],19]
+ [['se1','hospitalJ','se2','seM','se3'],22],[['seM','terminal'],17],[['sen1','sen2','sen3'],19],[['hospitalJ','clinic'],17],[['flowersJ','flowers'],17]
 ])roadChain(ids,w);
 const adjacency=Object.fromEntries(Object.keys(TN).map(id=>[id,[]]));
 for(const e of TE){const a=TN[e.a],b=TN[e.b],d=Math.hypot(a[0]-b[0],a[1]-b[1]);adjacency[e.a].push([e.b,d]);adjacency[e.b].push([e.a,d]);}
@@ -796,7 +796,7 @@ function townRoad(start,end){
  if(!Number.isFinite(dist[end]))throw Error('Disconnected road '+start+' / '+end);
  const path=[];for(let u=end;u;u=prev[u]){path.push(TN[u]);if(u===start)break;}return path.reverse();
 }
-const TOWN_LOCS={'Mercado Aurora':'market','Comércio Central':'commerce','Terminal Horizonte':'terminal'};
+const TOWN_LOCS={'Mercado Aurora':'market','Comércio Central':'commerce','Terminal Horizonte':'terminal','Farmácia São Lucas':'clinic','Supermercado das Flores':'flowers'};
 function townPath(dest){const local=TOWN_LOCS[dest];return{local:!!local,p:townRoad('gate',local||['north','east','south','west'][Math.max(0,DESTINATIONS.indexOf(dest)%4)])};}
 const townDepth=(x,y)=>.342*x+.94*y;
 function townRoute(p){let length=0;const acc=[0];for(let i=1;i<p.length;i++){length+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);acc.push(length);}return {p,acc,length};}
@@ -820,9 +820,13 @@ function routeCrossings(route){
 }
 function roadRoute(points){const r=townRoute(points);r.crossings=routeCrossings(r);return r;}
 const ambientRoutes=[['nwexit','swest2'],['swest','nbexit'],['west','east'],['east','west'],['north','south2'],['south3','ne2'],['ne3','south'],['nwexit','east'],['ne2','west'],['swest2','south3'],['south','nwexit'],['east','swest']].map(([a,b])=>roadRoute(townRoad(a,b)));
-function roadActor(id,route,kind,ready){return{id,route,kind,ready,pos:0,velocity:0,onRoad:false,nextCross:0,permit:null,waiting:'',waitSeconds:0};}
+function busStops(route){
+ const cand=[];for(let i=1;i<route.acc.length;i++){const len=route.acc[i]-route.acc[i-1];if(len>=140)cand.push((route.acc[i]+route.acc[i-1])/2);}
+ return cand.filter((_,i)=>i===1||i===Math.max(2,cand.length-2));
+}
+function roadActor(id,route,kind,ready){return{id,route,kind,ready,pos:0,velocity:0,onRoad:false,nextCross:0,permit:null,waiting:'',waitSeconds:0,stops:kind==='bus'?busStops(route):[],stopIndex:0,dwellUntil:0,stopEvents:0};}
 function initTownState(){
- const cars=Array.from({length:22},(_,i)=>roadActor('AUTO-'+(i+1),ambientRoutes[i%ambientRoutes.length],'car',2+i*4.8));
+ const cars=Array.from({length:22},(_,i)=>roadActor('AUTO-'+(i+1),ambientRoutes[i%ambientRoutes.length],i===2||i===7?'bus':'car',2+i*4.8));
  return {trips:[],cars,locks:new Map(),launched:0,volumes:0,delivered:0,deliveredVolumes:0,exited:0,exitedVolumes:0,trafficSteps:0,trafficAcc:0};
 }
 function registerTownTrip(load){
@@ -833,11 +837,11 @@ function roadPose(a,d=a.pos,smooth=true){
  const r=a.route,p=townAlong(r,d);if(!smooth)return p;
  // Blended incoming and outgoing headings near corners. Lateral offset puts opposite directions in distinct lanes.
  const pre=townAlong(r,d-5),post=townAlong(r,d+5);const h=Math.atan2(post.y-pre.y,post.x-pre.x),angle=Number.isFinite(h)?h:p.a;
- const off=a.kind==='truck'?3.7:4.4;
+ const off=a.kind==='truck'||a.kind==='bus'?3.7:4.4;
  return {x:p.x-Math.sin(angle)*off,y:p.y+Math.cos(angle)*off,a:angle};
 }
 function roadRenderPose(a){const d=a.pos,behind=Number.isFinite(a.previousPos)?a.previousPos:d,f=clamp(S.town.trafficAcc/.10,0,1);return roadPose(a,lerp(behind,d,f));}
-function roadHalf(a){return a.kind==='truck'?7.2:3.8;}
+function roadHalf(a){return a.kind==='truck'?7.2:a.kind==='bus'?6.4:3.8;}
 function roadRelease(town,a){if(a.permit&&town.locks.get(a.permit)===a.id)town.locks.delete(a.permit);a.permit=null;}
 function roadGap(a,others,poses){
  const p=poses.get(a)||roadPose(a);let free=Infinity;
@@ -850,7 +854,7 @@ function roadGap(a,others,poses){
 function townFinish(town,t){
  t.finished=S.t;t.velocity=0;t.onRoad=false;roadRelease(town,t);
  if(t.local){town.delivered++;town.deliveredVolumes+=t.volumes;log(t.id+' · entregue em '+t.destination+' (cidade fictícia).');}
- else{town.exited++;town.exitedVolumes+=t.volumes;log(t.id+' · saiu da Vila Horizonte rumo a '+t.destination+'.');}
+ else{town.exited++;town.exitedVolumes+=t.volumes;log(t.id+' · saiu de Nova Horizonte rumo a '+t.destination+'.');}
 }
 function townTick(dt){
  const town=S.town;town.trafficAcc+=dt;if(town.trafficAcc<.10-1e-7)return;dt=town.trafficAcc;town.trafficAcc=0;
@@ -862,7 +866,7 @@ function townTick(dt){
    if(S.t<a.ready){a.waiting='';continue;}
    const p=roadPose(a,0);
    if(actors.some(b=>b!==a&&b.onRoad&&Math.hypot((poses.get(b)||roadPose(b)).x-p.x,(poses.get(b)||roadPose(b)).y-p.y)<roadHalf(a)+roadHalf(b)+4)){a.waiting='Portaria / fila';continue;}
-   a.onRoad=true;a.waiting='';a.pos=0;a.previousPos=0;a.velocity=0;a.nextCross=0;poses.set(a,p);
+   a.onRoad=true;a.waiting='';a.pos=0;a.previousPos=0;a.velocity=0;a.nextCross=0;a.stopIndex=0;a.dwellUntil=0;poses.set(a,p);
   }
   const crossing=a.route.crossings[a.nextCross];
   // Intersection reservation remains until the rear has left the node.
@@ -876,7 +880,13 @@ function townTick(dt){
    if(toStop<.9&&!town.locks.has(j.id)&&townSignal(j)===j.axis&&gap>roadHalf(a)+14){town.locks.set(j.id,a.id);a.permit=j.id;}
    if(a.permit!==j.id&&toStop<limit){limit=toStop;reason='Aguardando semáforo';}
   }
-  const vmax=a.kind==='truck'?8.2:10.5;
+  // A bus makes short scheduled boarding stops away from intersections.
+  if(a.kind==='bus'){
+   if(a.dwellUntil>S.t){limit=0;reason='Parada de ônibus';}
+   else if(a.stopIndex<a.stops.length){const d=Math.max(0,a.stops[a.stopIndex]-a.pos);if(d<limit){limit=d;reason='Parada de ônibus';}
+    if(d<.025&&a.velocity<.3){a.stopIndex++;a.stopEvents++;a.dwellUntil=S.t+4;limit=0;reason='Parada de ônibus';}}
+  }
+  const vmax=a.kind==='truck'?8.2:a.kind==='bus'?8.8:10.5;
   const target=Math.min(vmax,Math.sqrt(Math.max(0,limit)*2*12));
   a.velocity=target<a.velocity?Math.max(target,a.velocity-14*dt):Math.min(target,a.velocity+4*dt);
   const travel=Math.min(Math.max(0,limit),a.velocity*dt);a.previousPos=a.pos;a.pos=Math.min(a.route.length,a.pos+travel);poses.set(a,roadPose(a));
@@ -892,7 +902,7 @@ function townTick(dt){
 function townTripState(t){return t.finished!==null?(t.local?'Entregue':'Saída regional'):t.waiting||(!t.onRoad?'Aguardando saída':'Em trânsito');}
 function roadStats(){const t=S.town,active=[...t.cars,...t.trips.filter(a=>a.finished===null)];return {vehicles:active.filter(a=>a.onRoad).length,waiting:t.trips.filter(a=>a.finished===null&&a.waiting).length,locks:t.locks.size,stopped:active.filter(a=>a.onRoad&&a.waiting).length};}
 function townSummary(){const a=S.town,active=a.trips.filter(t=>t.finished===null);return{launched:a.launched,delivered:a.delivered,exited:a.exited,inTransit:active.length,volumes:a.volumes,transitVolumes:active.reduce((n,t)=>n+t.volumes,0),deliveredVolumes:a.deliveredVolumes,exitedVolumes:a.exitedVolumes,ok:a.launched===S.departures&&a.volumes*4===S.dispatchedUnits&&a.launched===a.delivered+a.exited+active.length&&a.volumes===a.deliveredVolumes+a.exitedVolumes+active.reduce((n,t)=>n+t.volumes,0)};}
-function openTown(fit=false){streetExit();townMode=true;follow=false;townCam.x=fit===true||W>=680?900:1040;townCam.y=fit===true||W>=680?675:595;townCam.zoom=fit===true||W>=680?1:1.65;townFollow=null;townCacheKey='';updateUI();}
+function openTown(fit=false){streetExit();townMode=true;follow=false;townCam.x=fit===true||W>=680?900:850;townCam.y=fit===true||W>=680?675:610;townCam.zoom=fit===true||W>=680?1:1.55;townFollow=null;townCacheKey='';updateUI();}
 function townFocus(x,y,zoom){if(!townMode)openTown();townFollow=null;townCam.x=x;townCam.y=y;townCam.zoom=zoom;townCacheKey='';updateUI();}
 function exitTown(){townMode=false;townFollow=null;}
 function townZoom(k){townFollow=null;townCam.zoom=clamp(townCam.zoom*k,.85,9);townCacheKey='';}
@@ -900,16 +910,16 @@ function townPan(dx,dy){townFollow=null;const sx=-dx/townScale,sy=-dy/(townScale
 function townFollowTrip(id){const t=S.town.trips.find(t=>t.id===id&&t.finished===null);if(!t)return;townFollow=t.id;townCam.zoom=4.5;townCacheKey='';updateUI();}
 function townFollowLatest(){const t=S.town.trips.filter(t=>t.finished===null).at(-1);if(t)townFollowTrip(t.id);}
 function townUI(){const s=townSummary();$('townOpen').classList.toggle('active',townMode);$('townOpen').setAttribute('aria-pressed',String(townMode));$('townLive').hidden=!townMode;$('scene').classList.toggle('town-mode',townMode);
- $('light').title='Iluminação: '+lightNow().phase+' · toque para alternar';if(!townMode)return;$('streetOverview').classList.remove('active');$('streetOverview').setAttribute('aria-pressed','false');$('cameraStatus').textContent=townFollow?'Cidade · '+townFollow:'Vila Horizonte · região urbana';$('townTransit').textContent=s.inTransit;$('townDelivered').textContent=s.delivered;$('townExited').textContent=s.exited;$('townFollow').disabled=!s.inTransit;$('townFollow').textContent=townFollow?'Seguindo '+townFollow:'Seguir última carga';const stats=roadStats();$('townRoadCount').textContent=stats.vehicles;$('townWaiting').textContent=stats.waiting;$('townLighting').textContent=lightNow().phase;
+ $('light').title='Iluminação: '+lightNow().phase+' · toque para alternar';if(!townMode)return;$('streetOverview').classList.remove('active');$('streetOverview').setAttribute('aria-pressed','false');$('cameraStatus').textContent=townFollow?'Cidade · '+townFollow:'Nova Horizonte · região urbana';$('townTransit').textContent=s.inTransit;$('townDelivered').textContent=s.delivered;$('townExited').textContent=s.exited;$('townFollow').disabled=!s.inTransit;$('townFollow').textContent=townFollow?'Seguindo '+townFollow:'Seguir última carga';const stats=roadStats();$('townRoadCount').textContent=stats.vehicles;$('townWaiting').textContent=stats.waiting;$('townLighting').textContent=lightNow().phase;
  const list=S.town.trips.slice(-5).reverse().map(t=>'<button data-trip="'+t.id+'" '+(t.finished!==null?'disabled':'')+'><b>'+t.id+' · '+t.destination+'</b><span>'+t.volumes+' vol. · '+townTripState(t)+'</span></button>').join('')||'<div><span>As cargas aparecem aqui somente depois de saírem do CD.</span></div>';
  if($('townTrips').dataset.html!==list){$('townTrips').dataset.html=list;$('townTrips').innerHTML=list;}}
 $('townOpen').addEventListener('click',openTown);$('townReturn').addEventListener('click',resetCam);$('townFollow').addEventListener('click',townFollowLatest);
 $('townTrips').addEventListener('click',e=>{const b=e.target.closest?.('[data-trip]');if(b)townFollowTrip(b.dataset.trip);});
 $('townFit').addEventListener('click',()=>openTown(true));
-$('townPark').addEventListener('click',()=>townFocus(810,850,W<680?3.5:2.4));$('townHomes').addEventListener('click',()=>townFocus(360,450,W<680?3.6:2.5));$('townDistrict').addEventListener('click',()=>townFocus(1390,365,W<680?4.1:2.8));
+$('townCenter').addEventListener('click',()=>townFocus(369,201,W<680?5.8:4.1));$('townServices').addEventListener('click',()=>townFocus(1250,940,W<680?3.5:2.8));$('townPark').addEventListener('click',()=>townFocus(810,850,W<680?3.5:2.4));$('townHomes').addEventListener('click',()=>townFocus(360,450,W<680?3.6:2.5));$('townDistrict').addEventListener('click',()=>townFocus(1390,365,W<680?4.1:2.8));
 
 class TownPainter{
- constructor(g){this.g=g;this.s=townScale;this.x=townCam.x;this.y=townCam.y;this.ox=W*.50;this.oy=H*.51;}
+ constructor(g){this.g=g;this.s=townScale;this.x=townCam.x;this.y=townCam.y;this.ox=W*.50;this.oy=H*.51;this.labels=[];}
  p(x,y,z=0){return{x:this.ox+(.94*(x-this.x)-.342*(y-this.y))*this.s,y:this.oy+(.342*(x-this.x)+.94*(y-this.y))*.72*this.s-z*this.s*.85};}
  path(pts,c,edge=null,w=.65){const g=this.g;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();if(c){g.fillStyle=c;g.fill();}if(edge){g.strokeStyle=edge;g.lineWidth=w;g.lineJoin='round';g.stroke();}}
  face(coords,c,edge=null,w=.65){this.path(coords.map(p=>this.p(...p)),c,edge,w);}
@@ -943,15 +953,21 @@ class TownPainter{
  }
  windowX(x,y,z,w,h){this.face([[x,y,z],[x,y+w,z],[x,y+w,z+h],[x,y,z+h]],'#6caaa8','#536b68',.5);if(this.s>.6)this.line([[x+.03,y+w/2,z],[x+.03,y+w/2,z+h]],'#d9e4cd',.65);}
  windowY(x,y,z,w,h){this.face([[x,y,z],[x+w,y,z],[x+w,y,z+h],[x,y,z+h]],'#779da5','#546c6b',.5);if(this.s>.6)this.line([[x+w/2,y+.02,z],[x+w/2,y+.02,z+h]],'#dfe5cc',.65);}
- house(x,y,w,d,seed){if(!this.visible(x,y,w,d,35))return;const walls=['#f3d192','#e99b85','#a7d4bb','#f2e4b2','#c4b8df','#a4d6da'],roofs=['#b65c45','#537f91','#b87947','#a75c69','#4c8a76'],c=walls[seed%walls.length],roof=roofs[(seed*3)%roofs.length],h=13+seed%4*3;
- this.plate(x-6,y-6,w+13,d+18,'#b4c489');this.plate(x+3,y+d,w*.35,13,'#ddd4ab');this.soft(x+w*.55,y+d*.58,w*.73,d*.44,.31);this.box(x,y,0,w,d,h,c,'#716e5d');
+ house(x,y,w,d,seed){const profile=houseProfile(x,y,seed);if(!this.visible(x,y,w,d,profile.h+profile.roof))return;const walls=['#f3d192','#e99b85','#a7d4bb','#f2e4b2','#c4b8df','#a4d6da'],roofs=['#b65c45','#537f91','#b87947','#a75c69','#4c8a76'],c=profile.wall||walls[seed%walls.length],roof=profile.color||roofs[(seed*3)%roofs.length],h=profile.h;
+ this.plate(x-6,y-6,w+13,d+18,profile.lawn);this.plate(x+3,y+d,w*.35,13,'#ddd4ab');this.soft(x+w*.55,y+d*.58,w*.73,d*.44,.31);this.box(x,y,0,w,d,h,c,'#716e5d');
  for(let wx=x+5;wx<x+w-5;wx+=12)this.windowY(wx,y+d+.05,6,7,6);for(let wy=y+5;wy<y+d-4;wy+=11)this.windowX(x+w+.05,wy,6,7,6);
  this.face([[x+w*.47-2,y+d+.08,0],[x+w*.47+4,y+d+.08,0],[x+w*.47+4,y+d+.08,9],[x+w*.47-2,y+d+.08,9]],'#6e6356','#655b51');
- const r=9+(seed%3);this.face([[x-2,y-2,h],[x+w/2,y-2,h+r],[x+w/2,y+d+2,h+r],[x-2,y+d+2,h]],shade(roof,12),'#715c50');
+ if(profile.flat){
+  this.box(x-1,y-1,h,w+2,d+2,2,shade(c,-17),'#6a7f78');
+  this.plate(x+1,y+1,w-2,d-2,'#b7c5bc',h+2.02);
+  this.box(x+w*.62,y+d*.18,h+2,6,6,4,'#9aaeb0');
+  if(this.s>.4){this.box(x+3,y+d+.2,10,w-6,3,1.5,'#b3d2ca');this.line([[x+3,y+d+3,14],[x+w-3,y+d+3,14]],'#5c7c7b',.8);for(let xx=x+5;xx<x+w-6;xx+=12)this.windowY(xx,y+d+.04,15,7,5);}
+ }else{
+ const r=profile.roof;this.face([[x-2,y-2,h],[x+w/2,y-2,h+r],[x+w/2,y+d+2,h+r],[x-2,y+d+2,h]],shade(roof,12),'#715c50');
  this.face([[x+w/2,y-2,h+r],[x+w+2,y-2,h],[x+w+2,y+d+2,h],[x+w/2,y+d+2,h+r]],shade(roof,-7),'#715c50');
  this.face([[x-2,y+d+2,h],[x+w+2,y+d+2,h],[x+w/2,y+d+2,h+r]],shade(roof,3),'#715c50');
  if(this.s>.45&&artMode!=='classic'){for(let yy=y+2;yy<y+d;yy+=5){this.line([[x+w/2,yy,h+r+.02],[x+w+1,yy,h+.2]],shade(roof,13),.45);}
- this.box(x+w*.7,y+d*.18,h+2,3,4,8,'#aa7e67','#766259');}
+ this.box(x+w*.7,y+d*.18,h+2,3,4,8,'#aa7e67','#766259');}}
  if(artMode!=='classic'&&this.s>.49){
   // Porch awning, window sill, flower beds and painted garden fence; detail scales with zoom.
   this.face([[x+w*.34,y+d,h*.70],[x+w*.65,y+d,h*.70],[x+w*.65,y+d+4,h*.59],[x+w*.34,y+d+4,h*.59]],shade(roof,18),'#786e5c',.6);
@@ -975,6 +991,34 @@ class TownPainter{
   this.box(x+w*.40,y+d+.1,0,w*.2,1.1,7,'#5d7e83');this.box(x+1,y+1,29.4,7,6,4,'#aab7ae');this.box(x+w-9,y+3,29.4,4,5,2.2,'#6c938b');
   this.plate(x+6,y+d+4,w-12,3.5,'#d5c69f',.25);for(let xx=x+5;xx<x+w;xx+=17)this.box(xx,y+d+5,.2,2.8,2.8,2,'#b78162');
  }
+ roof(x,y,w,d,h,r,c){this.face([[x-1,y-1,h],[x+w/2,y-1,h+r],[x+w/2,y+d+1,h+r],[x-1,y+d+1,h]],shade(c,13),'#796c59');this.face([[x+w/2,y-1,h+r],[x+w+1,y-1,h],[x+w+1,y+d+1,h],[x+w/2,y+d+1,h+r]],shade(c,-8),'#796c59');this.face([[x-1,y+d+1,h],[x+w+1,y+d+1,h],[x+w/2,y+d+1,h+r]],c,'#796c59');}
+ palm(x,y,h=17){if(!this.visible(x-8,y-8,16,16,h))return;this.soft(x,y,7,4,.34);this.box(x-.8,y-.8,0,1.6,1.6,h,'#a58a62');for(let i=0;i<7;i++){const a=i*TAU/7,dx=Math.cos(a),dy=Math.sin(a);this.face([[x,y,h+1],[x+dx*7-dy*2,y+dy*7+dx*2,h-1],[x+dx*12,y+dy*12,h-5],[x+dx*7+dy*2,y+dy*7-dx*2,h]],i%2?'#52895a':'#72a265','#557c55',.4);}}
+ sign(x,y,z,w,text,c='#335a5b'){if(this.s<.58)return;const q=this.p(x+w/2,y,z),g=this.g;g.save();g.font='bold '+clamp(this.s*3.7,5,10)+'px sans-serif';g.fillStyle=c;g.textAlign='center';g.textBaseline='middle';g.fillText(text,q.x,q.y,Math.max(10,w*this.s*.84));g.restore();}
+ municipal(b){const {x,y,w,d,h}=b;this.box(x,y,0,w,d,h,'#e7c58e','#8c7964');this.roof(x,y,w,d,h,8,'#b46c51');this.box(x+w*.31,y+d,0,w*.38,7,17,'#eadaa9');this.face([[x+w*.27,y+d+7,17],[x+w*.73,y+d+7,17],[x+w*.5,y+d+7,23]],'#e8d3a0','#9a8567');
+ for(let i=0;i<3;i++){this.box(x+w*.33+i*w*.14,y+d+6,0,2,2,17,'#fbefd4');}
+ for(const xx of [x+5,x+w-11])for(const z of [5,15])this.windowY(xx,y+d+.05,z,8,6);
+ for(let yy=y+6;yy<y+d-5;yy+=11)this.windowX(x+w+.05,yy,7,6,7);
+ this.box(x+w*.45,y+d+7,0,w*.1,1,10,'#6f796f');this.sign(x+w*.29,y+d+7.2,16,w*.42,'PREFEITURA');
+ this.box(x+w*.77,y+d+7,0,1,1,21,'#82918a');this.face([[x+w*.77,y+d+7,21],[x+w*.99,y+d+7,19],[x+w*.99,y+d+7,13],[x+w*.77,y+d+7,15]],'#3f8c77','#e2cca3',.45);}
+ church(b){const {x,y,w,d}=b;this.box(x,y,0,w,d,22,'#f0dfbd','#927f68');this.roof(x,y,w,d,22,12,'#b66b51');for(let yy=y+6;yy<y+d-8;yy+=12){this.windowX(x+w+.04,yy,7,5,11);}
+ const tx=x+w*.35,tw=w*.30;this.box(tx,y+d-9,0,tw,12,36,'#f3e4c6','#927f68');this.box(tx-1,y+d-10,35,tw+2,14,2,'#d1a36f');
+ this.face([[tx-1,y+d+4,37],[tx+tw+1,y+d+4,37],[tx+tw/2,y+d-3,49]],'#947a58','#80674e');this.face([[tx+tw+1,y+d+4,37],[tx+tw+1,y+d-10,37],[tx+tw/2,y+d-3,49]],'#b39262','#80674e');
+ this.line([[tx+tw/2,y+d-3,49],[tx+tw/2,y+d-3,54]],'#78644f',1.2);this.line([[tx+tw/2-2,y+d-3,52],[tx+tw/2+2,y+d-3,52]],'#78644f',1.1);
+ this.face([[tx+tw*.18,y+d+3.03,0],[tx+tw*.82,y+d+3.03,0],[tx+tw*.82,y+d+3.03,11],[tx+tw*.5,y+d+3.03,14],[tx+tw*.18,y+d+3.03,11]],'#786f60','#a48c71');
+ this.circle(tx+tw/2,y+d+3.07,27,3.2,2.8,'#f0dfb1','#947c58');this.line([[tx+tw/2,y+d+3.1,27],[tx+tw/2,y+d+3.1,29]],'#665d50',.55);this.line([[tx+tw/2,y+d+3.1,27],[tx+tw/2+1.5,y+d+3.1,27]],'#665d50',.55);}
+ school(b){const {x,y,w,d,h}=b;this.box(x,y,0,w,d,h,'#e5c181','#857a60');this.roof(x,y,w,d,h,7,'#ad6550');for(let xx=x+5;xx<x+w-6;xx+=11)this.windowY(xx,y+d+.02,6,8,6);this.box(x+w*.43,y+d+.04,0,w*.14,1,8,'#658d98');this.sign(x+w*.2,y+d+.2,h-3,w*.6,'ESCOLA MUNICIPAL');}
+ hospital(b){const {x,y,w,d,h}=b;this.box(x,y,0,w,d,h,'#e2e8d9','#728c88');this.box(x-1,y-1,h,w+2,d+2,3,'#95bac0');for(let xx=x+7;xx<x+w-8;xx+=15)for(const z of [7,19])this.windowY(xx,y+d+.06,z,10,7);for(let yy=y+6;yy<y+d-5;yy+=13)for(const z of [7,19])this.windowX(x+w+.05,yy,z,8,7);
+ this.box(x+w*.35,y+d+1,0,w*.30,8,9,'#9ec4c2');this.box(x+w*.33,y+d+1,9,w*.34,12,2,'#6f9aa1');this.box(x+w*.43,y+d+9,0,w*.14,1,7,'#487986');this.sign(x+w*.13,y+d+.2,h-4,w*.74,'HOSPITAL MUNICIPAL');
+ this.plate(x+w-23,y+8,15,15,'#73999e',h+3.1);this.line([[x+w-20,y+10,h+3.2],[x+w-20,y+21,h+3.2]],'#fff8e6',1);this.line([[x+w-11,y+10,h+3.2],[x+w-11,y+21,h+3.2]],'#fff8e6',1);this.line([[x+w-20,y+15,h+3.2],[x+w-11,y+15,h+3.2]],'#fff8e6',1);}
+ commerce(b){const {x,y,w,d,h,c,a,name,level}=b;this.box(x,y,0,w,d,h,c,'#8c7b6a');if(level){this.roof(x,y,w,d,h,6,'#aa644d');for(let xx=x+4;xx<x+w-5;xx+=10){this.windowY(xx,y+d+.05,h-9,6,5);this.box(xx-.3,y+d+.4,h-10,6.7,2.1,.6,'#d9cbb3');}}else this.box(x-1,y-1,h,w+2,d+2,2,shade(c,-12));
+ this.face([[x+2,y+d+.09,2],[x+w-2,y+d+.09,2],[x+w-2,y+d+.09,10],[x+2,y+d+.09,10]],'#6b969a','#53717a');
+ this.box(x+w*.42,y+d+.12,0,w*.15,.9,9,'#52797b');this.face([[x-1,y+d+.15,12],[x+w+1,y+d+.15,12],[x+w+1,y+d+5,9],[x-1,y+d+5,9]],a,'#807461');
+ if(this.s>.43)for(let xx=x;xx<x+w;xx+=5)this.face([[xx,y+d+.2,12],[xx+2,y+d+.2,12],[xx+2,y+d+5,9],[xx,y+d+5,9]],'#f8e5c8');
+ this.sign(x,y+d+.18,14,w,name);}
+ fuel(b){const {x,y,w,d}=b;this.plate(x-7,y-5,w+14,d+10,'#a7b5af',.27);for(const xx of [x+8,x+w-8])for(const yy of [y+8,y+d-8])this.box(xx,yy,0,2,2,10,'#e9dfbd');
+ for(const xx of [x+15,x+w-22]){this.box(xx,y+d*.50,0,4,5,5,'#e5e2c9');this.box(xx,y+d*.50-.2,3,4,.4,1.4,'#426b70');}
+ this.box(x,y,10,w,d,3,'#f0d5a1','#85775d');this.plate(x+2,y+2,w-4,d-4,'#eac16d',13.02);this.face([[x,y+d+.04,10.4],[x+w,y+d+.04,10.4],[x+w,y+d+.04,12.5],[x,y+d+.04,12.5]],'#548c7f');this.sign(x,y+d+.07,11.4,w,'POSTO CERRADO','#fff5d7');}
+ pavilion(x,y){this.circle(x,y,.2,13,8,'#b5986c','#8e795d');for(let i=0;i<6;i++){const a=i*TAU/6;this.box(x+Math.cos(a)*9-.6,y+Math.sin(a)*9-.6,0,1.2,1.2,10,'#f5e8cf');}const top=[x,y,17];for(let i=0;i<6;i++){const a=i*TAU/6,b=(i+1)*TAU/6;this.face([[x+Math.cos(a)*12,y+Math.sin(a)*12,10],[x+Math.cos(b)*12,y+Math.sin(b)*12,10],top],i%2?'#af765a':'#c98d6b','#8b705d',.45);}}
  warehouse(){const x=1293,y=280,w=230,d=115;this.plate(x-12,y-10,w+26,d+32,'#bdc6bc');this.soft(x+w*.52,y+d*.58,w*.65,d*.35,.4);this.box(x,y,0,w,d,28,'#c7d1c8','#5c7677');this.box(x-3,y-3,28,w+6,d+6,3,'#6e99a1','#426875');
  for(let i=0;i<8;i++){const xx=x+11+i*26;this.box(xx,y+12,31,10,d-24,1.9,'#a2d1d1','#547d83');this.line([[xx+2,y+12,33],[xx+2,y+d-12,33]],'#d8eeee',.8);}
  for(let i=0;i<9;i++){const xx=x+9+i*24;this.face([[xx,y+d+.1,0],[xx+14,y+d+.1,0],[xx+14,y+d+.1,13],[xx,y+d+.1,13]],'#506d76','#344c52');this.plate(xx,y+d+.2,14,16,'#dfd9c4');this.line([[xx,y+d+.2,.12],[xx,y+d+16,.12]],'#d2a943',Math.max(.55,this.s*.65));}
@@ -990,29 +1034,52 @@ class TownPainter{
  }
 
  }
- vehicle(x,y,a,kind,color){const s=this.s,truck=kind==='truck',len=truck?13.8:7.1,w=truck?4.6:3.6,h=truck?5.8:2.7,C=Math.cos(a),S=Math.sin(a);const xy=(f,l,z=0)=>[x+C*f-S*l,y+S*f+C*l,z];const part=(f,l,z,ln,wd,ht,c)=>{const v=[xy(f,l,z),xy(f+ln,l,z),xy(f+ln,l+wd,z),xy(f,l+wd,z)],t=v.map(q=>[q[0],q[1],q[2]+ht]);for(let i=0;i<4;i++){const j=(i+1)%4;if(v[j][1]-v[i][1]-v[j][0]+v[i][0]>.0001)this.face([v[i],v[j],t[j],t[i]],shade(c,i%2?-20:-9),'#53605f',.42);}this.face(t,shade(c,16),'#53605f',.42);};
+ vehicle(x,y,a,kind,color){const s=this.s,truck=kind==='truck',bus=kind==='bus',long=truck||bus,len=truck?13.8:bus?12.4:7.1,w=long?4.6:3.6,h=truck?5.8:bus?4.7:2.7,C=Math.cos(a),S=Math.sin(a);const xy=(f,l,z=0)=>[x+C*f-S*l,y+S*f+C*l,z];const part=(f,l,z,ln,wd,ht,c)=>{const v=[xy(f,l,z),xy(f+ln,l,z),xy(f+ln,l+wd,z),xy(f,l+wd,z)],t=v.map(q=>[q[0],q[1],q[2]+ht]);for(let i=0;i<4;i++){const j=(i+1)%4;if(v[j][1]-v[i][1]-v[j][0]+v[i][0]>.0001)this.face([v[i],v[j],t[j],t[i]],shade(c,i%2?-20:-9),'#53605f',.42);}this.face(t,shade(c,16),'#53605f',.42);};
  this.soft(x,y,len*.65,w*.95,.38);
- part(-len/2,-w/2,.50,len,w,truck?1.5:1.18,color);
- for(const f of [-len*.32,len*.30])for(const l of [-w*.51,w*.43])part(f,l,0,truck?1.65:1.12,.55,truck?1.38:.86,'#35464a');
+ part(-len/2,-w/2,.50,len,w,long?1.5:1.18,color);
+ for(const f of [-len*.32,len*.30])for(const l of [-w*.51,w*.43])part(f,l,0,long?1.65:1.12,.55,long?1.38:.86,'#35464a');
  if(truck){part(-len/2,-w/2,1.65,len*.66,w,h-1.65,'#e2e2d1');part(len*.16,-w/2,1.55,len*.34,w,3.3,color);part(len*.43,-w*.39,3.35,.12,w*.78,.95,'#8cbfc3');part(len*.46,-w*.4,1.45,.22,w*.8,.34,'#f3d494');
  if(s>.75&&artMode!=='classic'){part(-len*.43,-w*.52,3.4,len*.48,.07,.48,'#4f827b');part(-len*.43,w*.45,3.4,len*.48,.07,.48,'#4f827b');part(len*.15,-w*.56,2.2,.40,.2,.30,'#34474b');part(len*.15,w*.44,2.2,.40,.2,.30,'#34474b');}
  if(s>1)for(let i=0;i<4;i++)part(-len*.43+i*2,-w*.51,2.0,.10,.08,3.35,'#b9c4b4');}
+ else if(bus){part(-len/2,-w/2,1.7,len,w,h-1.7,'#e5d9b3');part(-len*.49,-w*.51,1.72,len*.98,.10,.65,color);part(-len*.49,w*.50,1.72,len*.98,.10,.65,color);for(let i=0;i<5;i++){part(-len*.41+i*2.05,-w*.505,2.9,1.5,.06,1.12,'#466e82');part(-len*.41+i*2.05,w*.50,2.9,1.5,.06,1.12,'#466e82');}part(len*.49,-w*.4,2.7,.09,w*.8,1.4,'#739ea7');part(-len*.31,-w*.27,h,2.2,w*.54,.25,'#bcc9c6');}
  else{part(-len*.26,-w*.43,1.60,len*.49,w*.86,1.08,color);part(len*.20,-w*.37,1.83,.20,w*.74,.57,'#729ba5');part(-len*.24,-w*.37,1.83,.14,w*.74,.57,'#729ba5');part(len*.43,-w*.40,.95,.14,w*.8,.25,'#f2e9b7');part(-len*.5,-w*.4,.95,.12,w*.8,.25,'#b05a52');if(s>.75&&artMode!=='classic'){part(-len*.16,-w*.48,2.16,len*.26,.08,.38,'#7db1bd');part(-len*.16,w*.41,2.16,len*.26,.08,.38,'#7db1bd');part(len*.07,-w*.58,1.73,.30,.19,.23,'#506567');part(len*.07,w*.43,1.73,.30,.19,.23,'#506567');}}
  }
- tag(t,x,y,z,c='#334d4a'){const p=this.p(x,y,z),g=this.g;if(p.x<0||p.x>W||p.y<0||p.y>H)return;const size=clamp(this.s*8,9,13);g.font='700 '+size+'px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';const ww=g.measureText(t).width+14;g.fillStyle='#fff9e9f2';g.beginPath();if(g.roundRect)g.roundRect(p.x-ww/2,p.y-9,ww,18,4);else g.rect(p.x-ww/2,p.y-9,ww,18);g.fill();g.fillStyle=c;g.fillText(t,p.x,p.y);}
+ tag(t,x,y,z,c='#334d4a'){const p=this.p(x,y,z),g=this.g;if(p.x<0||p.x>W||p.y<0||p.y>H)return;const size=clamp(this.s*8,9,13);g.font='700 '+size+'px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';const ww=g.measureText(t).width+14;const rect={x:p.x-ww/2,y:p.y-9,w:ww,h:18};if(this.labels.some(r=>rect.x<r.x+r.w+4&&rect.x+rect.w+4>r.x&&rect.y<r.y+r.h+3&&rect.y+rect.h+3>r.y))return;this.labels.push(rect);g.fillStyle='#fff9e9f2';g.beginPath();if(g.roundRect)g.roundRect(p.x-ww/2,p.y-9,ww,18,4);else g.rect(p.x-ww/2,p.y-9,ww,18);g.fill();g.fillStyle=c;g.fillText(t,p.x,p.y);}
 }
 const houses=[], halls=[], shops=[], trees=[];
+function houseProfile(x,y,seed){
+ const modern=x>1000,old=x<650&&y<650,flat=modern&&seed%3===0;
+ return{flat,h:flat?24:12+seed%4*3,roof:flat?6:7+seed%5,
+ wall:old?['#f1cf8f','#df947a','#b5cba5','#f0e0b1','#b6b9ca'][seed%5]:modern?['#d9e6d7','#c4d6d8','#f1d5a9','#c6c3dd'][seed%4]:null,
+ color:old?['#b65e45','#c47c51','#a65c4b'][seed%3]:null,lawn:modern?'#b8ccac':old?'#b7c194':'#b3c989'};
+}
+const civicSites=[
+ {type:'municipal',name:'Prefeitura',x:289,y:130,w:56,d:41,h:32},
+ {type:'church',name:'Capela da Matriz',x:383,y:128,w:37,d:47,h:54},
+ {type:'school',name:'Escola das Acácias',x:294,y:1065,w:131,d:44,h:17},
+ {type:'hospital',name:'Hospital Municipal',x:1105,y:884,w:136,d:63,h:31},
+ {type:'fuel',name:'Posto Cerrado',x:1640,y:701,w:82,d:43,h:14}
+];
+const civicLots=[{x:276,y:117,w:160,d:144},{x:279,y:1054,w:165,d:113},{x:1091,y:862,w:163,d:111},{x:1628,y:685,w:110,d:88}];
+const commercialRow=[
+ {name:'Padaria do Largo',x:280,y:509,w:48,d:48,h:23,c:'#f0c487',a:'#b85c4e',level:true},
+ {name:'Café das Acácias',x:335,y:507,w:42,d:50,h:21,c:'#b9d3b6',a:'#428b80',level:true},
+ {name:'Correios da Vila',x:384,y:511,w:53,d:46,h:18,c:'#eac784',a:'#527a91'},
+ {name:'Farmácia São Lucas',x:1100,y:859,w:54,d:22,h:17,c:'#e2d9c5',a:'#4b9b8e'},
+ {name:'Supermercado das Flores',x:1351,y:1064,w:148,d:63,h:24,c:'#efd6a3',a:'#b66c61'}
+];
+
 function residential(x0,y0,x1,y1,seed){for(let y=y0;y+48<y1;y+=65)for(let x=x0;x+40<x1;x+=53){const i=houses.length+seed;houses.push({x:x+graphicHash(i*7)*6,y:y+graphicHash(i*11)*5,w:28+graphicHash(i*31)*8,d:29+graphicHash(i*19)*7,seed:i});}}
 for(const b of [[48,55,205,265],[284,115,434,260],[50,315,215,450],[282,347,442,450],[510,315,605,451],[50,507,210,625],[273,501,437,610],[50,690,200,802],[270,690,460,805],[50,865,215,1000],[285,905,445,1003],[55,1070,194,1305],[286,1065,465,1170],[282,1230,485,1310],[1100,860,1260,985],[1100,1070,1260,1169],[1350,920,1535,985],[1355,1050,1550,1170],[1110,1234,1280,1310],[1350,1234,1550,1310],[1625,700,1750,980],[1630,1050,1750,1300]])residential(...b,houses.length+17);
 for(const [x,y,w,d,h,c] of [[1037,120,100,115,26,'#c0d2d0'],[1160,125,80,105,23,'#d9c6a2'],[1325,120,210,100,29,'#a9bccb'],[1605,126,145,100,23,'#c6d1c0'],[1030,292,195,135,31,'#c1d0c6'],[1600,292,151,128,32,'#bad0d2'],[1055,490,173,100,26,'#cbd0bc'],[1300,494,227,90,28,'#b8c7ca'],[1605,487,150,130,24,'#c7bfae']])halls.push({x,y,w,d,h,c});
 shops.push({x:310,y:335,w:104,d:48,h:21,c:'#e4c893',a:'#639c82',name:'Mercado Aurora'},{x:310,y:875,w:103,d:42,h:22,c:'#e6c19a',a:'#ba6d60',name:'Comércio Central'},{x:1375,y:867,w:131,d:48,h:25,c:'#c3d2ca',a:'#588b96',name:'Terminal Horizonte'},{x:530,y:140,w:71,d:64,h:24,c:'#d8bda6',a:'#b77c69'},{x:65,y:705,w:90,d:46,h:20,c:'#e2c19b',a:'#a96c50'},{x:1150,y:710,w:100,d:67,h:23,c:'#bccabb',a:'#6b9b87'});
 // A winding river and broad floodplain replace the old enclosed miniature park.
-const RIVER=[[742,15],[780,120],[755,235],[810,340],[790,475],[832,590],[845,720],[805,830],[856,965],[825,1100],[870,1230],[848,1340]];
+const RIVER=[[660,-430],[695,-170],[742,15],[780,120],[755,235],[810,340],[790,475],[832,590],[845,720],[805,830],[856,965],[825,1100],[870,1230],[848,1340],[910,1560],[880,1770]];
 function riverX(y){for(let i=1;i<RIVER.length;i++)if(y<=RIVER[i][1]){const a=RIVER[i-1],b=RIVER[i];return lerp(a[0],b[0],clamp((y-a[1])/(b[1]-a[1]),0,1));}return RIVER.at(-1)[0];}
 function riverPoly(width,z=.1){return [...RIVER.map(([x,y])=>[x-width,y,z]),...RIVER.slice().reverse().map(([x,y])=>[x+width,y,z])];}
 function roadDistance(x,y,e){const a=TN[e.a],b=TN[e.b],dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy),0,1);return Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t);}
 // Fill the large urban blocks with individually shaped lots, leaving the natural corridor untouched.
-const occupied=[...halls,...shops,{x:1280,y:270,w:260,d:180},{x:532,y:875,w:108,d:95},{x:1625,y:866,w:105,d:105}];
+const occupied=[...halls,...shops,...civicLots,...commercialRow,{x:272,y:499,w:173,d:100},{x:1280,y:270,w:260,d:180},{x:532,y:875,w:108,d:95},{x:1625,y:866,w:105,d:105}];
 function clearLot(b,others){return !others.some(o=>b.x<o.x+o.w+10&&b.x+b.w+10>o.x&&b.y<o.y+o.d+15&&b.y+b.d+15>o.y);}
 for(let i=houses.length-1;i>=0;i--){const b=houses[i];if(!clearLot(b,occupied)||TE.some(e=>roadDistance(b.x+b.w/2,b.y+b.d/2,e)<e.width/2+Math.hypot(b.w,b.d)*.48+7))houses.splice(i,1);}
 for(const [x0,y0,x1,y1] of [[42,45,620,625],[40,680,605,1308],[1040,685,1755,1308]]){
@@ -1021,8 +1088,8 @@ for(const [x0,y0,x1,y1] of [[42,45,620,625],[40,680,605,1308],[1040,685,1755,130
  houses.push(b);}
 }
 for(let i=0;i<410;i++){const y=25+graphicHash(i*37+3)*1300,x=riverX(y)+(graphicHash(i*43+9)-.5)*300;if(Math.abs(x-riverX(y))<45||TE.some(e=>roadDistance(x,y,e)<e.width/2+15))continue;trees.push({x,y,r:5+graphicHash(i*23)*7,seed:i});}
-for(let i=0;i<160;i++){const x=35+graphicHash(i*67)*1730,y=35+graphicHash(i*97+7)*1280;if(TE.some(e=>roadDistance(x,y,e)<e.width*.5+10)||[...houses,...halls,...shops,{x:1280,y:270,w:260,d:180}].some(b=>x>b.x-15&&x<b.x+b.w+15&&y>b.y-15&&y<b.y+b.d+17)||Math.abs(x-riverX(y))<50)continue;trees.push({x,y,r:4+graphicHash(i*19)*5,seed:i+10});}
-const TOWN_BUILDINGS=()=>[...houses.map(h=>({...h,h:13+h.seed%4*3,roof:9+h.seed%3})),...halls,...shops,{x:1290,y:277,w:236,d:121,h:34}];
+for(let i=0;i<160;i++){const x=35+graphicHash(i*67)*1730,y=35+graphicHash(i*97+7)*1280;if(TE.some(e=>roadDistance(x,y,e)<e.width*.5+10)||[...houses,...occupied].some(b=>x>b.x-15&&x<b.x+b.w+15&&y>b.y-15&&y<b.y+b.d+17)||Math.abs(x-riverX(y))<50)continue;trees.push({x,y,r:4+graphicHash(i*19)*5,seed:i+10});}
+const TOWN_BUILDINGS=()=>[...houses.map(b=>({...b,...houseProfile(b.x,b.y,b.seed)})),...halls,...shops,...civicSites,...commercialRow,{x:1290,y:277,w:236,d:121,h:34}];
 let townMaskKey='',townMasks=[];
 function convexHull(points){
  const pts=points.slice().sort((a,b)=>a.x-b.x||a.y-b.y),cross=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x);
@@ -1046,11 +1113,33 @@ function withTownDepth(p,x,y,span,height,draw){
 function roadStrip(p,a,b,w,c,z=.2){const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),x=-dy/l*w/2,y=dx/l*w/2;p.face([[a[0]+x,a[1]+y,z],[b[0]+x,b[1]+y,z],[b[0]-x,b[1]-y,z],[a[0]-x,a[1]-y,z]],c);}
 function roadDisk(p,x,y,r,c,z){p.face(Array.from({length:16},(_,i)=>[x+Math.cos(i*TAU/16)*r,y+Math.sin(i*TAU/16)*r,z]),c);}
 function drawTownBase(g){const p=new TownPainter(g);g.setTransform(DPR,0,0,DPR,0,0);const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#e6ead5');bg.addColorStop(1,'#a9c5a4');g.fillStyle=bg;g.fillRect(0,0,W,H);
- p.box(13,13,-13,1774,1324,13,'#89a96a','#678967');p.plate(18,18,1764,1314,'#b8cf91',.08);
+ // Rural surroundings are purely scenic, with the simulated network ending at the regional exits.
+ p.plate(-440,-430,2680,2200,'#b8cda1',-.2);
+ for(const [coords,c] of [[[[ -400,-400],[370,-400],[380,-100],[0,15],[-400,15]],'#a5bf87'],[[[420,-410],[990,-410],[945,-50],[650,-20],[480,-110]],'#c7cb91'],[[[1160,-410],[2240,-410],[2240,150],[1920,80],[1610,-45]],'#a2b784'],[[[-430,880],[15,700],[15,1340],[-430,1750]],'#b0c48a'],[[[1788,750],[2240,620],[2240,1750],[1788,1750]],'#c7cb91'],[[[20,1340],[630,1340],[560,1750],[20,1750]],'#a6b981'],[[[950,1340],[1800,1340],[2060,1760],[790,1760]],'#aac38e']])p.face(coords.map(q=>[...q,-.1]),c);
+ // Fields sculpted with subtle furrows; full detail remains limited by the static cache.
+ for(const [x,y,w,d] of [[-340,115,280,315],[185,-290,210,218],[1830,910,250,245],[1060,1400,310,210]])if(p.visible(x,y,w,d)){p.plate(x,y,w,d,'#c4bd83',-.08);for(let i=8;i<w;i+=19)p.line([[x+i,y+5,-.07],[x+i,y+d-5,-.07]],'#acb77c',Math.max(.5,p.s*.8));}
+ p.plate(18,18,1764,1314,'#b8cf91',.08);
+ // Explicit regional exits extend visually into the landscape; trips are counted as exited at the actual graph boundary.
+ for(const [id,a] of [['west',[-300,650]],['east',[2120,650]],['north',[1040,-285]],['south',[1080,1650]]]){roadStrip(p,TN[id],a,38,'#d5d6b7',.11);roadStrip(p,TN[id],a,29,'#71888d',.13);}
+ for(let i=0;i<48;i++){const side=i%4,x=side===0?-80-graphicHash(i*31)*230:side===1?1830+graphicHash(i*31)*260:60+graphicHash(i*31)*1720,y=side<2?40+graphicHash(i*47)*1270:side===2?-75-graphicHash(i*47)*200:1370+graphicHash(i*47)*200;if((side<2&&Math.abs(y-650)>50)||(side>=2&&Math.abs(x-1040)>65&&Math.abs(x-1080)>65))p.tree(x,y,9+graphicHash(i*13)*8,i);}
+
  for(const [x,y,w,d,c] of [[33,35,590,580,'#c4d2a0'],[33,675,570,617,'#bfd29a'],[985,42,780,570,'#c6c8b7'],[1030,685,730,630,'#c5d3a0']])p.plate(x,y,w,d,c,.09);
  p.face(riverPoly(154,.12),'#8eb578');p.face(riverPoly(87,.13),'#a9c68a');const q=p.p(740,200),v=p.p(905,1100),water=g.createLinearGradient(q.x,q.y,v.x,v.y);water.addColorStop(0,'#76bec2');water.addColorStop(.5,'#5ba8b4');water.addColorStop(1,'#79c0bd');p.face(POND,water,'#b9d1ad',.7);
  for(let i=0;i<160;i++){const x=28+graphicHash(i*7+9)*1740,y=28+graphicHash(i*9+23)*1290;if(Math.abs(x-riverX(y))>40)p.plate(x,y,5+graphicHash(i+8)*13,2+graphicHash(i+11)*5,i%2?'#9db77975':'#dbe2ad7a',.15);}
- // Footpaths along the west bank, separated from the street network.
+ // Civic square, distinctive stone pattern and formal gardens from imaginary interior towns.
+ p.plate(276,117,160,144,'#d8cba8',.18);
+ p.plate(286,188,140,67,'#e6d7b6',.19);
+ p.plate(293,193,126,54,'#b5c69a',.21);
+ p.plate(351,188,12,67,'#f1e2c0',.24);p.plate(286,215,140,10,'#f1e2c0',.24);
+ p.plate(298,198,31,14,'#8cb17a',.25);p.plate(385,198,27,14,'#8cb17a',.25);
+ p.plate(298,230,31,12,'#8cb17a',.25);p.plate(385,230,27,12,'#8cb17a',.25);
+ roadDisk(p,357,220,14,'#bac4b6',.29);roadDisk(p,357,220,11,'#6eafba',.32);p.circle(357,220,.34,7,4,'#9bd3cf','#e6ebc8');
+ p.plate(272,499,173,100,'#d4ccb3',.2);p.plate(278,565,160,23,'#e8d8b4',.22);
+ p.plate(279,1054,165,113,'#d4c8a6',.21);p.plate(294,1125,131,31,'#82ad85',.23);p.line([[296,1127,.3],[423,1127,.3],[423,1154,.3],[296,1154,.3],[296,1127,.3]],'#ffefd1',.9);p.line([[359,1127,.3],[359,1154,.3]],'#ffefd1',.8);
+ p.plate(1091,862,163,111,'#c6d0c1',.2);p.plate(1110,950,130,19,'#a6b5ae',.22);for(let x=1112;x<1238;x+=14)p.line([[x,952,.3],[x,967,.3]],'#f7edcf',.6);
+ p.plate(1628,685,110,88,'#a7b4ab',.21);p.plate(1634,752,94,14,'#c9c8b3',.23);
+ p.plate(1340,1055,171,91,'#bac3b3',.21);p.plate(1353,1130,145,13,'#a6b2ad',.24);
+ // Footpaths along the west bank and the new civic/commercial pedestrian-only lanes.
  for(const [i,j] of PED_EDGES)roadStrip(p,PED_NODES[i],PED_NODES[j],8,'#e8d8ab',.17);
  // Municipal recreation areas: distinct urban landmarks, not cloned map features.
  p.plate(532,875,108,95,'#83b171',.18);p.plate(541,886,90,67,'#668f77',.19);
@@ -1060,6 +1149,10 @@ function drawTownBase(g){const p=new TownPainter(g);g.setTransform(DPR,0,0,DPR,0
  for(const e of TE){const a=TN[e.a],b=TN[e.b];roadStrip(p,a,b,e.width,e.width>=28?'#71888d':'#819294',.22);}
  for(const e of TE){const a=TN[e.a],b=TN[e.b],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);for(let d=18;d<l-18;d+=24){const f=d/l,k=Math.min(10,l-d-10)/l;p.line([[a[0]+dx*f,a[1]+dy*f,.25],[a[0]+dx*(f+k),a[1]+dy*(f+k),.25]],'#f1e7ba',Math.max(.55,p.s*.9));}}
  for(const [id,[x,y]] of Object.entries(TN)){if(adjacency[id].length<2)continue;const r=Math.max(...TE.filter(e=>e.a===id||e.b===id).map(e=>e.width))/2;roadDisk(p,x,y,r,'#7a8d90',.26);}
+ // Painted crossings before the main public spaces, plus arterial lane markings.
+ for(const [x,y] of [[260,270],[490,270],[245,500],[470,500],[1080,801],[1310,801],[1450,1011]])for(let i=0;i<6;i++)p.plate(x-7+i*2.8,y-2,1.5,4,'#f8f2d8',.31);
+ // Marked bus stops share the same route distances as the dwell logic.
+ for(const i of [2,7])for(const d of busStops(ambientRoutes[i])){const q=townAlong(ambientRoutes[i],d),dx=Math.cos(q.a),dy=Math.sin(q.a),x=q.x-dy*7,y=q.y+dx*7;p.line([[x-dx*7,y-dy*7,.32],[x+dx*7,y+dy*7,.32]],'#edcd6e',Math.max(.9,p.s*1.1));const bx=q.x-dy*19,by=q.y+dx*19;if(p.visible(bx-4,by-4,8,8,9)){p.box(bx,by,0,.8,.8,8,'#526d72');p.box(bx-1.4,by-.5,6,3.5,1.3,3,'#4d9c8f');p.circle(bx+.2,by,7.5,.8,.8,'#f4e8bc');}}
  // Bridge rails are attached to the two cross-river links; vehicles stay on their graph.
  for(const [id1,id2] of [['r1','r2'],['r2','east1'],['swd','swe']]){const a=TN[id1],b=TN[id2],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);for(const side of [-1,1]){const off=side*16,x=-dy/l*off,y=dx/l*off;p.line([[a[0]+x,a[1]+y,5],[b[0]+x,b[1]+y,5]],'#c5b99a',Math.max(1,p.s*1.8));}}
  // Freight yard and parking lots, independent from the simulated CD floorplan.
@@ -1067,8 +1160,14 @@ function drawTownBase(g){const p=new TownPainter(g);g.setTransform(DPR,0,0,DPR,0
  for(let i=0;i<12;i++){const x=1300+i*18;p.line([[x,417,.3],[x,443,.3]],'#e8e0bb',.8);}
  p.plate(1033,505,170,88,'#b7bdb1',.28);p.plate(1612,432,135,19,'#b7bdb1',.28);
  for(let i=0;i<8;i++){const x=1618+i*15;p.line([[x,433,.31],[x,450,.31]],'#eee4c7',.7);}
- const objs=[];for(const h of houses){p.cast(h.x,h.y,h.w,h.d,21+h.seed%4*3);objs.push({order:townDepth(h.x+h.w,h.y+h.d),fn:()=>p.house(h.x,h.y,h.w,h.d,h.seed)});}
+ const objs=[];for(const h of houses){p.cast(h.x,h.y,h.w,h.d,houseProfile(h.x,h.y,h.seed).h+houseProfile(h.x,h.y,h.seed).roof);objs.push({order:townDepth(h.x+h.w,h.y+h.d),fn:()=>p.house(h.x,h.y,h.w,h.d,h.seed)});}
  for(const b of halls){p.cast(b.x,b.y,b.w,b.d,b.h);objs.push({order:townDepth(b.x+b.w,b.y+b.d),fn:()=>{if(!p.visible(b.x,b.y,b.w,b.d,b.h))return;p.box(b.x,b.y,0,b.w,b.d,b.h,b.c);p.box(b.x-2,b.y-2,b.h,b.w+4,b.d+4,3,b.c==='#d9c6a2'?'#b18a72':b.c==='#a9bccb'?'#718ea6':'#799ca6');for(let x=b.x+10;x<b.x+b.w-9;x+=23){p.plate(x,b.y+9,9,b.d-18,'#c2d8d7',b.h+3.1);if(p.s>.32)p.windowY(x,b.y+b.d+.1,3,13,9);}}});}
+ for(const b of civicSites){p.cast(b.x,b.y,b.w,b.d,b.h);objs.push({order:townDepth(b.x+b.w,b.y+b.d),fn:()=>{if(p.visible(b.x,b.y,b.w,b.d,b.h))p[b.type](b);}});}
+ for(const b of commercialRow){p.cast(b.x,b.y,b.w,b.d,b.h);objs.push({order:townDepth(b.x+b.w,b.y+b.d),fn:()=>{if(p.visible(b.x,b.y,b.w,b.d,b.h))p.commerce(b);}});}
+ for(const [x,y] of [[291,193],[423,193],[291,246],[423,246],[272,576],[443,576],[1120,977],[1240,977]])objs.push({order:townDepth(x,y),fn:()=>p.palm(x,y,18)});
+ objs.push({order:townDepth(401,237),fn:()=>{if(p.visible(388,224,26,26,17))p.pavilion(401,237);}});
+ for(const [x,y] of [[304,212],[410,212],[340,239],[373,239]])objs.push({order:townDepth(x,y),fn:()=>{p.box(x-4,y,0,8,2,2,'#bc946b');p.box(x-4,y+1.4,2,8,.6,2,'#a48364');}});
+ for(const [x,y,c] of [[300,581,'#c66c5e'],[327,581,'#e9b960'],[354,581,'#679b89'],[381,581,'#8e92b1']])objs.push({order:townDepth(x,y),fn:()=>{if(!p.visible(x,y,12,7,9))return;p.box(x,y,0,11,5,3,'#b68d67');for(const xx of [x,x+10])p.box(xx,y,3,.65,.65,5,'#eee2c6');p.face([[x-1,y-1,8],[x+12,y-1,8],[x+12,y+6,6],[x-1,y+6,6]],c,'#9a7f67');}});
  for(const b of shops){p.cast(b.x,b.y,b.w,b.d,b.h);objs.push({order:townDepth(b.x+b.w,b.y+b.d),fn:()=>p.store(b.x,b.y,b.w,b.d,b.h,b.c,b.a)});}
  
  p.plate(1409,418,12,29,'#728b90',.31);p.line([[1405,444,.32],[1425,444,.32]],'#f3e1a3',1.2);
@@ -1076,13 +1175,14 @@ function drawTownBase(g){const p=new TownPainter(g);g.setTransform(DPR,0,0,DPR,0
  p.cast(1293,280,230,115,32);objs.push({order:townDepth(1523,395),fn:()=>{if(p.visible(1290,277,236,170,35))p.warehouse();}});
  for(const t of trees)objs.push({order:townDepth(t.x,t.y),fn:()=>p.tree(t.x,t.y,t.r,t.seed)});
  objs.sort((a,b)=>a.order-b.order);for(const o of objs)o.fn();
+ for(const [x,y,c] of [[1120,959,'#e8dfc0'],[1148,960,'#c77f6a'],[1190,958,'#63838d'],[1220,958,'#f0e7cd'],[1652,758,'#d58c60'],[1696,760,'#748798'],[1380,1137,'#dfb970'],[1406,1137,'#78929d'],[1474,1137,'#b47670']])if(p.visible(x-8,y-6,16,12,6))p.vehicle(x,y,Math.PI/2,'car',c);
  for(const [x,y,c] of [[1318,410,'#d08354'],[1355,410,'#3d8b92'],[1464,410,'#7b9a82'],[1500,410,'#d8ad69']])if(p.visible(x-15,y-15,30,30,10))p.vehicle(x,y,Math.PI/2,'truck',c);
 }
 const POND=riverPoly(32,.16);
 const TOWN_COLORS=['#db8269','#4d939e','#e8bd62','#ebe1c7','#798caf','#6caa86','#b680a0'];
 // Small pedestrian graph over the park's paths; Dijkstra picks node route, not a decorative teleport.
-const PED_NODES=[[675,755],[675,815],[675,875],[700,920],[700,770],[740,920],[752,965],[708,980],[665,950]];
-const PED_EDGES=[[0,1],[1,2],[2,3],[2,4],[3,5],[5,6],[6,7],[6,8]];
+const PED_NODES=[[675,755],[675,815],[675,875],[700,920],[700,770],[740,920],[752,965],[708,980],[665,950],[289,215],[337,204],[425,204],[357,190],[337,250],[282,570],[335,570],[385,570],[436,570]];
+const PED_EDGES=[[0,1],[1,2],[2,3],[2,4],[3,5],[5,6],[6,7],[6,8],[9,10],[10,11],[10,12],[10,13],[14,15],[15,16],[16,17]];
 function pedestrianRoute(start,end){
  const d=PED_NODES.map(()=>Infinity),prev=PED_NODES.map(()=>-1),seen=new Set();d[start]=0;
  for(let k=0;k<PED_NODES.length;k++){let u=-1;for(let i=0;i<d.length;i++)if(!seen.has(i)&&(u===-1||d[i]<d[u]))u=i;if(u<0||!Number.isFinite(d[u]))break;if(u===end)break;seen.add(u);
@@ -1090,7 +1190,7 @@ function pedestrianRoute(start,end){
  }
  if(!Number.isFinite(d[end]))return null;const path=[];for(let v=end;v!==-1;v=prev[v]){path.push(PED_NODES[v]);if(v===start)break;}return townRoute(path.reverse());
 }
-const WALKERS=Array.from({length:8},(_,i)=>{const route=pedestrianRoute(i%3===0?0:i%3===1?3:8,i%3===0?7:i%3===1?6:4);return{route,color:TOWN_COLORS[i%7],skin:['#b7805c','#e5b38c','#9a674c','#dca781'][i%4],hair:['#684d45','#3f454a','#7e604b'][i%3],offset:i*37,speed:1.8+i*.06};});
+const WALKERS=Array.from({length:20},(_,i)=>{const pairs=[[0,7],[3,6],[8,4],[9,11],[12,13],[9,13],[14,17],[15,17]],pair=i<8?pairs[i%3]:pairs[3+(i-8)%5],route=pedestrianRoute(...pair);return{route,color:TOWN_COLORS[i%7],skin:['#b7805c','#e5b38c','#9a674c','#dca781'][i%4],hair:['#684d45','#3f454a','#7e604b'][i%3],offset:i*37,speed:1.8+i*.06};});
 function walkerPose(w,t=S.t){const phase=(t*w.speed+w.offset)%(w.route.length*2+12),back=phase>w.route.length+6;
  const distance=back?clamp(2*w.route.length+6-phase,0,w.route.length):Math.min(phase,w.route.length),p=townAlong(w.route,distance);
  return {...w,...p,a:p.a+(back?Math.PI:0),distance:phase<w.route.length||back&&distance>0?distance:0};
@@ -1117,6 +1217,7 @@ function pondReflections(p,l){
  g.restore();
 }
 function townAtmosphere(p,l){
+ if(p.s>.35&&p.visible(341,204,32,32,7)){const t=S.t*.9;for(let i=0;i<4;i++){const a=i*TAU/4+t;p.line([[357,220,1],[357+Math.cos(a)*3,220+Math.sin(a)*3,5],[357+Math.cos(a)*7,220+Math.sin(a)*7,.7]],'#d4eeea',.65);}}
  colorGrade(l,p.g,false);
  if(l.dark>.16){
   const a=l.dark;
@@ -1143,16 +1244,16 @@ function drawTown(){if(!W||!H)return;const active=S.town.trips.filter(t=>t.finis
  if(townCache){if(key!==townCacheKey){townCache.c.width=Math.round(W*DPR);townCache.c.height=Math.round(H*DPR);drawTownBase(townCache.g);townCacheKey=key;}ctx.drawImage(townCache.c,0,0,W,H);}else drawTownBase(ctx);
  const p=new TownPainter(ctx),moving=[],light=lightNow();ensureTownMasks(p,key);
  pondReflections(p,light);
- for(const a of [...S.town.cars,...active])if(a.onRoad){const v=roadRenderPose(a);moving.push({...v,actor:a,kind:a.kind,color:a.kind==='truck'?'#e8a85d':TOWN_COLORS[Number(a.id.slice(5))%TOWN_COLORS.length],trip:a.kind==='truck'?a:null});}
+ for(const a of [...S.town.cars,...active])if(a.onRoad){const v=roadRenderPose(a);moving.push({...v,actor:a,kind:a.kind,color:a.kind==='truck'?'#e8a85d':a.kind==='bus'?'#3b9b89':TOWN_COLORS[Number(a.id.slice(5))%TOWN_COLORS.length],trip:a.kind==='truck'?a:null});}
  // Pedestrian animation uses path distance; its walk stops at graph endpoints.
  for(const w of WALKERS){const v=walkerPose(w);moving.push({...v,kind:'pedestrian'});}
  moving.sort((a,b)=>townDepth(a.x,a.y)-townDepth(b.x,b.y));
- for(const v of moving){withTownDepth(p,v.x,v.y,v.kind==='truck'?14:7,v.kind==='truck'?8:6,()=>{
-   if(v.kind==='pedestrian'){if(p.s>.23)p.pedestrian(v);return;}if(p.s<.30){const q=p.p(v.x,v.y,2),g=p.g;g.save();g.translate(q.x,q.y);g.rotate(Math.atan2((.342*Math.cos(v.a)+.94*Math.sin(v.a))*.72,.94*Math.cos(v.a)-.342*Math.sin(v.a)));g.fillStyle=v.kind==='truck'?'#f2d7a4':v.color;g.strokeStyle='#405b61';g.lineWidth=.65;const len=v.kind==='truck'?5:3.5;g.fillRect(-len/2,-1.25,len,2.5);g.strokeRect(-len/2,-1.25,len,2.5);g.restore();return;}roadTrail(p,v.actor);p.vehicle(v.x,v.y,v.a,v.kind,v.color);
+ for(const v of moving){withTownDepth(p,v.x,v.y,v.kind==='truck'||v.kind==='bus'?14:7,v.kind==='truck'||v.kind==='bus'?8:6,()=>{
+   if(v.kind==='pedestrian'){if(p.s>.23)p.pedestrian(v);return;}if(p.s<.30){const q=p.p(v.x,v.y,2),g=p.g;g.save();g.translate(q.x,q.y);g.rotate(Math.atan2((.342*Math.cos(v.a)+.94*Math.sin(v.a))*.72,.94*Math.cos(v.a)-.342*Math.sin(v.a)));g.fillStyle=v.kind==='truck'?'#f2d7a4':v.color;g.strokeStyle='#405b61';g.lineWidth=.65;const len=v.kind==='truck'||v.kind==='bus'?5:3.5;g.fillRect(-len/2,-1.25,len,2.5);g.strokeRect(-len/2,-1.25,len,2.5);g.restore();return;}roadTrail(p,v.actor);p.vehicle(v.x,v.y,v.a,v.kind,v.color);
   });}
  townAtmosphere(p,light);drawTownSignals(p,light);
  for(const v of moving){if(v.kind==='pedestrian')continue;
-  if(light.dark>.2&&graphicsMode!=='light'){const f=Math.cos(v.a),g=Math.sin(v.a),front=v.kind==='truck'?7:3.6;withTownDepth(p,v.x+f*(front+7),v.y+g*(front+7),10,1,()=>p.pool(v.x+f*(front+7),v.y+g*(front+7),8,light.dark*.33));}
+  if(light.dark>.2&&graphicsMode!=='light'){const f=Math.cos(v.a),g=Math.sin(v.a),front=v.kind==='truck'?7:v.kind==='bus'?6.2:3.6;withTownDepth(p,v.x+f*(front+7),v.y+g*(front+7),10,1,()=>p.pool(v.x+f*(front+7),v.y+g*(front+7),8,light.dark*.33));}
   if(v.trip&&(v.trip.id===townFollow||townCam.zoom>=2))p.tag(v.trip.id,v.x,v.y,9,'#915b35');
  }
  // Tiny original silhouettes of birds, wing beat and drift, with bounded count.
@@ -1160,8 +1261,8 @@ function drawTown(){if(!W||!H)return;const active=S.town.trips.filter(t=>t.finis
 
  // Labels are sparse, legible and actionable.
  p.tag('CD · Distrito Horizonte',1408,337,38,'#285b5e');
- if(townCam.zoom<1.8){p.tag('Jardim Aurora',346,205,20);p.tag('Polo Industrial',1170,170,25);p.tag('Parque das Águas',780,810,8);p.tag('Vila Ipê',310,1100,20);p.tag('Jardim das Flores',1450,1120,20);}
- else{p.tag('Parque das Águas',728,888,8);for(const b of shops)if(b.name)p.tag(b.name,b.x+b.w/2,b.y+b.d/2,b.h+5);}
+ if(townCam.zoom<1.8){p.tag('Centro histórico',355,205,24);p.tag('Polo Industrial',1170,170,25);p.tag('Parque das Águas',780,810,8);p.tag('Vila Ipê',310,1100,20);p.tag('Jardim das Flores',1450,1120,20);}
+ else{p.tag('Parque das Águas',728,888,8);if(townCam.zoom>2.5){p.tag('Praça das Acácias',357,244,4);p.tag('Rua do Comércio',360,595,4);}for(const b of [...civicSites,...shops,...commercialRow.slice(3)])if(b.name&&p.visible(b.x,b.y,b.w,b.d,b.h))p.tag(b.name,b.x+b.w/2,b.y+b.d/2,b.h+5);}
  const cd=p.p(1408,337,25);hit=[{id:'town-cd',x:cd.x,y:cd.y,ground:cd,side:Math.max(15,townScale*78)}];for(const t of active){if(!t.onRoad)continue;const v=roadRenderPose(t),q=p.p(v.x,v.y,4);hit.push({id:'town-trip:'+t.id,x:q.x,y:q.y,ground:p.p(v.x,v.y,0),side:Math.max(13,townScale*9)});}
  // A compact map key lives outside the canvas, supporting screen readers.
 }
