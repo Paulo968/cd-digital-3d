@@ -1,4 +1,4 @@
-# Distrito Horizonte · Vila do Palete
+# Distrito Horizonte · Nova Horizonte
 
 **[Abrir a operação](https://paulo968.github.io/cd-digital-3d/)**
 
@@ -10,8 +10,10 @@ Simulação original e fictícia de um centro de distribuição em funcionamento
 - Recebimento, staging, armazenagem elevada, reposição do nível 1, separação, conferência, consolidação e expedição.
 - A experiência principal usa visão aérea da cidade e do CD; a antiga câmera dentro das ruas foi retirada da navegação. As ruas do depósito e máquinas podem ser selecionadas em visão elevada.
 - Região urbana fictícia ampliada de 840 × 640 para 1.800 × 1.350 unidades de desenho (4,52 vezes a área); bairros, polo industrial, rio, duas travessias, parques e comércio.
-- Rede rodoviária compartilhada entre o desenho e a simulação: 83 ligações, caminho mínimo no grafo, 22 automóveis simulados, semáforos e reservas de cruzamento. As cargas só circulam após a expedição real do motor.
-- Atalhos para enquadramento regional, polo logístico, bairros e parque; nível de zoom e qualidade ajustáveis no celular.
+- Rede rodoviária compartilhada entre o desenho e a simulação: 87 ligações, caminho mínimo no grafo, 20 automóveis e 2 ônibus simulados, semáforos e reservas de cruzamento. As cargas só circulam após a expedição real do motor.
+- Atalhos para enquadramento regional, polo logístico, centro histórico, bairros e parque; nível de zoom e qualidade ajustáveis no celular.
+- Nova Horizonte: cidade original inspirada genericamente no interior brasileiro, com prefeitura, praça, capela, escola, hospital, posto, feira, comércio e 20 pedestres em caminhos próprios. Sem reprodução de Springfield nem uso de dados de uma cidade real.
+- Cinco destinos locais integrados ao despacho, incluindo farmácia e supermercado com acessos próprios; os ônibus usam as mesmas reservas de cruzamento do trânsito e fazem paradas programadas fora dos cruzamentos. Entorno rural e arquitetura por bairro são ilustrativos.
 - Controle de turno: manutenções, retenção e inspeção de qualidade, fila extraordinária de caminhões, urgências e equipe volante.
 - Consulta didática por endereço ou ID de palete, histórico em memória, eventos e balanço de estoque.
 - Iluminação e personagens originais estilizados; três perfis gráficos, sem HDRI nem física 3D certificada.
