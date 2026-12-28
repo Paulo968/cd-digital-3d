@@ -978,6 +978,38 @@ for(const [x0,y0] of [[140,142],[140,346],[342,41],[562,41],[142,543],[342,543],
 }
 for(let i=0;i<3;i++)houses.push({x:348+i*53,y:425,w:34,d:37,seed:houses.length+3});
 for(let i=0;i<2;i++)houses.push({x:67,y:145+i*81,w:28,d:35,seed:houses.length+8});
+// Depth-aware masks: the static maquette is cached, but animated road actors pass behind
+// its foreground silhouettes instead of being drawn over roofs. Convex masks use the
+// same isometric projection as the building surfaces, with a cached bounding rectangle.
+const TOWN_BUILDINGS=()=>[
+ ...houses.map(h=>({...h,h:13+h.seed%4*3,roof:9+h.seed%3})),
+ {x:339,y:137,w:174,d:119,h:33},
+ {x:244,y:169,w:50,d:46,h:23},
+ {x:351,y:349,w:109,d:52,h:21},
+ {x:602,y:429,w:98,d:64,h:25},
+ {x:579,y:348,w:54,d:42,h:34},
+ {x:653,y:349,w:49,d:40,h:22}
+];
+let townMaskKey='',townMasks=[];
+function convexHull(points){
+ const pts=points.slice().sort((a,b)=>a.x-b.x||a.y-b.y),cross=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x);
+ const lower=[],upper=[];for(const p of pts){while(lower.length>=2&&cross(lower.at(-2),lower.at(-1),p)<=0)lower.pop();lower.push(p);}
+ for(const p of pts.slice().reverse()){while(upper.length>=2&&cross(upper.at(-2),upper.at(-1),p)<=0)upper.pop();upper.push(p);}return lower.slice(0,-1).concat(upper.slice(0,-1));
+}
+function ensureTownMasks(p,key){
+ if(townMaskKey===key)return;townMaskKey=key;
+ townMasks=TOWN_BUILDINGS().map(b=>{
+  const points=[];for(const x of [b.x,b.x+b.w])for(const y of [b.y,b.y+b.d])for(const z of [0,b.h])points.push(p.p(x,y,z));
+  if(b.roof)for(const y of [b.y-2,b.y+b.d+2])points.push(p.p(b.x+b.w/2,y,b.h+b.roof));
+  const hull=convexHull(points);return{hull,depth:b.x+b.y+b.w+b.d,left:Math.min(...hull.map(v=>v.x)),right:Math.max(...hull.map(v=>v.x)),top:Math.min(...hull.map(v=>v.y)),bottom:Math.max(...hull.map(v=>v.y))};
+ });
+}
+function withTownDepth(p,x,y,span,height,draw){
+ const q=p.p(x,y),margin=span*p.s,top=q.y-height*p.s-margin,bottom=q.y+margin,left=q.x-margin,right=q.x+margin,depth=x+y,g=p.g;
+ const masks=townMasks.filter(b=>depth<b.depth-.1&&left<b.right&&right>b.left&&top<b.bottom&&bottom>b.top);if(!masks.length){draw();return;}
+ g.save();for(const b of masks){g.beginPath();g.rect(-1,-1,W+2,H+2);b.hull.forEach((q,i)=>i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y));g.closePath();g.clip('evenodd');}
+ draw();g.restore();
+}
 const PARK_TREES=[[575,146],[608,146],[644,146],[698,151],[704,189],[704,246],[668,268],[610,267],[593,246],[563,189],[585,216],[659,149],[637,265],[695,207]];
 function drawTownBase(g){const p=new TownPainter(g);g.setTransform(DPR,0,0,DPR,0,0);const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#dfead2');bg.addColorStop(1,'#a4c5b0');g.fillStyle=bg;g.fillRect(0,0,W,H);
  // Stepped grass plinth, paths and pavement. Tiny patches are stable world-space marks.
@@ -1048,9 +1080,11 @@ function drawTownSignals(p,l){
  for(const j of townJunctions){
   if(!p.visible(j.x-15,j.y-15,30,30,8))continue;const green=townSignal(j);
   for(const [x,y,axis] of [[j.x-12,j.y+11,'x'],[j.x+11,j.y-12,'y']]){
-   p.box(x,y,0,.8,.8,6.8,'#506765','#455d59');p.box(x-.8,y-.8,6.3,2.4,1.8,2.7,'#344d55','#314b50');
-   p.circle(x+.35,y+.35,8.2,.72,.72,green===axis?'#77e0a0':green==='clear'?'#ffd56b':'#f36c62');
-   if(l.dark>.35&&graphicsMode!=='light')p.pool(x,y,5,l.dark*.13,green===axis?'106,239,159':'244,123,105');
+   withTownDepth(p,x,y,7,10,()=>{
+    p.box(x,y,0,.8,.8,6.8,'#506765','#455d59');p.box(x-.8,y-.8,6.3,2.4,1.8,2.7,'#344d55','#314b50');
+    p.circle(x+.35,y+.35,8.2,.72,.72,green===axis?'#77e0a0':green==='clear'?'#ffd56b':'#f36c62');
+    if(l.dark>.35&&graphicsMode!=='light')p.pool(x,y,5,l.dark*.13,green===axis?'106,239,159':'244,123,105');
+   });
   }
  }
 }
@@ -1067,7 +1101,7 @@ function townAtmosphere(p,l){
  colorGrade(l,p.g,false);
  if(l.dark>.16){
   const a=l.dark;
-  for(const x of TOWN_X)for(const y of [73,256,472,586]){if(!p.visible(x,y-6,24,12,12))continue;if(graphicsMode!=='light')p.pool(x+12,y,13,a*.34);p.circle(x+12,y,8.6,1.1,.75,'rgba(255,229,161,'+a+')');}
+  for(const x of TOWN_X)for(const y of [73,256,472,586]){if(!p.visible(x,y-6,24,12,12))continue;withTownDepth(p,x+12,y,14,10,()=>{if(graphicsMode!=='light')p.pool(x+12,y,13,a*.34);p.circle(x+12,y,8.6,1.1,.75,'rgba(255,229,161,'+a+')');});}
   // Lit windows only within the actual facade plane; no full-screen postprocessing.
   for(const h of houses){if(!p.visible(h.x,h.y,h.w,h.d,30))continue;for(let xx=h.x+5;xx<h.x+h.w-5;xx+=12){if((h.seed+Math.round(xx))%4===0)continue;p.face([[xx,h.y+h.d+.1,6],[xx+7,h.y+h.d+.1,6],[xx+7,h.y+h.d+.1,12],[xx,h.y+h.d+.1,12]],'rgba(255,218,137,'+(a*.78)+')');}}
  }
@@ -1088,18 +1122,18 @@ function drawTown(){if(!W||!H)return;const active=S.town.trips.filter(t=>t.finis
  const key=[W,H,DPR,graphicsMode,townCam.x.toFixed(2),townCam.y.toFixed(2),townCam.zoom,artMode].join('|');ctx.setTransform(DPR,0,0,DPR,0,0);
  if(!townCache){const c=document.createElement('canvas');if(c.getContext){const g=c.getContext('2d');if(g)townCache={c,g};}}
  if(townCache){if(key!==townCacheKey){townCache.c.width=Math.round(W*DPR);townCache.c.height=Math.round(H*DPR);drawTownBase(townCache.g);townCacheKey=key;}ctx.drawImage(townCache.c,0,0,W,H);}else drawTownBase(ctx);
- const p=new TownPainter(ctx),moving=[],light=lightNow();
+ const p=new TownPainter(ctx),moving=[],light=lightNow();ensureTownMasks(p,key);
  pondReflections(p,light);
  for(const a of [...S.town.cars,...active])if(a.onRoad){const v=roadRenderPose(a);moving.push({...v,actor:a,kind:a.kind,color:a.kind==='truck'?'#e8a85d':TOWN_COLORS[Number(a.id.slice(5))%TOWN_COLORS.length],trip:a.kind==='truck'?a:null});}
  // Pedestrian animation uses path distance; its walk stops at graph endpoints.
  for(const w of WALKERS){const v=walkerPose(w);moving.push({...v,kind:'pedestrian'});}
  moving.sort((a,b)=>a.x+a.y-b.x-b.y);
- for(const v of moving){if(v.kind==='pedestrian'){p.pedestrian(v);continue;}roadTrail(p,v.actor);
-  p.vehicle(v.x,v.y,v.a,v.kind,v.color);
-  }
+ for(const v of moving){withTownDepth(p,v.x,v.y,v.kind==='truck'?14:7,v.kind==='truck'?8:6,()=>{
+   if(v.kind==='pedestrian'){p.pedestrian(v);return;}roadTrail(p,v.actor);p.vehicle(v.x,v.y,v.a,v.kind,v.color);
+  });}
  townAtmosphere(p,light);drawTownSignals(p,light);
  for(const v of moving){if(v.kind==='pedestrian')continue;
-  if(light.dark>.2&&graphicsMode!=='light'){const f=Math.cos(v.a),g=Math.sin(v.a),front=v.kind==='truck'?7:3.6;p.pool(v.x+f*(front+7),v.y+g*(front+7),8,light.dark*.33);}
+  if(light.dark>.2&&graphicsMode!=='light'){const f=Math.cos(v.a),g=Math.sin(v.a),front=v.kind==='truck'?7:3.6;withTownDepth(p,v.x+f*(front+7),v.y+g*(front+7),10,1,()=>p.pool(v.x+f*(front+7),v.y+g*(front+7),8,light.dark*.33));}
   if(v.trip&&(v.trip.id===townFollow||townCam.zoom>=2))p.tag(v.trip.id,v.x,v.y,9,'#915b35');
  }
  // Tiny original silhouettes of birds, wing beat and drift, with bounded count.
