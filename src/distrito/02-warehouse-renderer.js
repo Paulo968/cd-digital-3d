@@ -83,6 +83,7 @@ function machineParts(e,box,wheel,head,detail=true){
   B(f-.17,s-.235,z+(standing?1.01:.66),.36,.47,.065,'#f7efad');
   B(f+.12,s-.29+hand,z+(standing?.83:.52),.33,.11,.13,'#c58d65');B(f+.12,s+.18+hand,z+(standing?.83:.52),.33,.11,.13,'#c58d65');
   if(detail){B(f+.37,s-.29+hand,z+(standing?.83:.52),.105,.10,.10,'#d9aa82');B(f+.37,s+.18+hand,z+(standing?.83:.52),.105,.10,.10,'#d9aa82');B(f-.17+lean,s-.22,z+(standing?.86:.53),.36,.04,.10,'#f9e9ad');}
+  if(detail&&scale>=5&&illustrated()){const zz=z+(standing?.83:.52);B(f-.12,s-.245,zz,.10,.04,.15,'#f4dc87');B(f-.12,s+.20,zz,.10,.04,.15,'#f4dc87');B(f+.02,s-.235,z+(standing?.70:.33),.10,.035,.20,'#f3e4ac');}
   head(f+lean,s+hand*.18,z+(standing?1.43:1.07));
  };
  if(e.type==='trans'){
@@ -180,7 +181,7 @@ function machineParts(e,box,wheel,head,detail=true){
  B(base+.12+r,-.43,h+.12,.20,.86,.30,dark);
  B(base+.28+r,-.36,h+.34,.09,.72,.42,dark);
  if(detail)for(const s of [-.35,-.12,.12,.31])B(base+.29+r,s,h+.40,.08,.035,.40,steel);
- for(const s of [-.32,.16]){B(.78+r,s,h+.04,1.11,.16,.10,'#a6b4b5');if(detail)B(1.78+r,s+.01,h+.035,.14,.14,.055,'#c9d6d1');}
+ for(const s of [-.32,.16]){B(.78+r,s,h+.04,1.11,.16,.10,'#a6b4b5');if(detail){B(1.78+r,s+.01,h+.035,.14,.14,.055,'#c9d6d1');if(scale>=5&&illustrated())B(.82+r,s+.025,h+.141,.94,.055,.018,'#d8e3de');}}
 }
 function isoMachine(e,detail=true){
  const parts=[], a=e.a, F=Math.cos(a), G=Math.sin(a),xy=(f,s)=>({x:e.x+F*f-G*s,y:e.y+G*f+F*s});

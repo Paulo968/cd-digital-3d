@@ -55,45 +55,20 @@ function baseScale(){return Math.min(W/405,H/225)||1;}
 function effectiveDpr(w=W){const cap=w<680?gfx().dprMobile:gfx().dprDesktop;return Math.min(window.devicePixelRatio||1,cap*(graphicsMode==='auto'?autoFactor:1),artMode==='pixel'?.70:Infinity);}
 function resize(redraw=true){const r=canvas.getBoundingClientRect();W=r.width;H=r.height;DPR=effectiveDpr();canvas.style.imageRendering=artMode==='pixel'?'pixelated':'auto';canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);if(redraw!==false)draw();}
 function adaptiveSample(ms,interval){
- if(graphicsMode!=='auto'||photoRendering||artMode==='pixel')return;
+ if(graphicsMode!=='auto'||artMode==='pixel')return;
  autoSamples++;autoCost+=ms;if(autoSamples<24)return;
  const mean=autoCost/autoSamples;autoSamples=0;autoCost=0;const old=autoFactor;
  if(mean>interval*.77)autoFactor=Math.max(.70,autoFactor-.15);else if(mean<interval*.37)autoFactor=Math.min(1,autoFactor+.075);
  if(old!==autoFactor&&Math.abs(effectiveDpr()-DPR)>.04)resize(false);
 }
-function renderPhoto4K(){
- if(photoRendering||!W||!H)throw Error('Aguarde a visualização carregar.');
- const image=document.createElement('canvas');image.width=3840;image.height=2160;const g=image.getContext('2d');if(!g)throw Error('Não foi possível criar a imagem.');
- const restore={ctx,W,H,DPR,scale,ox,oy,Z,hit,things,drawn,graphicsMode,graphicsFrame,graphicsGradients,machineGradients,artMode,streetFaces,streetF,streetEye,streetHorizon,streetFar,streetY,streetDrawn,streetLast,streetCam,streetTour,streetFollow,townScale,townCache,townCacheKey,townMaskKey,townMasks,townFollow,follow,camera:{...camera},townCam:{...townCam}};
- try{
-  photoRendering=true;ctx=g;W=1920;H=1080;DPR=2;graphicsMode='ultra';artMode=artMode==='pixel'?'illustrated':artMode;
-  // Separate cache and camera state from the running view; the export is a single native 4K render.
-  townCache=null;townCacheKey='';townMaskKey='';townMasks=[];streetTour=false;streetFollow=false;
-  draw();return image;
- }finally{
-  ({ctx,W,H,DPR,scale,ox,oy,Z,hit,things,drawn,graphicsMode,graphicsFrame,graphicsGradients,machineGradients,artMode,streetFaces,streetF,streetEye,streetHorizon,streetFar,streetY,streetDrawn,streetLast,streetCam,streetTour,streetFollow,townScale,townCache,townCacheKey,townMaskKey,townMasks,townFollow,follow}=restore);Object.assign(camera,restore.camera);Object.assign(townCam,restore.townCam);photoRendering=false;
- }
-}
-async function savePhoto4K(){
- const button=$('photo4k'),status=$('photoStatus');if(button.disabled)return;button.disabled=true;status.hidden=false;status.textContent='Gerando PNG 4K…';button.textContent='…';
- try{
-  // Yield one frame so the status is visible before the isolated render begins.
-  await new Promise(resolve=>requestAnimationFrame(resolve));
-  const image=renderPhoto4K(),blob=await new Promise((resolve,reject)=>image.toBlob(b=>b?resolve(b):reject(Error('Não foi possível codificar o PNG.')),'image/png'));
-  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Distrito_Horizonte_'+(townMode?'Cidade':'CD')+'_4K_'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
-  status.textContent='PNG 3840 × 2160 gerado. Confira os downloads.';image.width=image.height=1;
- }catch(error){status.textContent='Não foi possível salvar a imagem 4K neste aparelho. '+(error?.message||'');}
- finally{button.disabled=false;button.textContent='4K';setTimeout(()=>{if(!button.disabled)status.hidden=true;},8000);}
-}
-$('photo4k').addEventListener('click',savePhoto4K);
 function zoomBy(k){if(flowMode){flowSetZoom(k);return;}if(townMode){townZoom(k);return;}if(streetMode){streetZoom=clamp(streetZoom*k,.75,1.65);return;}camera.zoom=clamp(camera.zoom*k,.65,64);}
 function resetCam(){streetExit();wmsHighlight=null;follow=false;camera.focus=null;camera.x=125;camera.y=64;camera.zoom=1;updateUI();}
-function gotoArea(where){streetExit();wmsHighlight=null;follow=false;const c=S.cells[selectedCell];camera.y=c.y;camera.x=where==='in'?15:where==='out'?245:where==='pick'?232:where==='rack'?121:125;camera.zoom=where==='sector'?clamp((W<650?2.1:4.0)/baseScale(),1,12):clamp((W<650?6.5:8.7)/baseScale(),1,26);updateUI();}
+function gotoArea(where){if(flowMode){flowFocusArea(where);return;}streetExit();wmsHighlight=null;follow=false;const c=S.cells[selectedCell];camera.y=c.y;camera.x=where==='in'?15:where==='out'?245:where==='pick'?232:where==='rack'?121:125;camera.zoom=where==='sector'?clamp((W<650?2.1:4.0)/baseScale(),1,12):clamp((W<650?6.5:8.7)/baseScale(),1,26);updateUI();}
 function selectCell(i,focus=true){if(flowMode){openFlow(i);return;}selectedCell=i;selected=null;follow=false;if(focus)gotoArea('sector');updateUI();}
-function selectEntity(id,focus=true){wmsHighlight=null;const e=getEntity(id);if(!e)return;if(flowMode&&follow&&!focus)flowStopFollow();if(streetMode||townMode||flowMode&&focus)streetExit();selected=e.id;if(e.id!=='supervisor'&&e.id!=='manager')selectedCell=e.cell;follow=focus;if(focus){camera.x=e.x;camera.y=e.y;camera.zoom=clamp((W<650?17:26)/baseScale(),1,26);}updateUI();if(focus&&W<680)$('scene').scrollIntoView?.({behavior:'smooth',block:'start'});}
+function selectEntity(id,focus=true){wmsHighlight=null;const e=getEntity(id);if(!e)return;if(flowMode&&focus){flowFocusEntity(e);if(W<680)$('scene').scrollIntoView?.({behavior:'smooth',block:'start'});return;}if(flowMode&&follow&&!focus)flowStopFollow();if(streetMode||townMode)streetExit();selected=e.id;if(e.id!=='supervisor'&&e.id!=='manager')selectedCell=e.cell;follow=focus;if(focus){camera.x=e.x;camera.y=e.y;camera.zoom=clamp((W<650?17:26)/baseScale(),1,26);}updateUI();if(focus&&W<680)$('scene').scrollIntoView?.({behavior:'smooth',block:'start'});}
 function inspectMachine(kind){
  const c=S.cells[selectedCell],e=kind==='front'?c.fi:kind==='reach'?controlAisle(c).r:c.to;
- selectEntity(e.id,true);camera.zoom=clamp((W<650?31:42)/baseScale(),1,64);detailMode='auto';updateUI();
+ streetExit();selectEntity(e.id,true);camera.zoom=clamp((W<650?31:42)/baseScale(),1,64);detailMode='auto';updateUI();
 }
 $('inspectFront').addEventListener('click',()=>inspectMachine('front'));
 $('inspectReach').addEventListener('click',()=>inspectMachine('reach'));

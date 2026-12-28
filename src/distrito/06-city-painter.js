@@ -114,7 +114,16 @@ class TownPainter{
  this.box(x-2,y-2,h,w+4,d+4,2.2,shade(c,-9));this.box(x+8,y+8,h+2.2,12,10,3,'#a9bbb1');for(let wx=x+8;wx<x+w-7;wx+=15)this.windowY(wx,y+d+.025,4,11,8);
  for(let yy=y+7;yy<y+d-8;yy+=15)this.windowX(x+w+.04,yy,4,10,8);
  this.face([[x-1,y+d+1,h-3],[x+w+1,y+d+1,h-3],[x+w+1,y+d+7,h-6],[x-1,y+d+7,h-6]],kind,'#52665c');
- if(this.s>.48)for(let i=0;i<w;i+=8)this.line([[x+i,y+d+1,h-2.9],[x+i,y+d+7,h-5.9]],'#fff4c675',1.05);}
+ if(this.s>.48){
+  for(let i=0;i<w;i+=8)this.line([[x+i,y+d+1,h-2.9],[x+i,y+d+7,h-5.9]],'#fff4c675',1.05);
+  if(graphicsMode!=='light'&&artMode!=='classic'){
+   const cx=x+w*.50;this.face([[cx-4,y+d+.12,0],[cx+4,y+d+.12,0],[cx+4,y+d+.12,11],[cx-4,y+d+.12,11]],'#345965','#506c68');
+   this.line([[cx,y+d+.17,1],[cx,y+d+.17,10]],'#c1dfd6',.7);
+   this.box(x+3,y+d+2,0,5,3,1.9,'#b68e68');this.circle(x+5.5,y+d+3.5,3,2.4,1.8,'#5c9c64');
+   this.box(x+w-8,y+d+2,0,5,3,1.9,'#b68e68');this.circle(x+w-5.5,y+d+3.5,3,2.4,1.8,'#76a65f');
+   for(let xx=x+6;xx<x+w-6;xx+=12)this.line([[xx,y+d+8,.16],[xx+7,y+d+8,.16]],'#f4ead0',.65);
+  }
+ }}
  civic(x,y,w,d){if(!this.visible(x,y,w,d,32))return;
   this.plate(x-5,y-6,w+10,d+11,'#d6d8bb',.18);this.soft(x+w*.55,y+d*.55,w*.74,d*.48,.37);
   this.box(x,y,0,w,d,27,'#e2c5a1','#81796a');this.box(x-1,y-1,27,w+2,d+2,2.4,'#709d95');

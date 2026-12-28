@@ -7,7 +7,7 @@ const GRAPHICS=Object.freeze({
  ultra:{label:'Ultra',farMobile:53,farDesktop:75,detail:23,gradientBudget:180,dprMobile:1.65,dprDesktop:2.5,streetMobile:55,streetDesktop:39,isoMobile:55,isoDesktop:39,grain:54,lights:9}
 });
 let graphicsMode='balanced',graphicsGradients=0,graphicsFrame=0,machineGradients=0;
-let autoFactor=1,autoSamples=0,autoCost=0,photoRendering=false;
+let autoFactor=1,autoSamples=0,autoCost=0;
 const highFx=()=>graphicsMode==='cinematic'||graphicsMode==='ultra';
 const gfx=()=>GRAPHICS[graphicsMode];
 function setGraphics(mode){if(!Object.hasOwn(GRAPHICS,mode))return;graphicsMode=mode;autoFactor=1;autoSamples=0;autoCost=0;const el=$('graphics');if(el)el.value=mode;resize();}

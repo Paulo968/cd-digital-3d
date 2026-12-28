@@ -32,17 +32,17 @@ call('streetExit();resetCam();draw()')
 assert.equal(call('JSON.stringify(inventoryCheck(true))'),before)
 call('streetSelect(2);setGraphics("balanced");for(let t=0;t<150;t+=.05)step(.05);draw()')
 assert(call('inventoryCheck(true).ok'));assert(call('S.received>0'))
-// Verify the detached 4K render, all views, no changes to time, stock, or camera.
+// Live draws must preserve operations and the selected view. The legacy aisle camera intentionally eases during draw.
+assert(!html.includes('id="photo4k"'));assert(!html.includes('id="photoStatus"'));assert(!code.includes("renderPhoto4K"))
 for(const view of ['resetCam();','openFlow(3);','openFlow(0,"fit");','openFlow(0);selected=S.cells[0].fi.id;flowToggleFollow();','openTown(true);','streetSelect(1);']){
  call(view+'setGraphics("balanced");draw()')
- const old=call('JSON.stringify({t:S.t,graphicsMode,W,H,DPR,camera,townCam,streetCam,streetFollow,selected,flowMode,flowLayout,flowAnchorCell,flowManualCenter,flowZoom,flowPanX,flowPanY,follow,inventory:inventoryCheck(true),town:townSummary()})')
- const size=call('(()=>{const c=renderPhoto4K();return [c.width,c.height]})()')
- assert.equal(JSON.stringify(size),'[3840,2160]')
- assert.equal(call('JSON.stringify({t:S.t,graphicsMode,W,H,DPR,camera,townCam,streetCam,streetFollow,selected,flowMode,flowLayout,flowAnchorCell,flowManualCenter,flowZoom,flowPanX,flowPanY,follow,inventory:inventoryCheck(true),town:townSummary()})'),old)
+ const old=call('JSON.stringify({t:S.t,graphicsMode,W,H,DPR,camera,townCam,streetFollow,selected,flowMode,flowLayout,flowAnchorCell,flowManualCenter,flowZoom,flowPanX,flowPanY,follow,inventory:inventoryCheck(true),town:townSummary()})')
+ call('draw()')
+ assert.equal(call('JSON.stringify({t:S.t,graphicsMode,W,H,DPR,camera,townCam,streetFollow,selected,flowMode,flowLayout,flowAnchorCell,flowManualCenter,flowZoom,flowPanX,flowPanY,follow,inventory:inventoryCheck(true),town:townSummary()})'),old)
 }
 call('resetCam();setGraphics("auto");for(let i=0;i<48;i++)adaptiveSample(100,43)')
 assert(call('autoFactor<1&&autoFactor>=.70'))
 assert(call('DPR<=gfx().dprMobile'))
 call('for(let i=0;i<200;i++)adaptiveSample(1,43)')
 assert.equal(call('autoFactor'),1)
-console.log('PASS: five graphics modes, adaptive resolution, native 4K detached render, desktop/mobile, day/night, camera and operations unchanged.')
+console.log('PASS: five graphics modes, adaptive resolution, all live views, retired photo control, desktop/mobile, day/night, camera and operations unchanged.')
