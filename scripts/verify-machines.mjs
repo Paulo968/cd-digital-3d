@@ -1,7 +1,8 @@
+import { distritoHTML } from './distrito-source.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
-const html=readFileSync(new URL('../public/vila/distrito/index.html',import.meta.url),'utf8'),code=html.split('<script>')[1].split('</script>')[0]
+const html=distritoHTML(),code=html.split('<script>')[1].split('</script>')[0]
 const nodes=new Map(),gradient={addColorStop(){}},painter=new Proxy({measureText:s=>({width:String(s).length*6}),createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},{get:(o,k)=>k in o?o[k]:(()=>{})})
 let width=1120,height=690,serial=0
 function node(id){if(nodes.has(id))return nodes.get(id);const n={id,style:{},dataset:{},innerHTML:'',textContent:'',value:'',classList:{toggle(){},add(){},remove(){}},addEventListener(){},setAttribute(){},appendChild(c){nodes.set(c.id,c)},querySelector(q){return node(id+q)},getBoundingClientRect(){return{width,height}}};if(id==='map')n.getContext=()=>painter;nodes.set(id,n);return n}

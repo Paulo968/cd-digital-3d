@@ -1,9 +1,10 @@
+import { distritoHTML } from './distrito-source.mjs'
 // Headless test for the standalone fictional simulation, with no browser or dependencies.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
 
-const html = readFileSync(new URL('../public/vila/distrito/index.html', import.meta.url), 'utf8')
+const html = distritoHTML()
 const code = html.split('<script>')[1]?.split('</script>')[0]
 assert(code, 'Script not found')
 const nodes = new Map()

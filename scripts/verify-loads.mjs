@@ -1,7 +1,8 @@
+import { distritoHTML } from './distrito-source.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
-const html=readFileSync(new URL('../public/vila/distrito/index.html',import.meta.url),'utf8')
+const html=distritoHTML()
 const code=html.split('<script>')[1].split('</script>')[0]
 const nodes=new Map();let k=0
 function node(id){if(nodes.has(id))return nodes.get(id);const n={id,style:{},dataset:{},innerHTML:'',textContent:'',value:'',classList:{toggle(){},add(){},remove(){}},addEventListener(){},setAttribute(){},appendChild(c){nodes.set(c.id,c)},querySelector(q){return node(id+q)}};if(id==='map')n.getContext=()=>({});nodes.set(id,n);return n}
