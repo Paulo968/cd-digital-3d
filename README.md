@@ -188,3 +188,16 @@ Caminhões com cabine, grade, espelhos, para-choques, rodas e carroceria aberta 
 ## Evolução 18 — maquete viva e navegação direta (prévia)
 
 Removido o botão de exportação de foto 4K e seu código; os perfis Leve, Adaptativo, Equilibrado, Cinemático e Ultra continuam sendo qualidade da visualização ao vivo, não uma promessa de 4K. As etapas e a lista de equipamentos agora aproximam dentro da maquete; estantes que ocultam a máquina acompanhada ficam translúcidas, e a etiqueta permanece legível. A vista Ver todos agrega os indicadores dos seis setores. Docas identificadas, sinalização visual dos estados de caminhões, proteções, esteiras/estações mais detalhadas, acabamentos nos paletes e máquinas, luz de piso ilustrativa nos perfis altos. Na cidade, portas, vasos e acabamento nas calçadas do comércio aparecem de perto sem alterar o traçado ou o trânsito. Nenhuma mudança na lógica logística. A versão é 2.5D, sem PBR físico.
+
+## Evolução 19 — biblioteca visual híbrida (prévia)
+
+Primeira etapa gráfica híbrida: 29 sprites originais em um atlas WebP incorporado ao HTML, gerados por modelos 3D procedurais no Blender (Workbench, câmera ortográfica, bevels, sombras e cavidade). Inclui três chassis de máquinas em quatro direções, seis paletes, seis conjuntos de caixas de estantes, três árvores e duas cabines de caminhão. O atlas é carregado uma vez; funciona sem CDN, servidor de modelos ou WebGL no dispositivo. A projeção da maquete usa eixos ortográficos coerentes com a câmera offline. O renderizador vetorial permanece como fallback completo, incluindo curvas, estados de manutenção, outros estilos e perfil Leve; equipamentos continuam seguindo posição, direção, tarefas, elevação e extensão do motor. Nos chassis pré-renderizados os operadores e rodas têm pose fixa, não animação esquelética; curvas e vistas muito próximas usam a geometria viva. As cargas mistas/parciais e posições agregadas continuam vinculadas ao estado real; sprites de caixas são usados apenas em prateleiras praticamente cheias. Árvores usam os lotes e pontos já existentes da cidade. Docas ganham cobertura nervurada e luzes; acompanhamento aproxima mais. Não é um renderizador PBR em tempo real; é uma composição 2.5D com geometria viva e ativos pré-renderizados.
+
+Reprodução (offline, Node + Blender + Python/Pillow):
+
+```sh
+node scripts/export-machine-geometry.mjs /tmp/horizonte-machine-geometry.json
+blender -b -t 4 --python scripts/render-visual-atlas.py -- /tmp/horizonte-machine-geometry.json /tmp/horizonte-atlas19
+python scripts/pack-visual-atlas.py /tmp/horizonte-atlas19 src/distrito/visual-atlas-data.js
+npm run build
+```

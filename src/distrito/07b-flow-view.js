@@ -18,7 +18,7 @@ function flowTrackedPoint(){const e=getEntity(selected);if(!e||!S.cells[e.cell])
 function flowStopFollow(){const p=flowTrackedPoint();if(p)flowManualCenter=p;follow=false;}
 function flowFocusEntity(e){
  if(!e||!S.cells[e.cell])return;
- selected=e.id;selectedCell=e.cell;flowAnchorCell=e.cell;flowLayout='expanded';flowManualCenter=null;follow=true;flowZoom=2.25;flowPanX=flowPanY=0;wmsHighlight=null;updateUI();
+ selected=e.id;selectedCell=e.cell;flowAnchorCell=e.cell;flowLayout='expanded';flowManualCenter=null;follow=true;flowZoom=3.0;flowPanX=flowPanY=0;wmsHighlight=null;updateUI();
 }
 function flowToggleFollow(){
  if(follow){flowStopFollow();updateUI();return;}
@@ -47,7 +47,7 @@ function flowCanvasBackground(){
 // animated vehicles retain their separate, depth-sorted drawing and never enter this cache.
 let flowRackCache=new Map(),flowRackCachePixels=0,flowRackCacheSignature='',flowRackHits=0,flowRackMisses=0;
 function flowRackSprite(x,y,w,d,h,key,paint){
- const signature=[scale,DPR,flowAX,flowAY,flowBX,flowBY,Z,visualStyle,artMode,graphicsMode].join('|');
+ const signature=[scale,DPR,flowAX,flowAY,flowBX,flowBY,Z,visualStyle,artMode,graphicsMode,atlasReady].join('|');
  if(signature!==flowRackCacheSignature){flowRackCache.clear();flowRackCachePixels=0;flowRackCacheSignature=signature;}
  const ps=[...plane(x,y,w,d,0),...plane(x,y,w,d,h)],left=Math.floor(Math.min(...ps.map(p=>p.x)))-3,top=Math.floor(Math.min(...ps.map(p=>p.y)))-3,right=Math.ceil(Math.max(...ps.map(p=>p.x)))+3,bottom=Math.ceil(Math.max(...ps.map(p=>p.y)))+3;
  // Fractional origin is quantized only for pixels, never in the simulation.
@@ -79,7 +79,7 @@ function flowRack(a,row,y){
    for(let l=0;l<4;l++){
     const zz=.16+l*1.38;block(x,y,zz-.06,dx-.10,d,.09,'#a9b5af','#5e7378');
     const amount=clamp(fill*4-l,0,1);
-    if(amount>.02){const w=(dx-.34)*(.26+.74*amount),boxColor=visualStyle==='vivid'?blendHex(paletteCarton(color,a.i*37+j*11+l*5),color,.66):paletteCarton(color,a.i*37+j*11+l*5);
+    if(amount>.02&&!flowAtlasShelf(x,y,zz,a.sku,amount)){const w=(dx-.34)*(.26+.74*amount),boxColor=visualStyle==='vivid'?blendHex(paletteCarton(color,a.i*37+j*11+l*5),color,.66):paletteCarton(color,a.i*37+j*11+l*5);
      const n=scale>=5.2?3:1;for(let k=0;k<n;k++){const cx=x+.13+k*w/n;block(cx,y+.12,zz+.04,Math.max(.05,w/n-.035),d-.23,1.10,shade(boxColor,(k%2)*13),'#856f59');if(scale>=5.2){poly(plane(cx+w/n*.38,y+.16,w/n*.16,d-.31,zz+1.15),'#ead8b7',null);line([P(cx+w/n*.46,y+d-.10,zz+1.12),P(cx+w/n*.46,y+d-.10,zz+.75)],'#e7d4aa',.7);const labelW=w/n*.27;poly([P(cx+.07,y+d-.105,zz+.30),P(cx+.07+labelW,y+d-.105,zz+.30),P(cx+.07+labelW,y+d-.105,zz+.51),P(cx+.07,y+d-.105,zz+.51)],'#f6f1d8',null);if(scale>8)line([P(cx+.10,y+d-.103,zz+.37),P(cx+.04+labelW,y+d-.103,zz+.37)],'#685e51',.45);}}
      if(scale>3.5){line([P(x+.18,y+d-.10,zz+.50),P(x+w+.10,y+d-.10,zz+.50)],'#f4e4c187',.65);line([P(x+w*.52,y+d-.10,zz+.1),P(x+w*.52,y+d-.10,zz+.80)],'#9e805c',.5);}
     }
@@ -106,7 +106,10 @@ function flowTruck(t,inbound,c){
   for(let j=0;j<t.cargo.length;j++){const cargo=t.cargo[j],xx=x+.38+j*4.18/Math.max(6,t.cargo.length),w=Math.min(.61,4.18/Math.max(6,t.cargo.length)-.03);block(xx,y+.43,.51,w,1.13,.12,'#c09861','#87664e');block(xx+.03,y+.46,.63,Math.max(.03,w-.06),1.07,.94,SKUS[cargo.p.sku]?.color||'#cfb28b','#716956');
    if(fine){line([P(xx+w*.49,y+1.54,.64),P(xx+w*.49,y+1.54,1.55)],'#f8e8c7',.7);}
   }
-  // Rounded-looking three-tier cab, windshield, door, mirror, step and bumper.
+  // The pre-rendered cab contains only the vehicle shell; cargo remains real and animated.
+  const bakedCab=artMode==='illustrated'&&graphicsMode!=='light'&&scale>=3.8&&atlasDraw(ctx,inbound?'cabIn':'cabOut',P(cb+1.125,y+1.11,0),scale);
+  if(!bakedCab){
+  // Complete vector fallback (including live scenes before the atlas loads).
   block(cb+.12,y+.03,.26,2.01,2.12,.43,'#344b56');block(cb+.05,y+.06,.66,2.15,2.09,1.42,color,'#365965');
   block(cb+.24,y+.14,2.08,1.77,1.94,.15,shade(color,17),'#456b72');
   poly([P(cb+.28,y+2.16,1.34),P(cb+1.91,y+2.16,1.34),P(cb+1.81,y+2.16,1.98),P(cb+.28,y+2.16,1.98)],'#8ed0df','#486b76',.75);
@@ -118,7 +121,8 @@ function flowTruck(t,inbound,c){
   }
   for(const yy of [y+.15,y+1.72])block(front+(dir<0?-.07:0),yy,.47,.075,.31,.19,'#fff2ab','#657b78');
   block(cb+.12,y+.05,.23,2.03,2.19,.15,'#354f5a','#273e47');
-  for(const xx of [x+3.45,x+4.22,cb+.43,cb+1.73]){const pp=P(xx,y+2.23,.39);oval(pp,scale*.31,scale*.35,'#24353c','#1e313b',.65);oval(pp,scale*.17,scale*.19,'#aabdb9','#536a72',.55);if(fine)oval(pp,scale*.06,scale*.07,'#40575f');}
+  }
+  for(const xx of [x+3.45,x+4.22,...(bakedCab?[]:[cb+.43,cb+1.73])]){const pp=P(xx,y+2.23,.39);oval(pp,scale*.31,scale*.35,'#24353c','#1e313b',.65);oval(pp,scale*.17,scale*.19,'#aabdb9','#536a72',.55);if(fine)oval(pp,scale*.06,scale*.07,'#40575f');}
   if(fine){for(const xx of [x+.1,x+4.8])block(xx,y+2.19,.48,.12,.035,.14,'#ec704c');}
  });
 }
@@ -160,7 +164,9 @@ function flowCallout(text,x,y,c,dy=0){
 function flowWall(depth){
  // Single continuous rear facade, never walls between the live sectors.
  for(let x=-2;x<64;x+=6){const w=Math.min(6,64-x);if(!visible(x,-.5,w,.45,6.1))continue;
-  block(x,-.4,0,w,.36,5.65,'#b4cdd0','#5e7e85');block(x,-.36,0,.24,.37,5.72,'#62838f','#486a75');
+  block(x,-.4,0,w,.36,5.65,'#b4cdd0','#5e7e85');
+  if(scale>=3.8&&graphicsMode!=='light'){for(let xx=x+.5;xx<x+w-.1;xx+=.55)line([P(xx,-.025,.28),P(xx,-.025,3.82)],'#8eafb6',.72);block(x,-.022,.12,w,.14,.43,'#809ca0','#637d81');}
+  block(x,-.36,0,.24,.37,5.72,'#62838f','#486a75');
   const end=Math.min(x+w-.3,63.7);
   if(end>x+.8){poly([P(x+.58,.01,4.02),P(end,.01,4.02),P(end,.01,5.12),P(x+.58,.01,5.12)],'#a4d6e0','#6f9ba3',.65);line([P(x+.63,.015,4.85),P(end-.08,.015,4.85)],'#d9f1e5',.7);}
   block(x+.72,.04,5.20,Math.min(3.4,64-x-.72),.26,.13,'#fff2c3','#7c9293');
@@ -179,7 +185,10 @@ function flowSectorFloor(c,o){
  }
  for(const a of c.aisles){const ay=flowMapY(a.y,c);poly(plane(14,ay-1.37,26,2.74,.029),'#a2b0aa',null);linesOnFloor(14,ay,40,ay,'#fff9e5',.09,true);
   if(scale>=3.2){arrow(21,ay+.6,EAST,1.7);arrow(34,ay+.6,EAST,1.7);}
-  for(const yy of [ay-2.6,ay+1.4])poly(plane(14.35,yy-.18,24.85,1.95,.033),'#39475530',null);
+  for(const yy of [ay-2.6,ay+1.4]){
+   poly(plane(14.20,yy-.23,25.35,2.13,.032),'#39475523',null);
+   poly(plane(14.35,yy-.12,24.85,1.78,.033),'#39475542',null);
+  }
  }
  poly(plane(-2,y(23),66,1.6,.031),'#438e77',null);linesOnFloor(-2,y(24.4),64,y(24.4),'#f4efc8',.09);
  if(scale>=3.3){for(const x of [8,17,44,57])arrow(x,y(23.8),EAST,1.8,'#fff4cf');for(const x of [2,11,42,54])boxMark(x,y(18.8),2.0,2.0,'#e1b146','#d0d4bc');}
@@ -201,6 +210,12 @@ function flowSectorObjects(c,o){
    }
    block(x-.37,y(8.2),3.75,.78,7.72,.27,'#8db2bb','#517581');
    block(x-.80,y(8.05),4.02,1.60,8.05,.20,accent,'#446b74');
+   if(scale>=3.8&&graphicsMode!=='light'){
+    // Ribbed canopy, parapet, metallic gutter and wall-mounted task lighting.
+    for(let j=0;j<8;j++){const yy=y(8.25+j*.96);block(x-.83,yy,4.22,1.66,.095,.065,shade(accent,22),'#708e93');}
+    block(x-.88,y(8.02),4.02,.12,8.14,.22,'#537784','#345c69');
+    for(const yy of [y(8.4),y(15.30)]){block(x-.38,yy,3.42,.35,.34,.44,'#354e5a');block(x-.42,yy+.055,3.47,.10,.23,.20,'#ffe5a2');}
+   }
    if(close){block(x-.81,y(8.12),4.20,1.61,7.9,.085,shade(accent,24),'#66888e');for(const yy of [y(9.1),y(14.65)])block(x-.62,yy,3.90,1.24,.23,.08,'#fff4c6');}
    const lamp=t.mode==='docked'?'#55bc78':t.mode==='away'?'#e9b852':'#eb775c';
    block(x-.17,y(15.78),2.75,.34,.46,.34,'#273f49');block(x-.19,y(15.79),2.82,.38,.36,.18,lamp);
@@ -240,7 +255,7 @@ function drawFlow(){
  const c=S.cells[selectedCell];graphicsBegin();flowRender=true;flowDrawnSectors=flowDrawnMachines=flowFadedRacks=0;flowVehicleBadges=[];
  try{
   const mobile=W<680,module=flowLayout==='module',fit=flowLayout==='fit',depth=module?FLOW_PITCH:CFG.cells*FLOW_PITCH;
-  flowAX=mobile?.86:.88;flowAY=mobile?.46:.44;flowBX=mobile?-.53:-.68;flowBY=mobile?.45:.46;Z=.86;
+  flowAX=.80;flowAY=.36;flowBX=-.60;flowBY=.48;Z=.80;
   // 'fit' shows every module; the default frames the selected module closely while the other five extend behind it.
   const minX=flowAX*(-11)+flowBX*(depth+5),maxX=flowAX*78-flowBX*2,minY=flowAY*(-11)-8.2,maxY=flowAY*78+flowBY*(depth+5);
   if(fit||module){scale=Math.min((W-(mobile?28:94))/(maxX-minX),(H-85)/(maxY-minY))*flowZoom;ox=W*.5-(minX+maxX)*scale*.5+flowPanX;oy=H*.5-(minY+maxY)*scale*.5+flowPanY;}

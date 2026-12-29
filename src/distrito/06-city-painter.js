@@ -19,6 +19,7 @@ class TownPainter{
  tree(x,y,r,seed=5){if(!this.visible(x-r,y-r,2*r,2*r,3*r))return;
  const pal=['#4c924b','#8aae45','#347d58','#b1b84d','#6d9950','#529366'],c=pal[Math.abs(seed)%pal.length];this.soft(x,y,r*1.65,r*.87,.41);
  if(this.s<.16||graphicsMode==='light'){this.circle(x,y,r*1.7,r*.88,r*.76,c);return;}
+ if(artMode==='illustrated'&&this.s>=.22&&atlasDraw(this.g,'tree'+(Math.abs(seed)%3),this.p(x,y,0),this.s*r*.92))return;
  this.box(x-.9,y-.9,0,1.8,1.8,r*1.5,'#9d7551','#816744');
  const fill=(xx,yy,h,rr,ry,col)=>{const q=this.p(xx,yy,h),g=this.g;if(this.s<.42||artMode==='classic'||artMode==='pixel'){this.circle(xx,yy,h,rr,ry,col);return;}
  const g1=g.createRadialGradient(q.x-rr*this.s*.28,q.y-ry*this.s*.4,0,q.x,q.y,rr*this.s*1.15);g1.addColorStop(0,shade(col,34));g1.addColorStop(.58,col);g1.addColorStop(1,shade(col,-34));this.circle(xx,yy,h,rr,ry,g1);};

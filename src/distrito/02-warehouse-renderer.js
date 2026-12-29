@@ -69,7 +69,8 @@ function vehicleDraw(e){const type=e.type;contactSoft(P(e.x,e.y,0),scale*1.36,sc
 // f = longitudinal axis, s = lateral axis. The motor alone determines fork height and reach.
 const payloadOffset=e=>O+(e.extension||0);
 const machineTop=e=>e.type==='reach'?Math.max(3.55,e.lift+1.16):e.type==='front'?2.46:1.97;
-function machineParts(e,box,wheel,head,detail=true){
+function machineParts(e,box,wheel,head,detail=true,mode="all"){
+ const bodyOnly=mode==="body",mechanismsOnly=mode==="mechanisms";
  const c=e.color, dark='#304652',steel='#728a91',rubber='#283940',h=e.lift||0,r=e.extension||0;
  const B=(f,s,z,l,w,height,color)=>box(f,s,z,l,w,height,color);
  const W=(f,s,rad,z=rad)=>wheel(f,s,rad,z);
@@ -87,6 +88,7 @@ function machineParts(e,box,wheel,head,detail=true){
   head(f+lean,s+hand*.18,z+(standing?1.43:1.07));
  };
  if(e.type==='trans'){
+  if(!mechanismsOnly){
   // Electric rider pallet truck: standing platform, motor housing, tiller, short backrest and low forks.
   B(-1.12,-.48,.06,1.56,.96,.21,rubber);
   B(-.64,-.46,.27,1.06,.92,.33,c);B(-.36,-.43,.60,.78,.86,.32,c);
@@ -96,20 +98,21 @@ function machineParts(e,box,wheel,head,detail=true){
   B(.33,-.37,1.10,.10,.74,.09,steel);B(.33,-.05,.87,.09,.10,.31,steel);
   B(-.36,-.055,.91,.11,.11,.36,dark);B(-.49,-.06,1.25,.21,.12,.12,dark);
   B(-.56,-.24,1.36,.20,.48,.09,dark);B(-.56,-.065,1.45,.12,.13,.06,'#e96246');
-  for(const s of [-.34,.18])B(.40,s,.045+h,1.50,.16,.085,'#a3b1b0');
   if(detail){B(-.62,-.44,.48,.04,.88,.10,'#3a5159');B(-.29,-.443,.81,.26,.025,.045,'#fff2a6');B(-.19,.432,.67,.24,.025,.12,'#40565b');lights(.34,-.32,.62);}
   if(detail&&illustrated()){
    B(-.99,-.30,.42,.24,.60,.04,'#344d57');B(-.50,-.36,.60,.10,.72,.10,'#ecc24e');
    B(-.58,-.50,.37,.22,.035,.085,'#314750');B(-.58,.465,.37,.22,.035,.085,'#314750');
    for(const side of [-1,1]){const s=side<0?-.485:.462;B(-.56,s,.38,.54,.025,.12,'#dba43c');B(-.22,s,.69,.38,.018,.10,'#f7d264');B(-.53,s,.50,.09,.023,.13,'#384e55');}
    for(let j=0;j<4;j++)B(-1.06+j*.09,-.30,.392,.027,.60,.017,'#b5bab1');
-   for(const s of [-.33,.21])B(1.66,s,.048+h,.16,.12,.045,'#d9ddd2');
    B(-.39,-.088,1.28,.14,.18,.09,'#5e8387');
   }
   op(-.87,0,.34,true);
+  }
+  if(!bodyOnly){for(const s of [-.34,.18])B(.40,s,.045+h,1.50,.16,.085,'#a3b1b0');if(detail&&illustrated())for(const s of [-.33,.21])B(1.66,s,.048+h,.16,.12,.045,'#d9ddd2');}
   return;
  }
  const reach=e.type==='reach',len=reach?1.48:1.94,back=reach?-.90:-1.13;
+ if(!mechanismsOnly){
  // Chassis with genuine lower clearance, contrasting counterweight / battery panels.
  B(back,-.52,.17,len,1.04,.24,rubber);
  if(reach){
@@ -161,6 +164,8 @@ function machineParts(e,box,wheel,head,detail=true){
   if(reach){B(-.64,-.56,.97,.12,.035,.15,'#a0dfef');B(-.37,-.55,1.21,.23,.045,.10,'#3b7186');B(-.25,-.53,.55,.11,.07,.38,'#274f65');}
   else{B(back-.09,-.54,.44,.04,.14,.10,'#fa7458');B(back-.09,.40,.44,.04,.14,.10,'#fa7458');B(back-.08,-.43,.26,.095,.86,.12,'#3c515a');B(back+.25,-.34,1.25,.32,.68,.055,'#c6d2ca');}
  }
+ }
+ if(bodyOnly)return;
  // Mast stages telescope vertically as the carriage rises; the reach carriage extends independently.
  const base=.60,top=machineTop(e),outer=reach?3.45:2.10;
  for(const s of [-.39,.30]){
@@ -195,7 +200,10 @@ function isoMachine(e,detail=true){
  };
  const head=(f,s,z)=>layer(f,s,z,()=>{const q=xy(f,s),p=P(q.x,q.y,z),u=scale;oval(p,u*.17,u*.19,'#d9a47d',COL.ink,.7);oval({x:p.x,y:p.y-u*.13},u*.20,u*.10,'#f4ca4d',COL.ink,.7);
  if(illustrated()&&u>16){line([{x:p.x-u*.20,y:p.y-u*.09},{x:p.x+u*.20,y:p.y-u*.09}],'#d8a23b',Math.max(.65,u*.025));oval({x:p.x-u*.045,y:p.y-u*.13},u*.085,u*.035,'#fff1ae');const sign=Math.sign(Math.cos(a)+Math.sin(a));if(sign>0){for(const k of [-1,1]){oval({x:p.x+k*u*.066,y:p.y+u*.016},u*.044,u*.055,'#fff7e8');oval({x:p.x+k*u*.066+u*.012,y:p.y+u*.02},u*.018,u*.027,'#34464c');}line([{x:p.x-u*.043,y:p.y+u*.10},{x:p.x+u*.044,y:p.y+u*.095}],'#8c5b4c',.7);}}});
- machineParts(e,b,wheel,head,detail);
+ const baked=flowRender&&artMode==='illustrated'&&graphicsMode!=='light'&&!e.maintenance&&scale<27&&atlasMachineReady(e);
+ if(baked){
+  layer(-.12,0,.88,()=>drawAtlasMachine(e));machineParts(e,b,wheel,head,detail,'mechanisms');
+ }else machineParts(e,b,wheel,head,detail);
  if(e.load){const q=xy(payloadOffset(e),0);layer(payloadOffset(e),0,e.lift+.5,()=>pallet(q.x,q.y,e.lift,e.load,1.08));}
  parts.sort((a,b)=>a.d-b.d);for(const p of parts)p.fn();
 }
@@ -307,7 +315,7 @@ function cartonFinish(x,y,z,w,d,h,p,c){
   line([P(side,y+.03,z+h*.76),P(side,y+d-.03,z+h*.76)],'#fff3d788',sz);
  }
 }
-function simplePallet(x,y,z,p){if(!p)return;if(scale>=9&&graphicsMode!=='light'&&illustrated()){
+function simplePallet(x,y,z,p){if(!p)return;if(flowAtlasPallet(x,y,z,p))return;if(scale>=9&&graphicsMode!=='light'&&illustrated()){
  for(const xx of [x-.57,x-.11,x+.39])block(xx,y-.51,z,.18,1.02,.072,'#95643d','#6e614f');
  block(x-.61,y-.55,z+.072,1.22,1.10,.048,'#cb9d62','#736a5b');
  }else block(x-.61,y-.55,z,1.22,1.10,.12,'#b98855','#736a5b');const color=p.status==='Q'?'#d2b969':p.sku>=0?paletteCarton(SKUS[p.sku].color,p.id):paletteCarton('#d7be9a',p.id);const h=.35+.73*clamp(p.units/24,0,1);block(x-.56,y-.50,z+.12,1.12,1.00,h,shade(color,17),'#766b5a');cartonFinish(x-.56,y-.50,z+.12,1.12,1.00,h,p,color);if(p.status==='Q')line([P(x-.54,y+.51,z+.12+h*.55),P(x+.54,y+.51,z+.12+h*.55)],'#f4d54d',Math.max(1.4,scale*.15));if(scale>7){for(let j=1;j<3;j++)line([P(x-.55,y+.51,z+.12+j*h/3),P(x+.55,y+.51,z+.12+j*h/3)],shade(color,-28),.6);line([P(x,y+.51,z+.12),P(x,y+.51,z+.12+h)],shade(color,-15),.6);line([P(x-.43,y+.52,z+.21),P(x-.10,y+.52,z+.21)],p.status==='Q'?'#ffe046':p.sku<0?'#f8f5e6':SKUS[p.sku].color,Math.max(1.5,scale*.11));}}
