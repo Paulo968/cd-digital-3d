@@ -39,10 +39,6 @@ function flowRackOccludes(x,y,w,d,h){
  return p.x>=Math.min(...ps.map(q=>q.x))-scale*.5&&p.x<=Math.max(...ps.map(q=>q.x))+scale*.5&&p.y>=Math.min(...ps.map(q=>q.y))-scale&&p.y<=Math.max(...ps.map(q=>q.y))+scale;
 }
 
-function flowCanvasBackground(){
- const l=lightNow(),g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,l.dark>.5?'#213e5c':l.warm>.55?'#f5cfaa':'#a7dce0');g.addColorStop(.56,l.dark>.5?'#506477':'#e1ebd8');g.addColorStop(1,l.dark>.5?'#57695e':'#cadcb4');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- if(graphicsMode==='light'||l.dark>.5)return;ctx.save();ctx.globalAlpha=.40;for(let i=0;i<4;i++){const xx=W*(.13+.27*i),yy=H*(.11+(i%2)*.09),r=W*.13;oval({x:xx,y:yy},r,r*.25,'#fffdf1');oval({x:xx-r*.20,y:yy-r*.13},r*.56,r*.26,'#fffdf1');}ctx.restore();
-}
 // Cache static rack modules as transparent sprites. Live occupancy is part of the key;
 // animated vehicles retain their separate, depth-sorted drawing and never enter this cache.
 let flowRackCache=new Map(),flowRackCachePixels=0,flowRackCacheSignature='',flowRackHits=0,flowRackMisses=0;
@@ -265,10 +261,10 @@ function drawFlow(){
    ox=W*(tracking?.48:mobile?.44:.46)-(cx*flowAX+cy*flowBX)*scale+flowPanX;
    oy=H*(tracking?.55:flowAnchorCell===0?.70:flowAnchorCell===CFG.cells-1?.42:.55)-(cx*flowAY+cy*flowBY)*scale+flowPanY;
   }
-  ctx.setTransform(DPR,0,0,DPR,0,0);flowCanvasBackground();things=[];hit=[];
+  ctx.setTransform(DPR,0,0,DPR,0,0);things=[];hit=[];campusTerrain(depth);
   const pad=depth+5.0;
-  block(-11,-1.1,-1.12,89,pad+1.1,.78,'#497d75','#325b5f');
-  block(-10.9,-1.1,-.35,88.8,pad+1.1,.35,'#9bbab5','#547f80');poly(plane(-10.7,-.8,88.4,pad+.6,.015),'#d9dfd1',null);
+  poly(plane(-11,-1.1,89,pad+1.1,-.02),'#afbaac','#899b8d',.65);
+  poly(plane(-10.7,-.8,88.4,pad+.6,.015),'#d9dfd1',null);
   poly(plane(-10.5,-.4,8.5,depth+4.9,.021),'#7f9597',null);poly(plane(64.3,-.4,13.2,depth+4.9,.021),'#7f9597',null);
   if(scale>=3.2){linesOnFloor(-6.9,0,-6.9,depth+4.5,'#f3edcf',.10,true);linesOnFloor(71.7,0,71.7,depth+4.5,'#f3edcf',.10,true);}
   const cells=module?[c]:[...S.cells].reverse();
@@ -277,11 +273,11 @@ function drawFlow(){
   if(highFx()&&l0.dark>.12&&scale>=3.1){const o=flowBase(c);for(const [x,yy] of [[3,o+12],[45,o+12],[61,o+12]]){const p=P(x,yy,.04),rx=scale*4.2,ry=scale*2.0;if(p.x+rx<0||p.x-rx>W||p.y+ry<0||p.y-ry>H)continue;ctx.save();ctx.translate(p.x,p.y);ctx.scale(rx,ry);const g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(255,220,142,'+(l0.dark*.48)+')');g.addColorStop(1,'rgba(255,220,142,0)');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();}}
   flowWall(depth);
   for(const sector of cells){const o=flowBase(sector);if(!visible(-11,o,89,FLOW_PITCH,6.2))continue;flowSectorObjects(sector,o);}
-  flowForeground(depth);
+  flowForeground(depth);campusObjects(depth);
   things.sort((a,b)=>a.d-b.d);for(const item of things)item.fn();
   // X-ray view: keep the followed machine readable over its deliberately ghosted foreground.
   if(follow&&flowFadedRacks){const e=getEntity(selected);if(e&&S.fleet.includes(e)){const c=S.cells[e.cell],data={...e,x:flowMapX(e.x),y:flowMapY(e.y,c),lift:e.lift*.39,extension:(e.extension||0)*.72};flowEnlarge(data.x,data.y,scale>=4?1.18:1,()=>graphicsMode==='light'?flowMiniMachine(data):isoMachine(data,scale>=3.8));}}
-  graphicsFinish();const l=lightNow();
+  graphicsFinish();campusAfterLight();const l=lightNow();
   if(l.dark>.2&&graphicsMode!=='light'){for(const x of [4,12,28,41,52,62]){const q=P(x,.2,5.3),r=Math.max(6,scale*2.8),g=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,r);g.addColorStop(0,'rgba(255,219,132,'+(l.dark*.65)+')');g.addColorStop(1,'#ffe7a200');ctx.fillStyle=g;ctx.fillRect(q.x-r,q.y-r,r*2,r*2);}}
   // Retain only the selected module's process annotations, other sectors remain uncluttered.
   if(!fit&&flowZoom<1.8){const o=flowBase(c);flowCallout('ENTRADA',5,o+22.7,'#aa643a',18);flowCallout('ESTOQUE',27,o+22.7,'#356b88',16);flowCallout('SEPARAÇÃO',47,o+22.7,'#56836f',18);flowCallout('SAÍDA',62,o+22.7,'#2c7a74',20);}
@@ -301,7 +297,7 @@ function flowUI(){
  $('flowStock').textContent=fmt(sum(flowStock))+' / '+fmt(CFG.bays*CFG.levels*6*cells.length);
  $('flowReceived').textContent=fmt(sum(v=>v.received));$('flowPicked').textContent=fmt(sum(v=>v.picked));$('flowShipped').textContent=fmt(sum(v=>v.shipped));
  $('flowDemand').textContent=fmt(sum(v=>v.aisles.reduce((n,a)=>n+a.demand,0)))+' caixas pendentes';
- $('flowHint').textContent=on?(whole?'CD inteiro · indicadores dos 6 setores. Toque numa etapa para ampliar o setor selecionado.':follow?'Acompanhamento · estantes à frente ficam transparentes.':'Galpão aberto · arraste para explorar ou toque em uma etapa.'):'Visão aérea detalhada. Toque numa etapa para mudar de área.';
+ $('flowHint').textContent=on?(whole?'CD inteiro · indicadores dos 6 setores. Toque numa etapa para ampliar o setor selecionado.':follow?'Acompanhamento · estantes à frente ficam transparentes.':'Galpão aberto e entorno vivo · arraste para explorar ou toque em uma etapa.'):'Visão aérea detalhada. Toque numa etapa para mudar de área.';
  const e=getEntity(selected);$('flowLive').textContent=whole?'Selecione um setor para acompanhar de perto':e?e.id+' · '+maintenanceLabel(e):c.holdPicking?'Separação pausada':c.queue?'Fila de recebimento: '+c.queue+' caminhões':'Acompanhe o fluxo real do setor';
 }
 $('flowView').addEventListener('click',()=>openFlow());$('flowFit').addEventListener('click',()=>openFlow(selectedCell,'fit'));$('flowSector').addEventListener('change',()=>openFlow($('flowSector').value));

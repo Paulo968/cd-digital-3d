@@ -201,3 +201,9 @@ blender -b -t 4 --python scripts/render-visual-atlas.py -- /tmp/horizonte-machin
 python scripts/pack-visual-atlas.py /tmp/horizonte-atlas19 src/distrito/visual-atlas-data.js
 npm run build
 ```
+
+## Evolução 20 — entorno vivo (prévia)
+
+O CD deixa de ser uma ilha sobre um fundo vazio. A vista da maquete passa a compartilhar um terreno contínuo em coordenadas de mundo: vias perimetrais e arteriais se prolongam além do enquadramento, acessos às docas, calçadas, estacionamento, portaria, abrigo de ônibus, habitações, oficinas, comércio, praça arborizada e campos no entorno. O corte do galpão e os seis setores continuam operacionais. A vegetação reutiliza os ativos 3D existentes quando apropriado; o fundo e as formas respeitam distância, enquadramento e perfil gráfico.
+
+As dez viaturas ambientais (incluindo ônibus), pedestres e aves são cenografia animada e determinística, avançam com o relógio da simulação (pausam junto), não representam novos pedidos nem funcionários ou veículos operacionais. O início de trajetos de cargas efetivamente expedidas é projetado na via arterial a partir do ledger da cidade; essa projeção é ilustrativa e não é um modelo físico de manobras ou circulação rodoviária no pátio. Não altera cargas, endereços, estoques, 42 equipamentos, equipe simulada, regras de tráfego urbano ou indicadores. As ruas do entorno são uma representação local fictícia, não um levantamento geográfico de Goiânia.
