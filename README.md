@@ -2,13 +2,13 @@
 
 **[Abrir a operação](https://paulo968.github.io/cd-digital-3d/)**
 
-Simulação original e fictícia de um centro de distribuição em funcionamento, executada no navegador com HTML, CSS, JavaScript e Canvas 2D/2,5D. O projeto estuda os fluxos logísticos, a liderança de turno e a visualização operacional sem reproduzir a instalação, as marcas ou os dados de uma empresa existente.
+Simulação original e fictícia de um centro de distribuição em funcionamento, executada no navegador com HTML, CSS, JavaScript e Three.js. A operação principal agora usa geometria 3D; a antiga vista Canvas 2,5D está preservada no histórico e como retorno automático caso o WebGL não possa iniciar. O projeto estuda os fluxos logísticos, a liderança de turno e a visualização operacional sem reproduzir a instalação, as marcas ou os dados de uma empresa existente.
 
 ## Escopo atual
 
 - Galpão fictício de 32.000 m²: 18 ruas, 23.040 endereços, 12 docas e 42 equipamentos.
 - Recebimento, staging, armazenagem elevada, reposição do nível 1, separação, conferência, consolidação e expedição.
-- A experiência principal usa visão aérea da cidade e do CD; a antiga câmera dentro das ruas foi retirada da navegação. As ruas do depósito e máquinas podem ser selecionadas em visão elevada.
+- A experiência principal abre o CD tridimensional. A cidade, as ruas do depósito, as câmeras de máquinas, o painel do supervisor e o módulo Blender Doca 07 compartilham o mesmo turno.
 - Região urbana fictícia ampliada de 840 × 640 para 1.800 × 1.350 unidades de desenho (4,52 vezes a área); bairros, polo industrial, rio, duas travessias, parques e comércio.
 - Rede rodoviária compartilhada entre o desenho e a simulação: 283 ligações, caminho mínimo no grafo, 32 automóveis e 2 ônibus simulados, semáforos e reservas de cruzamento. As cargas só circulam após a expedição real do motor.
 - Atalhos para enquadramento regional, polo logístico, centro histórico, bairros e parque; nível de zoom e qualidade ajustáveis no celular.
@@ -17,13 +17,13 @@ Simulação original e fictícia de um centro de distribuição em funcionamento
 - Controle de turno: manutenções, retenção e inspeção de qualidade, fila extraordinária de caminhões, urgências e equipe volante.
 - Consulta didática por endereço ou ID de palete, histórico em memória, eventos e balanço de estoque.
 - Iluminação e personagens originais estilizados; três perfis gráficos, sem HDRI nem física 3D certificada.
-- A operação 2,5D continua estática, sem React nem Vite. O piloto tridimensional separado utiliza Three.js empacotado localmente.
+- Three.js empacotado localmente, sem dependência de CDN. Os modelos de escala regional usam malhas instanciadas, enquanto a Doca 07 e a frontal selecionada utilizam o modelo Blender.
 
 A [vila piloto](https://paulo968.github.io/cd-digital-3d/vila/) e [Goiânia Viva](https://paulo968.github.io/cd-digital-3d/goiania/) continuam acessíveis como experiências secundárias independentes. Goiânia Viva é uma experiência experimental com rotas aproximadas e geometria do OpenStreetMap quando disponível; não é uma ferramenta de navegação.
 
-## Piloto 3D com Blender
+## Migração para 3D e arquivo histórico
 
-Abra **Doca 3D · piloto** dentro da operação para explorar o módulo em perspectiva e acompanhar a saída S01 com o mesmo motor. O [modelo independente](https://paulo968.github.io/cd-digital-3d/vila/doca3d/) funciona como visita demonstrativa. A evolução do primeiro 3D, do 2,5D e da migração gradual está registrada em [docs/evolucao-3d.md](docs/evolucao-3d.md).
+A operação abre no 3D. Use Cidade, Dentro das ruas, CD e **Doca 07 · detalhe**. O módulo detalhado acompanha a saída S01 com o mesmo motor. O 2,5D está arquivado na [branch histórica](https://github.com/Paulo968/cd-digital-3d/tree/archive/2.5d-2026-12-30), com [capturas antes e depois](docs/capturas/README.md). O [modelo independente](https://paulo968.github.io/cd-digital-3d/vila/doca3d/) funciona como visita demonstrativa. A evolução do primeiro 3D, do 2,5D e da migração gradual está registrada em [docs/evolucao-3d.md](docs/evolucao-3d.md).
 
 ## Perfis gráficos
 

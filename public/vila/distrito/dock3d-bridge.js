@@ -41,7 +41,7 @@
     const bar=document.createElement('div');
     Object.assign(bar.style,{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'8px 12px',background:'#132a2c',color:'#fff',gap:'8px'});
     const title=document.createElement('strong');title.textContent='Horizonte · Doca 3D';
-    const back=document.createElement('button');back.type='button';Object.assign(back.style,{background:'#b7dace',color:'#17312e',border:'1px solid #b7dace',fontWeight:'800',fontSize:'12px'});back.textContent='← Voltar ao 2,5D';back.addEventListener('click',close);bar.append(title,back);
+    const back=document.createElement('button');back.type='button';Object.assign(back.style,{background:'#b7dace',color:'#17312e',border:'1px solid #b7dace',fontWeight:'800',fontSize:'12px'});back.textContent='← Voltar ao CD 3D';back.addEventListener('click',close);bar.append(title,back);
     frame=document.createElement('iframe');frame.title='Doca 07 — piloto 3D';frame.src='../doca3d/?integrado=1';
     Object.assign(frame.style,{border:'0',width:'100%',flex:'1',minHeight:'0'});frame.addEventListener('load',send);
     overlay.append(bar,frame);document.body.append(overlay);back.focus();timer=setInterval(send,250);
