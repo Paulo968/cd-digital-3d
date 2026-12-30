@@ -13,3 +13,6 @@ Simulação didática de duas DTs, seis volumes por carga e três SKUs fictício
 Modelo original, texturas aplicadas a concreto e papelão, sombras 3D no desktop e sombras de contato no perfil móvel, sem troca por desenhos 2.5D. As animações de caixas, empilhadeira e caminhão são didáticas; personagens fixos ainda precisam de rig/animação e não há física industrial validada. Este é o primeiro módulo, não o galpão completo. Próxima etapa: ampliar posições e corredores, reabastecimento aéreo, equipa e estações; só depois bairro/cidade.
 
 Os testes automáticos cobrem duas cargas completas, preservação do saldo, ordem das fases, divergência e reset. Capturas em [docs](docs/). 
+
+## Evolução v2
+Armazenagem ampliada, sete materiais procedurais PBR de 1024×1024, cinco personagens articulados por juntas rígidas a partir do GLB existente, movimento de rodas e gestos ligados ao fluxo. `src/actors.js` e `src/materials.js` isolam essas responsabilidades. Os racks adicionais representam outras posições visuais, sem saldo contabilizado. Animação é procedural e didática; não usa mocap, malha deformável ou detecção de colisão. Consulte `docs/EVOLUCAO.md`.

@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "build:3d": "esbuild src/scene.js --bundle --minify --format=iife --target=es2020 --outfile=public/assets/cd.js --legal-comments=linked",
-    "lint": "node --check src/engine.js && node --check src/scene.js && node scripts/verify.mjs",
-    "test": "node --test scripts/engine.test.mjs",
+    "lint": "node --check src/engine.js && node --check src/scene.js && node --check src/actors.js && node --check src/materials.js && node scripts/verify.mjs",
+    "test": "node --test scripts/*.test.mjs",
     "build": "npm run build:3d && node scripts/build.mjs"
   },
   "dependencies": {"three":"0.170.0"},
