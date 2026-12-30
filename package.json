@@ -5,7 +5,14 @@
   "type": "module",
   "scripts": {
     "lint": "node scripts/verify-static.mjs",
-    "test": "node scripts/verify-distrito.mjs && node scripts/verify-vila.mjs && node scripts/verify-graphics.mjs && node scripts/verify-loads.mjs && node scripts/verify-machines.mjs && node scripts/verify-town.mjs && node scripts/verify-traffic.mjs",
-    "build": "node scripts/build.mjs"
+    "test": "node scripts/verify-distrito.mjs && node scripts/verify-vila.mjs && node scripts/verify-graphics.mjs && node scripts/verify-loads.mjs && node scripts/verify-machines.mjs && node scripts/verify-town.mjs && node scripts/verify-traffic.mjs && node scripts/verify-dock3d.mjs",
+    "build": "node scripts/build.mjs",
+    "build:3d": "esbuild src/dock-viewer.js --bundle --minify --format=iife --target=es2020 --outfile=public/vila/doca3d/viewer.bundle.js --legal-comments=linked"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2"
   }
 }

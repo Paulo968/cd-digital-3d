@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { Script } from 'node:vm'
 const root = new URL('../public/', import.meta.url)
-const htmlPaths = ['index.html', 'vila/index.html', 'vila/distrito/index.html', 'goiania/index.html']
+const htmlPaths = ['index.html', 'vila/index.html', 'vila/distrito/index.html', 'goiania/index.html', 'vila/doca3d/index.html']
 for (const path of htmlPaths) {
   const url = new URL(path, root)
   const html = readFileSync(url, 'utf8')
@@ -21,3 +21,4 @@ for (const path of htmlPaths) {
 const entry = readFileSync(new URL('index.html', root), 'utf8')
 assert(entry.includes('content="0; url=./vila/distrito/"'))
 console.log('PASS: HTML entry points, embedded JavaScript syntax and local navigation.')
+

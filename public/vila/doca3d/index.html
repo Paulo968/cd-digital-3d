@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Horizonte · Doca 3D</title>
+<link rel="stylesheet" href="./dock.css">
+</head>
+<body>
+<header><div><p>HORIZONTE LOGÍSTICA</p><h1>Doca 07 <span>3D experimental</span></h1></div><a id="return" href="../distrito/">← Operação</a></header>
+<main>
+<section class="viewport" id="viewport" aria-label="Modelo tridimensional da doca">
+<div id="sceneStatus" role="status">Preparando a Doca 07…</div>
+<div class="viewtoolbar"><button id="orbit" aria-pressed="true">Vista livre</button><button id="walk" aria-pressed="false">Ronda</button><button id="resetView" aria-label="Restaurar câmera">↻</button><button id="quality" aria-pressed="false">Qualidade leve</button></div>
+<div id="walkControls" hidden><button data-walk="-1" aria-label="Caminhar à esquerda">←</button><button data-walk="1" aria-label="Caminhar à direita">→</button></div>
+<div class="help" id="help">Arraste para girar · pinça ou rolagem para aproximar</div>
+</section>
+<aside>
+<div class="connection" id="connection">Visita demonstrativa · sem motor conectado</div>
+<div class="load"><small id="dockName">Modelo visual da Doca 07</small><h2 id="loadId">Sem carga vinculada</h2><p id="destination">Explore o ambiente modelado no Blender.</p><p id="loadStatus">—</p></div>
+<div class="kpis"><div><strong id="picked">—</strong><small>Separados</small></div><div><strong id="checked">—</strong><small>Conferidos</small></div><div><strong id="loaded">—</strong><small>Carregados</small></div></div>
+<div class="meter"><i id="progress"></i></div>
+<dl><div><dt>Relógio do turno</dt><dd id="clock">—</dd></div><div><dt>Empilhadeira</dt><dd id="forkTask">—</dd></div><div><dt>Caminhão</dt><dd id="truck">—</dd></div><div><dt>Palete no staging</dt><dd id="stage">—</dd></div><div><dt>Fila geral de saída</dt><dd id="queue">—</dd></div></dl>
+<p class="note">Ambiente didático fictício. Na integração, os indicadores, caminhão, staging e volumes na esteira leem o motor existente; posições dos operadores, equipamento, letreiros e layout são ilustrativos.</p>
+</aside>
+</main>
+<script src="./viewer.bundle.js" defer></script>
+</body>
+</html>

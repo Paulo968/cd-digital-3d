@@ -17,9 +17,13 @@ Simulação original e fictícia de um centro de distribuição em funcionamento
 - Controle de turno: manutenções, retenção e inspeção de qualidade, fila extraordinária de caminhões, urgências e equipe volante.
 - Consulta didática por endereço ou ID de palete, histórico em memória, eventos e balanço de estoque.
 - Iluminação e personagens originais estilizados; três perfis gráficos, sem HDRI nem física 3D certificada.
-- Código estático sem React, Three.js, Vite ou outras dependências de execução ou compilação.
+- A operação 2,5D continua estática, sem React nem Vite. O piloto tridimensional separado utiliza Three.js empacotado localmente.
 
 A [vila piloto](https://paulo968.github.io/cd-digital-3d/vila/) e [Goiânia Viva](https://paulo968.github.io/cd-digital-3d/goiania/) continuam acessíveis como experiências secundárias independentes. Goiânia Viva é uma experiência experimental com rotas aproximadas e geometria do OpenStreetMap quando disponível; não é uma ferramenta de navegação.
+
+## Piloto 3D com Blender
+
+Abra **Doca 3D · piloto** dentro da operação para explorar o módulo em perspectiva e acompanhar a saída S01 com o mesmo motor. O [modelo independente](https://paulo968.github.io/cd-digital-3d/vila/doca3d/) funciona como visita demonstrativa. A evolução do primeiro 3D, do 2,5D e da migração gradual está registrada em [docs/evolucao-3d.md](docs/evolucao-3d.md).
 
 ## Perfis gráficos
 
@@ -125,3 +129,4 @@ Os testes isolados simulam 20 minutos de operação da vila piloto e do distrito
 Todos os dados, dimensões, tempos, famílias de produto e processos são sintéticos. Este é um projeto de estudo, não um WMS de produção, treinamento certificado, simulador físico de segurança ou controlador de equipamentos. O turno fica em memória e reinicia ao recarregar.
 
 O código não possui licença de código aberto. Sua publicação não concede automaticamente permissão para redistribuição ou trabalhos derivados.
+
