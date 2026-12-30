@@ -3,3 +3,5 @@
 #parallelCount{float:right;color:#a9dbac;font-size:.75rem;font-weight:500}#lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0}.lane{position:relative;overflow:hidden;padding:8px 9px 11px;border:1px solid #ffffff20;border-radius:7px;background:#ffffff0a}.lane strong,.lane small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lane strong{font-size:.78rem}.lane small{font-size:.7rem;opacity:.8}.lane i{position:absolute;bottom:0;left:0;height:3px;background:#a9dbac}#queues{opacity:.8;font-size:.7rem}
 
 .sector-label{display:block;color:#b7cec4;font-size:11px;margin:0 0 4px}#sector{color:#e9f1e9;background:#29464b;border:1px solid #ffffff25;border-radius:8px;width:100%;font:inherit;padding:9px 8px;margin-bottom:12px}#inboundCount{float:right;color:#a9dbac;font-weight:500;font-size:.75rem}#inboundStatus{color:#b7cec4}
+
+.tools #cityToggle{width:54px;font-size:11px;font-weight:650;justify-self:end}.tools button{justify-self:end}
