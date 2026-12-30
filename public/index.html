@@ -1,23 +1,9 @@
-<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#132c30"><title>Horizonte · CD 3D</title><link rel="stylesheet" href="./assets/cd.css?v=2"></head>
-<body>
-<header><div class="brand"><span class="monogram">H</span><div><h1>Horizonte <span>CD 3D</span></h1><p>Separação e expedição · laboratório logístico</p></div></div><div class="live"><i id="lamp"></i><span id="live">Carregando</span></div></header>
-<main>
-<section class="visual">
- <div class="viewbar" aria-label="Câmeras"><button data-camera="all" class="active">Geral</button><button data-camera="stock">210 / 211</button><button data-camera="pick">Separação</button><button data-camera="check">Conferência</button><button data-camera="dock">Doca</button><button id="fullscreen" aria-label="Tela cheia">⛶</button></div>
- <div class="viewport" id="scene"><div id="loading" role="status"><strong>Preparando o CD 3D</strong><span>Carregando o modelo e os materiais…</span></div><div id="viewHint">Arraste para girar · pinça para aproximar</div><div class="scenePhase"><i></i><span id="phaseScene">Carregando</span></div></div>
- <div class="controls"><button id="play" class="primary" disabled>▶ Iniciar turno</button><div class="speed" aria-label="Velocidade"><button data-speed="1" class="active">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button></div><span id="clock" class="clock">06:00:00</span><button id="reset" disabled title="Reiniciar turno">↻</button></div>
-</section>
-<aside class="panel">
- <div class="order"><div><small>CARGA ATUAL</small><h2 id="order">DT 071</h2><p id="destination">Goiânia · rota local</p></div><span id="status" class="status">Aguardando</span></div>
- <div class="metrics"><div><strong id="picked">0/12</strong><span>Separados</span></div><div><strong id="checked">0/12</strong><span>Conferidos</span></div><div><strong id="loaded">0/12</strong><span>Carregados</span></div></div>
- <div class="progress"><i id="progress"></i></div>
- <div class="task"><small>TAREFA EM ANDAMENTO</small><strong id="phase">Preparando pedido</strong><span id="volume">Volume 1/6</span><div class="taskprogress"><i id="taskProgress"></i></div></div>
- <details class="stock" open><summary>Estoque 210 / 211</summary><table><thead><tr><th>SKU</th><th>210 · F</th><th>211 · N</th></tr></thead><tbody id="stockRows"></tbody></table><p>1 F = 24 N · unid. didáticas</p></details>
- <div class="actions"><button id="divergence" disabled>Testar divergência</button><button id="recheck" disabled>Reconferir</button></div>
- <details class="events"><summary>Diário do turno <span id="eventCount">0</span></summary><ol id="eventList"></ol></details>
- <div class="note">Cenário fictício · 2 cargas, 12 volumes. O 3D e os indicadores usam um único motor de operação.</div>
-</aside>
-</main>
-<script src="./assets/cd.js?v=2" defer></script>
-</body></html>
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#143037"><title>Horizonte · Centro de distribuição</title><link rel="stylesheet" href="./assets/cd.css?v=3"></head>
+<body><main id="world"><div id="scene" aria-label="Centro de distribuição em 3D"></div>
+<header class="top"><div class="brand"><span class="mark">H</span><div><h1>Horizonte</h1><span>Centro de distribuição</span></div></div><button id="summary" aria-expanded="false" aria-controls="drawer">☰ Operação</button></header>
+<div id="loading"><span class="spinner"></span><strong>Preparando o centro de distribuição</strong><small>Carregando o ambiente 3D</small></div>
+<div class="phase"><span id="lamp"></span><span id="phase">Carregando…</span><span class="sep">·</span><span id="order">DT 071</span></div>
+<aside id="drawer" hidden><div class="drawer-head"><div><small>OPERAÇÃO</small><h2 id="destination">Carga atual</h2></div><button id="close" aria-label="Fechar painel">×</button></div><div class="metrics"><div><b id="picked">0/12</b><small>Separados</small></div><div><b id="checked">0/12</b><small>Conferidos</small></div><div><b id="loaded">0/12</b><small>Carregados</small></div></div><div class="bar"><i id="progress"></i></div><p id="volume"></p><h3>Estoque</h3><table><thead><tr><th>SKU</th><th>210 · F</th><th>211 · N</th></tr></thead><tbody id="stockRows"></tbody></table><div class="actions"><button id="divergence" disabled>Testar divergência</button><button id="recheck" disabled>Reconferir</button></div><details><summary>Diário do turno</summary><ol id="events"></ol></details></aside>
+<div class="tools"><button id="home" title="Visão geral" aria-label="Visão geral">⌂</button><button id="focus" title="Acompanhar atividade" aria-label="Acompanhar atividade" aria-pressed="false">◎</button><button id="fullscreen" title="Tela cheia" aria-label="Tela cheia">⛶</button></div>
+<div class="bottom"><div class="operation"><button class="start" id="play" disabled>▶ Iniciar turno</button><button id="speed" aria-label="Alterar velocidade">1×</button><span id="clock">06:00:00</span><button id="reset" title="Reiniciar turno" aria-label="Reiniciar turno" disabled>↻</button></div><div class="hint">Arraste para girar · amplie para explorar</div></div></main><script src="./assets/cd.js?v=3" defer></script></body></html>
