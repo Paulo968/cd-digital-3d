@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {surface} from './materials.js';
+import {STAGE,boxSlot} from './motion.js';
 export function warehouse(scene,renderer){
  const g=new T.Group();scene.add(g);
  const geo=new T.BoxGeometry(1,1,1),batch=new Map(),mats=new Map(),surfaces={};
@@ -11,9 +12,10 @@ export function warehouse(scene,renderer){
  function sign(label,x,y,z,w,h,angle=0,background='#1b4053'){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle=background;ctx.fillRect(0,0,512,128);ctx.fillStyle='#f3f4e9';ctx.font='bold 48px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,256,64,480);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const o=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,side:T.DoubleSide}));o.position.set(x,y,z);o.rotation.y=angle;g.add(o);return o}
  function floorLabel(label,x,z,w,h){const o=sign(label,x,.027,z,w,h,0,'#3e776b');o.rotation.x=-Math.PI/2;return o}
  function carton(parent,x,y,z,scale=1){const c=new T.Group();parent.add(c);c.position.set(x,y,z);c.scale.setScalar(scale);mesh(c,'#c59b64',0,.24,0,.60,.48,.45,'paper');mesh(c,'#e1c5a0',0,.484,0,.10,.009,.45);mesh(c,'#f0e8d7',0,.28,.23,.25,.14,.009);for(let i=0;i<8;i++)mesh(c,'#333a39',-.085+i*.023,.28,.237,.009,.085,.005);return c}
- function pallet(parent,x,y,z){const p=new T.Group();parent.add(p);p.position.set(x,y,z);for(const d of [-.37,0,.37])mesh(p,'#9b754a',0,.055,d,1.14,.11,.13,'wood');for(let i=0;i<6;i++)mesh(p,'#c0935c',-.47+i*.19,.14,0,.16,.07,.96,'wood');for(let i=0;i<6;i++)carton(p,(i%2-.5)*.58,.18,((i/2|0)%2-.5)*.46, .9).position.y+=i>=4?.43:0;return p}
+ function pallet(parent,x,y,z){const p=new T.Group();parent.add(p);p.position.set(x,y,z);for(const dz of [-.42,0,.42])for(const dx of [-.46,0,.46])mesh(p,'#9b754a',dx,.061,dz,.18,.122,.11,'wood');for(let i=0;i<6;i++)mesh(p,'#c0935c',-.47+i*.19,.16,0,.16,.076,.96,'wood');const boxes=Array.from({length:6},(_,i)=>{const b=boxSlot(i);return carton(p,b.x,b.y,b.z,.9)});return {p,boxes}}
+
  const floorMat=mat('#e0e0d8','concrete',.85).clone();floorMat.map=surfaces.concrete.map.clone();floorMat.map.repeat.set(16,10);floorMat.map.needsUpdate=true;floorMat.bumpMap=surfaces.concrete.bumpMap.clone();floorMat.bumpMap.repeat.set(16,10);floorMat.bumpMap.needsUpdate=true;
- box('#344b50',0,-.43,0,32,.8,19);box('#6d7d7e',11,-1.10,-14.0,9.6,.16,9.0,'concrete');add(floorMat,0,-.025,0,32,.05,19);
+ box('#344b50',0,-.43,0,32,.8,19);box('#6d7d7e',11,-1.10,-19.5,9.6,.16,20.0,'concrete');add(floorMat,0,-.025,0,32,.05,19);
  // Back and left walls only: open cutaway keeps the entire process visible.
  box('#d6dfdb',-3.25,2.7,-9.35,25.5,5.4,.22,'wall');box('#d6dfdb',14.25,2.7,-9.35,3.5,5.4,.22,'wall');box('#d6dfdb',11.0,4.35,-9.35,3.1,2.1,.22,'wall');box('#d6dfdb',-15.9,2.7,-3.7,.22,5.4,11.4,'wall');box('#386073',-3.25,.46,-9.20,25.5,.9,.12);box('#386073',14.25,.46,-9.20,3.5,.9,.12);box('#386073',-15.75,.46,-3.7,.12,.9,11.3);
  for(const x of [-15.7,-10.5,-5.25,0,5.25,9.3,12.7,15.7]){box('#536e77',x,2.65,-9.10,.26,5.3,.30,'metal');box('#536e77',x,5.25,-9.05,.35,.30,.46,'metal');}
@@ -38,7 +40,7 @@ export function warehouse(scene,renderer){
  table(-2.2,-3.3);table(.5,-3.3);table(4.4,-3.3);
  // RF station and returnable box.
  for(const x of [-2.2,.5,4.4]){box('#34494b',x+.57,1.23,-3.65,.12,.38,.12);box('#223b42',x+.57,1.51,-3.65,.55,.35,.075);box('#91bfaa',x+.57,1.51,-3.60,.47,.26,.011);}
- box('#327e9c',-2.35,1.18,-3.3,.68,.25,.48);box('#327e9c',.32,1.18,-3.3,.68,.25,.48);
+ box('#327e9c',-2.85,1.18,-3.3,.68,.25,.48);box('#327e9c',.32,1.18,-3.3,.68,.25,.48);
  floorLabel('SEPARAÇÃO',-1.1,-1.55,4.7,1.02);floorLabel('CONFERÊNCIA',4.4,-1.55,2.6,.8);
  // Roller conveyor with actual steel cylinders.
  const rollerGeo=new T.CylinderGeometry(.067,.067,.94,12);const rollerMat=mat('#a0abad','metal',.46);const rollers=[];
@@ -48,11 +50,11 @@ export function warehouse(scene,renderer){
  for(const x of [7.4,11.0,14.6]){for(const z of [-4.8,-1.9]){for(const dz of [-1.15,1.15])box('#dabb54',x,.019,z+dz,3.0,.014,.065);for(const dx of [-1.5,1.5])box('#dabb54',x+dx,.019,z,.065,.014,2.3);}
  for(const dx of [-1.50,1.50])box('#234354',x+dx,1.61,-9.04,.27,3.22,.33,'metal');box('#234354',x,3.25,-9.04,3.22,.25,.32,'metal');if(x!==11){box('#536e76',x,1.64,-9.20,2.82,3.0,.08,'metal');for(let y=.25;y<3.1;y+=.25)box('#7b9299',x,y,-9.132,2.77,.045,.07,'metal');}
  sign('DOCA '+(1+[7.4,11,14.6].indexOf(x)),x,3.62,-9.02,2.7,.44);for(const dx of [-1.6,1.6]){box('#e2ae39',x+dx,.41,-7.75,.18,.82,.18);for(let q=0;q<3;q++)box('#344047',x+dx,.17+q*.25,-7.75,.19,.10,.19);}}
- floorLabel('STAGING',11.0,.35,4.5,.85);
+ floorLabel('STAGING',8.6,.35,2.8,.85);box('#78878c',11,.012,-9.74,2.24,.07,.58,'metal');
  // Active stock and pallet meshes are animated by the simulation.
  const stock=[];for(let i=0;i<3;i++){stock[i]=[];for(let j=0;j<4;j++)stock[i].push(carton(g,-6.4+(j%2-.5)*.64,.40+Math.floor(j/2)*1.03,-6.8+2.4*i,.93));}
- const active=carton(g,-2.2,1.08,-3.3),checked=Array.from({length:6},(_,i)=>carton(g,7.0+(i%3)*.64,.01,1.3+Math.floor(i/3)*.53,.92));
- const stage=pallet(g,8.2,0,-1.9),carry=pallet(g,0,0,0);stage.visible=carry.visible=active.visible=false;checked.forEach(x=>x.visible=false);
+ const active=carton(g,-2.2,1.075,-3.3,.9);
+ const palletAssembly=pallet(g,STAGE.x,0,STAGE.z),stage=palletAssembly.p;stage.rotation.y=STAGE.yaw;const boxes=palletAssembly.boxes;boxes.forEach(x=>x.visible=false);active.visible=false;
  for(const [material,items] of batch){const o=new T.InstancedMesh(geo,material,items.length);const m=new T.Matrix4();items.forEach(([x,y,z,w,h,d],i)=>{m.makeScale(w,h,d);m.setPosition(x,y,z);o.setMatrixAt(i,m)});o.instanceMatrix.needsUpdate=true;g.add(o)}
- return {g,active,checked,stage,carry,stock,rollers,surfaces};
+ return {g,active,stage,boxes,stock,rollers,surfaces};
 }

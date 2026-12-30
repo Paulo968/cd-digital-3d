@@ -32,10 +32,10 @@ export function articulate(person){
  body.traverse(m=>{if(m.isMesh)split(m,rig);});person.remove(body);rig.headBase=head.rotation.clone();return rig;
 }
 export function act(rig,position,yaw,mode,t,reach=0){
- if(!rig)return;const {person,head,armL,armR,legL,legR}=rig,walking=mode==='walk'||mode==='push',cycle=Math.sin(t*10),stride=walking?cycle*.35:0;
+ if(!rig)return;const {person,head,armL,armR,legL,legR}=rig,walking=mode==='walk'||mode==='push'||mode==='carry',cycle=Math.sin(t*10),stride=walking?cycle*.35:0;
  person.position.set(position[0], walking?Math.abs(cycle)*.025:0,position[1]);person.rotation.y=yaw;
- legL.rotation.x=stride;legR.rotation.x=-stride;armL.rotation.x=mode==='push'?-.16:walking?-stride*.65:reach*.42;
- armR.rotation.x=mode==='push'?-.18:walking?stride*.45:reach*.55;
+ legL.rotation.x=stride;legR.rotation.x=-stride;armL.rotation.x=mode==='carry'?-.75:mode==='push'?-.32:walking?-stride*.65:reach*.42;
+ armR.rotation.x=mode==='carry'?-.75:mode==='push'?-.32:walking?stride*.45:reach*.55;
  armL.rotation.z=mode==='pick'?-.07*reach:0;armR.rotation.z=mode==='pick'?.07*reach:0;
  head.rotation.copy(rig.headBase);head.rotation.x+=mode==='scan'? .16+.08*Math.sin(t*5):mode==='pick'?.10*reach:0;
  head.rotation.y+=walking?.05*Math.sin(t*4):.06*Math.sin(t*2);

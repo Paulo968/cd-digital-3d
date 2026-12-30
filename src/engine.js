@@ -4,7 +4,7 @@ const ORDERS=[
  {id:'DT 071',destination:'Goiânia · rota local',items:[['A01',6],['B02',8],['C03',6],['A01',8],['B02',6],['C03',4]]},
  {id:'DT 072',destination:'Anápolis · rota regional',items:[['C03',6],['A01',8],['B02',6],['C03',8],['A01',6],['B02',4]]}
 ];
-export const TIMES={queue:2,replenish:4,pick:3,belt:3.2,conference:3,consolidate:2.5,staging:2,load:10,depart:5,arrive:4};
+export const TIMES={queue:2,replenish:16,pick:5,belt:11,conference:13,consolidate:8,staging:2,load:22,depart:5,arrive:4};
 export const LABELS={queue:'Preparando pedido',replenish:'Reabastecendo 211',pick:'Separação unitária',belt:'Volume na esteira',conference:'Conferência cega',blocked:'Divergência · bloqueado',consolidate:'Consolidando os volumes',staging:'Palete em staging',load:'Carregando caminhão',depart:'Caminhão saindo',arrive:'Próximo caminhão',done:'Turno concluído'};
 export function createState(){
  const reserve={A01:4,B02:4,C03:4},pick={A01:4,B02:8,C03:6};
