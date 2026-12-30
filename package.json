@@ -1,18 +1,14 @@
 {
   "name": "distrito-horizonte",
-  "private": true,
   "version": "1.0.0",
+  "private": true,
   "type": "module",
   "scripts": {
-    "lint": "node scripts/verify-static.mjs",
-    "test": "node scripts/verify-distrito.mjs && node scripts/verify-vila.mjs && node scripts/verify-graphics.mjs && node scripts/verify-loads.mjs && node scripts/verify-machines.mjs && node scripts/verify-town.mjs && node scripts/verify-traffic.mjs && node scripts/verify-dock3d.mjs && node scripts/verify-campus3d.mjs",
-    "build": "node scripts/build.mjs",
-    "build:3d": "esbuild src/dock-viewer.js --bundle --minify --format=iife --target=es2020 --outfile=public/vila/doca3d/viewer.bundle.js --legal-comments=linked && esbuild src/campus-3d.js --bundle --minify --format=iife --target=es2020 --outfile=public/vila/distrito/campus3d.bundle.js --legal-comments=linked"
+    "build:3d": "esbuild src/scene.js --bundle --minify --format=iife --target=es2020 --outfile=public/assets/cd.js --legal-comments=linked",
+    "lint": "node --check src/engine.js && node --check src/scene.js && node scripts/verify.mjs",
+    "test": "node --test scripts/engine.test.mjs",
+    "build": "npm run build:3d && node scripts/build.mjs"
   },
-  "dependencies": {
-    "three": "0.170.0"
-  },
-  "devDependencies": {
-    "esbuild": "0.24.2"
-  }
+  "dependencies": {"three":"0.170.0"},
+  "devDependencies": {"esbuild":"0.24.2"}
 }

@@ -1,11 +1,23 @@
 <!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="refresh" content="0; url=./vila/distrito/">
-<title>Distrito Horizonte · Nova Horizonte</title>
-<link rel="canonical" href="https://paulo968.github.io/cd-digital-3d/vila/distrito/">
-</head>
-<body><p><a href="./vila/distrito/">Abrir Nova Horizonte</a></p></body>
-</html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#132c30"><title>Horizonte · CD 3D</title><link rel="stylesheet" href="./assets/cd.css?v=1"></head>
+<body>
+<header><div class="brand"><span class="monogram">H</span><div><h1>Horizonte <span>CD 3D</span></h1><p>Separação e expedição · laboratório logístico</p></div></div><div class="live"><i id="lamp"></i><span id="live">Carregando</span></div></header>
+<main>
+<section class="visual">
+ <div class="viewbar" aria-label="Câmeras"><button data-camera="all" class="active">Geral</button><button data-camera="stock">210 / 211</button><button data-camera="pick">Separação</button><button data-camera="check">Conferência</button><button data-camera="dock">Doca</button><button id="fullscreen" aria-label="Tela cheia">⛶</button></div>
+ <div class="viewport" id="scene"><div id="loading" role="status"><strong>Preparando o CD 3D</strong><span>Carregando o modelo e os materiais…</span></div><div id="viewHint">Arraste para girar · pinça para aproximar</div><div class="scenePhase"><i></i><span id="phaseScene">Carregando</span></div></div>
+ <div class="controls"><button id="play" class="primary" disabled>▶ Iniciar turno</button><div class="speed" aria-label="Velocidade"><button data-speed="1" class="active">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button></div><span id="clock" class="clock">06:00:00</span><button id="reset" disabled title="Reiniciar turno">↻</button></div>
+</section>
+<aside class="panel">
+ <div class="order"><div><small>CARGA ATUAL</small><h2 id="order">DT 071</h2><p id="destination">Goiânia · rota local</p></div><span id="status" class="status">Aguardando</span></div>
+ <div class="metrics"><div><strong id="picked">0/12</strong><span>Separados</span></div><div><strong id="checked">0/12</strong><span>Conferidos</span></div><div><strong id="loaded">0/12</strong><span>Carregados</span></div></div>
+ <div class="progress"><i id="progress"></i></div>
+ <div class="task"><small>TAREFA EM ANDAMENTO</small><strong id="phase">Preparando pedido</strong><span id="volume">Volume 1/6</span><div class="taskprogress"><i id="taskProgress"></i></div></div>
+ <details class="stock" open><summary>Estoque 210 / 211</summary><table><thead><tr><th>SKU</th><th>210 · F</th><th>211 · N</th></tr></thead><tbody id="stockRows"></tbody></table><p>1 F = 24 N · unid. didáticas</p></details>
+ <div class="actions"><button id="divergence" disabled>Testar divergência</button><button id="recheck" disabled>Reconferir</button></div>
+ <details class="events"><summary>Diário do turno <span id="eventCount">0</span></summary><ol id="eventList"></ol></details>
+ <div class="note">Cenário fictício · 2 cargas, 12 volumes. O 3D e os indicadores usam um único motor de operação.</div>
+</aside>
+</main>
+<script src="./assets/cd.js?v=1" defer></script>
+</body></html>

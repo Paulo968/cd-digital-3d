@@ -1,9 +1,2 @@
-import { cpSync, mkdirSync, rmSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-const root = new URL('../', import.meta.url)
-const source = new URL('public/', root)
-const output = new URL('dist/', root)
-rmSync(fileURLToPath(output), { recursive: true, force: true })
-mkdirSync(fileURLToPath(output), { recursive: true })
-cpSync(fileURLToPath(source), fileURLToPath(output), { recursive: true })
-console.log('Static site published to dist/ (no runtime or build dependencies).')
+import {cpSync,mkdirSync,rmSync} from 'node:fs';
+rmSync(new URL('../dist/',import.meta.url),{force:true,recursive:true});mkdirSync(new URL('../dist/',import.meta.url),{recursive:true});cpSync(new URL('../public/',import.meta.url),new URL('../dist/',import.meta.url),{recursive:true});console.log('CD 3D publicado em dist.');
