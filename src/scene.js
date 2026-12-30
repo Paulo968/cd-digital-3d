@@ -5,10 +5,10 @@ import {warehouse} from './warehouse.js';
 import {collider,contacts as detectContacts,spatialIndex,permitted,intersects,settleOn} from './physics.js';
 import {articulate,act,grip,handPosition} from './actors.js';
 import {STAGE,FORK,track,loading,slotWorld,ease,walkTrack,turn} from './motion.js';
-import {createState,step,snapshot,activeOrder,activeVolume,volumeAt,markDivergence,recheck,LABELS} from './parallel.js';
+import {createState,step,snapshot,activeOrder,activeVolume,volumeAt,markDivergence,recheck,LABELS} from './network.js';
 import {SKUS} from './engine.js';
 import {inboundAt,MANIFEST} from './inbound.js';
-const $=id=>document.getElementById(id),mobile=matchMedia('(max-width:640px)').matches;let state=createState(),running=false,speed=1,ready=false,follow=false,last=0,frame=0,lastUI=0,world,renderer,cam,controls,fork,truck,crew={},wheels=[],truckWheels=[],stockCart,forkCarriage,truckCargo=[],stockPackage,lastPhase='',cameraTarget=new T.Vector3(),cameraPosition=new T.Vector3(),transition=false,previousFork=null,collisionHit=null,wheelAngle=0,physicalIndex,physicalBodies=[],physicalHits=[],carrier=null;
+const $=id=>document.getElementById(id),mobile=matchMedia('(max-width:640px)').matches;let state=createState(),running=false,speed=1,ready=false,follow=false,last=0,frame=0,lastUI=0,world,renderer,cam,controls,fork,truck,crew={},wheels=[],truckWheels=[],stockCart,forkCarriage,truckCargo=[],truckDoors,tripVehicles=[],stockPackage,lastPhase='',cameraTarget=new T.Vector3(),cameraPosition=new T.Vector3(),transition=false,previousFork=null,collisionHit=null,wheelAngle=0,physicalIndex,physicalBodies=[],physicalHits=[],carrier=null;
 const scene=new T.Scene();scene.background=new T.Color('#b7c9c3');scene.fog=new T.Fog('#b7c9c3',115,230);
 const set=(id,v)=>{if($(id).textContent!==String(v))$(id).textContent=v;};
 const clock=t=>[Math.floor(t/3600+6)%24,Math.floor(t/60)%60,Math.floor(t)%60].map(x=>String(x).padStart(2,'0')).join(':');
@@ -49,16 +49,18 @@ function updateScene(){
  };
 
  // Receiving has its own manifest and isolated aisle, and runs alongside the V7 lanes.
- const inbound=inboundAt(t),idx=inbound.index,fromX=-27+(idx-1)*.82,toX=-21+(idx-1)*.82;
- const returning=inbound.phase==='return',transferring=inbound.phase==='transfer';
- world.arriving.forEach((o,i)=>o.visible=i>idx||i===idx&&!transferring&&!returning&&inbound.phase!=='store'&&inbound.phase!=='done');
- world.received.forEach((o,i)=>o.visible=i<inbound.completed||i===idx&&returning);
- use('inbound',transferring||inbound.phase==='store');
- const start=[fromX,1.075,-4.70],end=[toX,1.075,-4.70],first=[fromX,-4.14,Math.PI],last=[toX,-4.14,Math.PI];
+ const inbound=inboundAt(t),idx=inbound.index,fromX=-27+(idx-1)*.82,toX=-21+(idx-1)*.82,storeX=-23.5+(idx-1)*1.08;
+ const returning=inbound.phase==='return',transferring=inbound.phase==='transfer',putaway=inbound.phase==='putaway';
+ world.arriving.forEach((o,i)=>o.visible=i>idx||i===idx&&['waiting','inspect'].includes(inbound.phase));
+ world.received.forEach((o,i)=>o.visible=i===idx&&inbound.phase==='store');
+ world.stored.forEach((o,i)=>o.visible=i<inbound.stored);
+ use('inbound',transferring||putaway);
+ const start=[fromX,1.075,-4.70],end=[toX,1.075,-4.70],reserve=[storeX,1.075,-.34],first=[fromX,-4.14,Math.PI],last=[toX,-4.14,Math.PI],storedPose=[storeX,-.91,0];
  if(inbound.phase==='inspect'){act(crew.inbound,[fromX,-4.14],Math.PI,'scan',t,.45);}
  else if(transferring){carry(crew.inbound,[[0,first],[.19,first],[.28,[fromX-.60,-4.14,-Math.PI/2]],[.42,[fromX-.60,-3.12,0]],[.67,[toX,-3.12,Math.PI/2]],[.80,last],[1,last]],inbound.progress,start,end,t);}
- else if(inbound.phase==='store'){world.active.position.set(...end);act(crew.inbound,[toX,-4.14],Math.PI,'scan',t,.2);}
- else if(returning){const nextX=-27+(Math.min(idx+1,2)-1)*.82;pose(crew.inbound,[[0,last],[.22,[toX,-3.12,0]],[.76,[nextX,-3.12,-Math.PI/2]],[1,[nextX,-4.14,Math.PI]]],inbound.progress,t);}
+ else if(inbound.phase==='store'){act(crew.inbound,[toX,-4.14],Math.PI,'scan',t,.2);}
+ else if(putaway){carry(crew.inbound,[[0,last],[.19,last],[.31,[toX-.55,-4.14,-Math.PI/2]],[.46,[toX-.55,-2.45,0]],[.67,[storeX,-2.45,-Math.PI/2]],[.80,storedPose],[1,storedPose]],inbound.progress,end,reserve,t);}
+ else if(returning){const nextX=-27+(Math.min(idx+1,2)-1)*.82;pose(crew.inbound,[[0,storedPose],[.24,[storeX,-2.45,Math.PI]],[.76,[nextX,-2.45,-Math.PI/2]],[1,[nextX,-4.14,Math.PI]]],inbound.progress,t);}
  else if(inbound.phase==='done')act(crew.inbound,[-26.18,-4.14],Math.PI,'idle',t);
  act(crew.returns,[25,-3.9],Math.PI,'scan',t,.35+.20*Math.sin(t*.8));
  act(crew.packing,[25,2.72],Math.PI,'pick',t,.35+.35*Math.sin(t*.65));
@@ -140,10 +142,12 @@ function updateScene(){
 
  fork.position.set(q.x,0,q.z);fork.rotation.y=STAGE.yaw;if(forkCarriage)forkCarriage.position.y=q.carriage;
  wheels.forEach(x=>x.rotation.z=x.userData.base+wheelAngle);
- const delta=ph==='depart'?-10*ease(p):ph==='arrive'?-10*(1-ease(p)):0;
- truck.visible=ph!=='done';truck.position.set(11,-1.02,-10+delta);truckWheels.forEach(x=>x.rotation.x=x.userData.base+delta/.49);truckCargo.forEach(x=>x.visible=false);
+ const delta=ph==='depart'?-10*ease(p):ph==='arrive'?-10*(1-ease((p-11/15)/(4/15))):0;
+ truck.visible=ph!=='done'&&state.phase!=='road'&&!(ph==='arrive'&&p<11/15);truck.position.set(11,-1.02,-10+delta);truckWheels.forEach(x=>x.rotation.x=x.userData.base+delta/.49);truckCargo.forEach(x=>x.visible=false);if(truckDoors)truckDoors.visible=ph==='depart';
  if(ph==='depart'){const end=loading(1);world.stage.position.set(end.pal[0],end.pal[1],end.pal[2]+delta);}
- if(ph==='arrive'||ph==='done')world.stage.visible=false;
+ if(ph==='arrive'||ph==='done'||state.phase==='road')world.stage.visible=false;
+ tripVehicles.forEach((v,i)=>{const trip=a.trips.find(x=>x.id===v.id);v.model.visible=!!trip;if(!trip)return;v.model.position.set(trip.x,-1.02,trip.z);v.model.rotation.y=trip.yaw;v.wheels.forEach(w=>w.rotation.x=w.userData.base-trip.distance/.49);});
+
  physicalBodies=buildBodies(ph,p);
  physicalHits=detectContacts(physicalBodies,physicalIndex,physicalAllow);
 
@@ -159,8 +163,9 @@ function buildBodies(ph,p){
  const q=ph==='load'?loading(p):{x:FORK.x,z:FORK.home,carriage:FORK.rest};put('empilhadeira',fork.position.x,1.23,fork.position.z+.13,.69,1.22,1.33,0,'fork','vehicle');put('garfos',fork.position.x,.14+q.carriage,fork.position.z-1.86,.59,.045,.68,0,'fork','tines');
  if(world.stage.visible){const pos=world.stage.position;put('palete',pos.x,pos.y+.098,pos.z,.48,.098,.56,0,'stage','pallet');for(let i=0;i<world.boxes.length;i++)if(world.boxes[i].visible)boxFrom('volume palete '+i,world.boxes[i],'staged-'+i,'carton');}
  for(const [name,obj] of Object.entries(world.parcels))if(obj.visible){const person=obj.userData.carrier;boxFrom('volume '+name,obj,person?'worker-'+person:'parcel-'+name,'active',[.30*obj.scale.x,.24*obj.scale.x,.225*obj.scale.x]);}
- for(const [kind,list] of [['entrada',world.arriving],['recebido',world.received]])for(let i=0;i<list.length;i++)if(list[i].visible)boxFrom(kind+' '+i,list[i],kind+i,'inventory');
+ for(const [kind,list] of [['entrada',world.arriving],['recebido',world.received],['reserva recebida',world.stored]])for(let i=0;i<list.length;i++)if(list[i].visible)boxFrom(kind+' '+i,list[i],kind+i,'inventory');
  for(let i=0;i<world.stock.length;i++)for(let j=0;j<world.stock[i].length;j++)if(world.stock[i][j].visible)boxFrom('estoque '+i+' '+j,world.stock[i][j],'stock-'+i+'-'+j,'inventory',[.279,.223,.209]);
+ for(const v of tripVehicles)if(v.model.visible){const {x,z}=v.model.position,yaw=v.model.rotation.y;put('caminhão em rota '+v.id,x-Math.sin(yaw)*3.4,.63,z-Math.cos(yaw)*3.4,1.44,1.65,3.37,yaw,'route-'+v.id,'truck');}
  // Truck sides, roof and floor use the current docked/arriving/departing transform.
  if(truck.visible){const tz=truck.position.z;put('baú lateral E',9.75,.95,tz-2.4,.11,1.10,2.4,0,'truck','truck');put('baú lateral D',12.25,.95,tz-2.4,.11,1.10,2.4,0,'truck','truck');put('piso do baú',11,-.025,tz-2.43,1.175,.065,2.43,0,'truck','support');put('teto do baú',11,2.22,tz-2.43,1.24,.05,2.43,0,'truck','truck');}
  return result;
@@ -171,16 +176,16 @@ function physicalAllow(a,b){
  // Structural inventory is deliberately stored in rack bays and is stationary; only
  // moving bodies test against the stored cartons, which remain independent obstacles.
  if(a.kind==='inventory'&&b.kind==='structure'||b.kind==='inventory'&&a.kind==='structure')return true;
- if(a.kind==='truck'&&b.kind==='structure'||b.kind==='truck'&&a.kind==='structure')return true;
+ if(a.owner==='truck'&&b.kind==='structure'||b.owner==='truck'&&a.kind==='structure')return true;
  return false;
 }
 function updateUI(){
- const a=snapshot(state),o=activeOrder(state),v=activeVolume(state);set('phase',collisionHit?'Colisão evitada · movimento interrompido':a.activeCount>1?a.activeCount+' atividades em paralelo':LABELS[state.phase]);set('order',state.phase==='done'?'Turno finalizado':o.id);set('destination',state.phase==='done'?'2 cargas concluídas':o.destination);set('parallelCount',a.activeCount+' simultâneas');set('queues',a.buffers.separation+' separação · '+a.buffers.conveyor+' esteira · '+a.buffers.blocked+' bloqueados');const names={replenish:'Abastecimento',pick:'Picking',feed:'Alimentação',transport:'Esteira',receive:'Recepção',conference:'Conferência',dock:'Expedição'};const signature=a.active.map(j=>j.lane+j.id+Math.floor(j.progress*100)).join('|');if($('lanes').dataset.sig!==signature){$('lanes').dataset.sig=signature;$('lanes').replaceChildren(...a.active.map(j=>{const li=document.createElement('div');li.className='lane';const name=document.createElement('strong');name.textContent=names[j.lane];const detail=document.createElement('small');detail.textContent=j.id||LABELS[j.phase];const line=document.createElement('i');line.style.width=Math.round(j.progress*100)+'%';li.append(name,detail,line);return li}));} const inbound=inboundAt(state.t);set('inboundCount',inbound.completed+'/'+MANIFEST.length);set('inboundStatus',({waiting:'Aguardando entrada',inspect:'Conferência documental',transfer:'Movimentação do volume',store:'Validação do recebimento',return:'Retorno ao posto',done:'Manifesto recebido'})[inbound.phase]);set('clock',clock(state.t));set('play',state.phase==='done'?'Concluído':running?'Ⅱ Pausar':state.t?'▶ Continuar':'▶ Iniciar turno');$('play').disabled=!ready||['done','blocked'].includes(state.phase);$('lamp').className=state.phase==='blocked'?'blocked':running?'running':'';for(const k of ['picked','checked','loaded'])set(k,a[k]+'/'+a.total);$('progress').style.width=(a.loaded/a.total*100)+'%';set('volume',collisionHit?collisionHit:v?v.id+' · '+v.sku+' · '+v.qty+' N':LABELS[state.phase]);$('divergence').disabled=!ready||state.inject||state.blocked||state.phase==='done';$('recheck').disabled=!ready||state.blockedVolume===null;$('reset').disabled=!ready;
+ const a=snapshot(state),o=activeOrder(state),v=activeVolume(state);set('phase',collisionHit?'Colisão evitada · movimento interrompido':a.activeCount>1?a.activeCount+' atividades em paralelo':LABELS[state.phase]);set('order',state.phase==='done'?'Turno finalizado':o.id);set('destination',state.phase==='done'?'2 cargas concluídas':o.destination);set('parallelCount',a.activeCount+' simultâneas');set('queues',a.buffers.separation+' separação · '+a.buffers.conveyor+' esteira · '+a.buffers.blocked+' bloqueados');const names={replenish:'Abastecimento',pick:'Picking',feed:'Alimentação',transport:'Esteira',receive:'Recepção',conference:'Conferência',dock:'Expedição'};const signature=a.active.map(j=>j.lane+j.id+Math.floor(j.progress*100)).join('|');if($('lanes').dataset.sig!==signature){$('lanes').dataset.sig=signature;$('lanes').replaceChildren(...a.active.map(j=>{const li=document.createElement('div');li.className='lane';const name=document.createElement('strong');name.textContent=names[j.lane];const detail=document.createElement('small');detail.textContent=j.id||LABELS[j.phase];const line=document.createElement('i');line.style.width=Math.round(j.progress*100)+'%';li.append(name,detail,line);return li}));} const inbound=inboundAt(state.t);set('inboundCount',inbound.stored+'/'+MANIFEST.length);set('inboundStatus',({waiting:'Aguardando entrada',inspect:'Conferência documental',transfer:'Movimentação do volume',store:'Validação do recebimento',putaway:'Transferência para reserva',return:'Retorno ao posto',done:'Manifesto recebido'})[inbound.phase]);set('receivedStock',a.receivedN+' N · reserva recebida');set('tripSummary',a.inTransit+' em trânsito · '+a.delivered+' no destino');const tripSig=a.trips.map(r=>r.id+r.phase+Math.floor(r.progress*100)).join('|');if($('tripRows').dataset.sig!==tripSig){$('tripRows').dataset.sig=tripSig;$('tripRows').replaceChildren(...a.trips.map(r=>{const li=document.createElement('li');li.textContent=r.id+' · '+r.destination+' · '+(r.phase==='delivered'?'Chegou ao destino':Math.round(r.progress*100)+'% em rota');return li;}));}set('clock',clock(state.t));set('play',state.phase==='done'?'Concluído':running?'Ⅱ Pausar':state.t?'▶ Continuar':'▶ Iniciar turno');$('play').disabled=!ready||['done','blocked'].includes(state.phase);$('lamp').className=state.phase==='blocked'?'blocked':running?'running':'';for(const k of ['picked','checked','loaded'])set(k,a[k]+'/'+a.total);$('progress').style.width=(a.loaded/a.total*100)+'%';set('volume',collisionHit?collisionHit:v?v.id+' · '+v.sku+' · '+v.qty+' N':LABELS[state.phase]);$('divergence').disabled=!ready||state.inject||state.blocked||state.phase==='done';$('recheck').disabled=!ready||state.blockedVolume===null;$('reset').disabled=!ready;
  const sig=JSON.stringify([state.reserve,state.pick]);if($('stockRows').dataset.sig!==sig){$('stockRows').dataset.sig=sig;$('stockRows').replaceChildren(...SKUS.map(k=>{const tr=document.createElement('tr');for(const x of [k,state.reserve[k],state.pick[k]]){const td=document.createElement('td');td.textContent=x;tr.append(td);}return tr;}))}
  const ev=state.events.map(e=>e.t+e.text).join('|');if($('events').dataset.sig!==ev){$('events').dataset.sig=ev;$('events').replaceChildren(...state.events.map(e=>{const li=document.createElement('li');li.textContent=clock(e.t)+' · '+e.text;return li}))}
 }
-const sectorPoints={receiving:[-25,0,-5],reserve:[-25,1,2],picking:[-3,1,-4.5],shipping:[11,0,-4],returns:[25,0,-3],packing:[25,0,2],staging:[17,0,18],supplies:[-25,1,19],maintenance:[-13,0,19],office:[-2,0,18]};
-const focusPoints={queue:[0,0,0],replenish:[-5.5,.7,-1],pick:[-1.2,1,-4.8],belt:[1.4,.7,-1],feed:[-1.6,.7,-1],transport:[1.4,.7,-1],receive:[4.4,1,-1],wait:[3.5,1,-.52],conference:[4.4,1,-3.3],blocked:[4.4,1,-3.3],consolidate:[8.3,.6,1],staging:[8.5,.5,-1.8],load:[11,.8,-4.7],depart:[11,.5,-9],arrive:[11,.5,-9],done:[0,0,0]};
+const sectorPoints={road:[11,0,-34],receiving:[-25,0,-5],reserve:[-25,1,2],picking:[-3,1,-4.5],shipping:[11,0,-4],returns:[25,0,-3],packing:[25,0,2],staging:[17,0,18],supplies:[-25,1,19],maintenance:[-13,0,19],office:[-2,0,18]};
+const focusPoints={road:[11,0,-34],queue:[0,0,0],replenish:[-5.5,.7,-1],pick:[-1.2,1,-4.8],belt:[1.4,.7,-1],feed:[-1.6,.7,-1],transport:[1.4,.7,-1],receive:[4.4,1,-1],wait:[3.5,1,-.52],conference:[4.4,1,-3.3],blocked:[4.4,1,-3.3],consolidate:[8.3,.6,1],staging:[8.5,.5,-1.8],load:[11,.8,-4.7],depart:[11,.5,-9],arrive:[11,.5,-9],done:[0,0,0]};
 function view(point,wide=false,instant=false){cameraTarget.set(...point);const offset=wide?(mobile?[124,100,25]:[36,46,55]):(mobile?[7,11,15]:[9,8,11]);cameraPosition.copy(cameraTarget).add(new T.Vector3(...offset));transition=!instant;if(instant){cam.position.copy(cameraPosition);controls.target.copy(cameraTarget);controls.update();}}
 function resize(){if(!renderer)return;renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 // Validate intermediate positions, not just rendered frames. No ledger transition
@@ -213,6 +218,19 @@ async function init(){try{
  for(const name of ['inbound','returns','packing','office']){const o=source.clone(true);scene.add(o);crew[name]=articulate(o);}
  worker('inbound',-27.82,-4.14,Math.PI);worker('returns',25,-3.9,Math.PI);worker('packing',25,2.72,Math.PI);worker('office',-2,19,Math.PI);crew.picker=articulate(find('Separadora'));crew.table=articulate(gltf.scene.children.find(o=>o.name.startsWith('Separador')&&!o.name.startsWith('Separadora')));crew.check=articulate(find('Conferente'));crew.leader=articulate(find('Líder'));worker('replen',-4.88,2.44,Math.PI);worker('picker',-2.4,-4.85,Math.PI);worker('table',-2.2,-2.43,Math.PI);worker('check',4.4,-2.43,Math.PI);worker('leader',13.6,5.5,-Math.PI/2);
  wheels=fork.children.filter(o=>o.name.startsWith('Roda'));wheels.forEach(w=>w.userData.base=w.rotation.z);forkCarriage=fork.children.find(o=>o.name.startsWith('Carro'));truckWheels=truck.children.filter(o=>o.name.startsWith('Roda'));truckWheels.forEach(w=>w.userData.base=w.rotation.x);truckCargo=truck.children.filter(o=>o.name.startsWith('Carga'));
+ // Lock the rear doors before pulling away. Keep the loading opening accessible
+ // while the truck is docked, and reuse the closed geometry on road vehicles.
+ truckDoors=new T.Group();truckDoors.name='Portas traseiras';truck.add(truckDoors);
+ const doorMat=new T.MeshStandardMaterial({color:'#d8dfde',roughness:.54}),barMat=new T.MeshStandardMaterial({color:'#59686b',metalness:.35,roughness:.45});
+ const doorPart=(x,y,z,w,h,d,material)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),material);m.position.set(x,y,z);truckDoors.add(m);};
+ for(const x of [-.60,.60]){doorPart(x,2.09,.022,1.19,2.08,.06,doorMat);doorPart(x,2.09,.069,.045,1.9,.06,barMat);doorPart(x,1.49,.102,.27,.055,.055,barMat);}
+ truckDoors.visible=false;
+ for(const o of state.orders){const model=truck.clone(true);scene.add(model);model.visible=false;
+  model.children.filter(x=>x.name.startsWith('Carga')).forEach(x=>x.visible=false);model.getObjectByName('Portas traseiras').visible=true;
+  const wheels=model.children.filter(x=>x.name.startsWith('Roda'));wheels.forEach(w=>w.userData.base=w.rotation.x);
+  const cargo=world.stage.clone(true);cargo.position.set(0,1.065,-.60);cargo.rotation.y=STAGE.yaw;cargo.visible=true;cargo.children.forEach(c=>c.visible=true);model.add(cargo);
+  tripVehicles.push({id:o.id,model,wheels});
+ }
  stockCart=new T.Group();scene.add(stockCart);const m=new T.MeshStandardMaterial({color:'#347a96',roughness:.6}),rubber=new T.MeshStandardMaterial({color:'#30383b'}),wood=new T.MeshStandardMaterial({color:'#c0935c',map:world.surfaces.wood.map,roughness:.85});
  const part=(w,h,d,x,y,z,mat=m)=>{const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),mat);mesh.position.set(x,y,z);stockCart.add(mesh);return mesh};
  // Manual pallet jack: two low steel forks, steering column, loop handle, load rollers.

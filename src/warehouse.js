@@ -102,12 +102,34 @@ export function warehouse(scene,renderer){
  for(const x of [-31,-19,19,31]){box('#526b75',x,5.15,-8.90,.26,.23,.45,'metal');box('#e4e9dc',x,5.02,-8.72,.80,.11,.22);}
  for(const x of [-32,-16,16,32]){box('#a43e35',x+.5,.65,23.8,.19,.58,.20,'metal');box('#293c3b',x+.5,.97,23.8,.13,.09,.12);sign('EXT',x+.5,1.46,23.79,.45,.22,0,'#a43e35');}
  for(const x of [20,25,30]){box('#327e9c',x-.30,1.19,1.8,.54,.23,.44);box('#c69e62',x+.40,1.30,1.8,.40,.45,.44,'paper');box('#31464b',x+.57,1.26,-5.12,.10,.38,.10);box('#263d43',x+.57,1.51,-5.12,.54,.35,.08);box('#91bfaa',x+.57,1.51,-5.068,.45,.25,.015);}
+ // Ground reserve receiving station, clear of the rack and handling aisle.
+ table(-23.5,-.05,3.5);zone('RESERVA RECEBIDA',-23.5,-1.25,5);
+ // Exterior road links the dock apron to two simulated logistics destinations.
+ // Apron at y=-1.02 so the vehicle wheels meet the asphalt.
+ const asphalt='#59676a',line='#e2d8b8';
+ // Campus base, continuation endpoints and sidewalks; the full city is not
+ // loaded yet. The destinations are small virtual logistics posts.
+ add(mat('#88a29a','concrete'),0,-1.32,-12,90,.24,82);
+ box(asphalt,11,-1.10,-32.25,10,.16,5.5,'concrete');
+ box(asphalt,0,-1.10,-40,80,.16,10,'concrete');
+ for(let z=-23;z>=-34;z-=2.3)box(line,11,-1.01,z,.095,.01,1.2);
+ for(let x=-29;x<=32;x+=3.2)if(Math.abs(x-11)>6)box(line,x,-1.01,-40,1.65,.01,.095);
+ for(const x of [-29,31]){
+  box('#8b9e99',x,-.99,-47,8,.08,4,'concrete');
+  box('#d1dcd6',x,.35,-50,7.5,2.7,3.8,'wall');box('#456b78',x,1.77,-50,8,.20,4.15,'metal');
+  box('#426070',x,.14,-48.03,2.5,2.1,.12,'metal');
+  for(let y=-.73;y<1.1;y+=.22)box('#81949a',x,y,-47.95,2.4,.035,.06);
+  for(const dx of [-2.5,2.5]){box('#7399a5',x+dx,.52,-47.95,1.42,1.1,.09);box('#e0e5de',x+dx,.52,-47.89,.065,1.1,.05);}
+  sign(x<0?'DESTINO LOCAL':'DESTINO REGIONAL',x,1.46,-47.9,5,.42);
+ }
+ sign('SAÍDA · HORIZONTE',17.5,1.8,-31,4.6,.65);
  // Separate inbound manifest visible in the scene, not allocated to V7 outbound inventory.
  const arriving=Array.from({length:3},(_,i)=>carton(g,-27+(i-1)*.82,1.075,-4.70,.9));
  const received=Array.from({length:3},(_,i)=>{const o=carton(g,-21+(i-1)*.82,1.075,-4.70,.9);o.visible=false;return o;});
+ const stored=Array.from({length:3},(_,i)=>{const o=carton(g,-23.5+(i-1)*1.08,1.075,-.34,.9);o.visible=false;return o;});
  const inboundCarton=carton(g,-27,1.075,-4.72,.9);inboundCarton.visible=false;
  const active=carton(g,-2.2,1.075,-3.3,.9);
  const palletAssembly=pallet(g,STAGE.x,0,STAGE.z),stage=palletAssembly.p;stage.rotation.y=STAGE.yaw;const boxes=palletAssembly.boxes;boxes.forEach(x=>x.visible=false);active.visible=false;
  for(const [material,items] of batch){const o=new T.InstancedMesh(geo,material,items.length);const m=new T.Matrix4();items.forEach(([x,y,z,w,h,d],i)=>{m.makeScale(w,h,d);m.setPosition(x,y,z);o.setMatrixAt(i,m)});o.instanceMatrix.needsUpdate=true;g.add(o)}
- return {g,active,stage,boxes,stock,rollers,surfaces,solids,expansion,arriving,received,inboundCarton};
+ return {g,active,stage,boxes,stock,rollers,surfaces,solids,expansion,arriving,received,stored,inboundCarton};
 }

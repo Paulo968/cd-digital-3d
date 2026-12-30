@@ -2,7 +2,7 @@
 // retained from the original CD; the next DT is released after truck replacement.
 import {createState as base,F_TO_N,SKUS,TIMES,LABELS as OLD_LABELS,snapshot as totals} from './engine.js';
 export const LABELS={...OLD_LABELS,feed:'Alimentando esteira',transport:'Volume na esteira',receive:'Retirando da esteira',wait:'Aguardando conferência',parallel:'Operação simultânea'};
-const duration={replenish:TIMES.replenish,pick:TIMES.pick,feed:5.6,transport:3.3,receive:5.5,conference:TIMES.conference,consolidate:TIMES.consolidate,staging:TIMES.staging,load:TIMES.load,depart:TIMES.depart,arrive:TIMES.arrive};
+const duration={replenish:TIMES.replenish,pick:TIMES.pick,feed:5.6,transport:3.3,receive:5.5,conference:TIMES.conference,consolidate:TIMES.consolidate,staging:TIMES.staging,load:TIMES.load,depart:TIMES.depart,arrive:15};
 export const laneNames=['replenish','pick','feed','transport','receive','conference','dock'];
 const log=(s,text)=>{s.events.unshift({t:s.t,text});if(s.events.length>50)s.events.length=50};
 export const activeOrder=s=>s.orders[s.order]??null;
