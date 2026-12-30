@@ -5,7 +5,8 @@ import {warehouse} from './warehouse.js';
 import {collider,contacts as detectContacts,spatialIndex,permitted,intersects,settleOn} from './physics.js';
 import {articulate,act,grip,handPosition} from './actors.js';
 import {STAGE,FORK,track,loading,slotWorld,ease,walkTrack,turn} from './motion.js';
-import {createState,step,snapshot,activeOrder,activeVolume,markDivergence,recheck,SKUS,LABELS} from './engine.js';
+import {createState,step,snapshot,activeOrder,activeVolume,volumeAt,markDivergence,recheck,LABELS} from './parallel.js';
+import {SKUS} from './engine.js';
 const $=id=>document.getElementById(id),mobile=matchMedia('(max-width:640px)').matches;let state=createState(),running=false,speed=1,ready=false,follow=false,last=0,frame=0,lastUI=0,world,renderer,cam,controls,fork,truck,crew={},wheels=[],truckWheels=[],stockCart,forkCarriage,truckCargo=[],stockPackage,lastPhase='',cameraTarget=new T.Vector3(),cameraPosition=new T.Vector3(),transition=false,previousFork=null,collisionHit=null,wheelAngle=0,physicalIndex,physicalBodies=[],physicalHits=[],carrier=null;
 const scene=new T.Scene();scene.background=new T.Color('#b7c9c3');scene.fog=new T.Fog('#b7c9c3',65,130);
 const set=(id,v)=>{if($(id).textContent!==String(v))$(id).textContent=v;};
@@ -13,12 +14,15 @@ const clock=t=>[Math.floor(t/3600+6)%24,Math.floor(t/60)%60,Math.floor(t)%60].ma
 function worker(name,x,z,yaw){const source=crew[name];if(!source)return;source.base.set(x,0,z);source.yaw=yaw;act(source,[x,z],yaw,'idle',0)}
 function pose(r,k,p,t,mode='walk'){const q=walkTrack(k,p);act(r,[q.x,q.z],q.yaw,mode,t,0,q);return q;}
 function updateScene(){
- const a=snapshot(state),ph=state.phase,p=a.progress,t=state.t,o=activeOrder(state),v=activeVolume(state);
+ const a=snapshot(state),L=state.lanes,t=state.t,o=activeOrder(state),dock=L.dock,ph=dock?.phase||(state.phase==='done'?'done':'work'),p=dock?dock.elapsed/dock.duration:0;
  for(const r of Object.values(crew))act(r,[r.base.x,r.base.z],r.yaw,'idle',t);
- carrier=null;const reach=Math.sin(Math.PI*p), tableTop=1.075, beltTop=1.067;
+ carrier=null;const tableTop=1.075,beltTop=1.067;
+ for(const obj of Object.values(world.parcels)){obj.visible=false;obj.userData.carrier=null;obj.scale.setScalar(.9);obj.rotation.y=0;}
+ const use=(name,visible=true)=>{world.active=world.parcels[name];world.active.visible=visible;return world.active;};
+ const progress=j=>j?j.elapsed/j.duration:0;
  const contacts=(r,box,yaw,low=0)=>{const base=new T.Vector3(...box),off=(x,y,z)=>new T.Vector3(x,y,z).applyAxisAngle(new T.Vector3(0,1,0),yaw).add(base);grip(r,off(-.22,.12,-.17),off(.22,.12,-.17),low);};
  const carry=(r,k,p,from,to,t,initialYaw=0,finalYaw=0)=>{
-  carrier=r;const q=pose(r,k,p,t,'carry'),dir=new T.Vector3(Math.sin(q.yaw),0,Math.cos(q.yaw));
+  carrier=r;world.active.userData.carrier=Object.keys(crew).find(k=>crew[k]===r);const q=pose(r,k,p,t,'carry'),dir=new T.Vector3(Math.sin(q.yaw),0,Math.cos(q.yaw));
   const body=new T.Vector3(q.x,1.00,q.z).addScaledVector(dir,.46);contacts(r,body.toArray(),q.yaw);
   // The centre of the rear contact surface follows the actual glove anchors.
   const held=handPosition(r,'L').add(handPosition(r,'R')).multiplyScalar(.5).addScaledVector(dir,.17);held.y-=.12;
@@ -43,32 +47,36 @@ function updateScene(){
   const low=Math.max(0,Math.min(1,(.94-pos[1])/.72));contacts(r,pos,q.yaw,low);
  };
 
- const isVolume=['pick','belt','conference','blocked'].includes(ph);
- world.active.visible=isVolume;world.active.rotation.y=0;world.active.scale.setScalar(.9);
- world.active.position.set(-2.2,tableTop,-2.98);
- if(ph==='pick'){
-  pose(crew.picker,[[0,[-2.4,-4.85,Math.PI]],[.35,[-2.4,-5.24,Math.PI]],[.65,[-2.4,-5.24,Math.PI]],[1,[-2.4,-4.85,Math.PI]]],p,t,p>.35&&p<.65?'pick':'walk');
-  act(crew.table,[-2.2,-2.43],Math.PI,'pick',t,reach);
- }
- if(ph==='belt'){
-  // Transfer at both ends: worker support, then rollers, then worker support.
-  const start=[-2.2,tableTop,-2.98],entrance=[-1.2,beltTop,-.52],exit=[3.45,beltTop,-.52],end=[4.4,tableTop,-2.98];
-  if(p<.34)carry(crew.table,[[0,[-2.2,-2.43,Math.PI]],[.19,[-2.2,-2.43,Math.PI]],[.42,[-2.2,-1.55,0]],[.65,[-2.2,-.52,0]],[.80,[-1.79,-.52,Math.PI/2]],[1,[-1.79,-.52,Math.PI/2]]],p/.34,start,entrance,t);
-  else{
-   pose(crew.table,[[0,[-1.79,-.52,Math.PI/2]],[.25,[-2.2,-2.43,Math.PI]],[1,[-2.2,-2.43,Math.PI]]],(p-.34)/.66,t,p<.51?'walk':'idle');
-   if(p<.66){world.active.position.set(...track([[0,entrance],[1,exit]],(p-.34)/.32));pose(crew.check,[[0,[4.4,-2.43,Math.PI]],[.48,[4.4,-2.43,Math.PI]],[1,[4.02,-.52,-Math.PI/2]]],(p-.34)/.32,t,p>.495?'walk':'idle');}
-   else carry(crew.check,[[0,[4.02,-.52,-Math.PI/2]],[.19,[4.02,-.52,-Math.PI/2]],[.38,[4.4,-.85,Math.PI]],[.80,[4.4,-2.43,Math.PI]],[1,[4.4,-2.43,Math.PI]]],(p-.66)/.34,exit,end,t);
+ const pickJob=L.pick;
+ if(pickJob||state.readyVolume!==null){
+  use('picking');world.active.position.set(-2.2,tableTop,-2.98);
+  if(pickJob){const p=progress(pickJob),reach=Math.sin(Math.PI*p);
+   pose(crew.picker,[[0,[-2.4,-4.85,Math.PI]],[.35,[-2.4,-5.24,Math.PI]],[.65,[-2.4,-5.24,Math.PI]],[1,[-2.4,-4.85,Math.PI]]],p,t,p>.35&&p<.65?'pick':'walk');
+   act(crew.table,[-2.2,-2.43],Math.PI,'pick',t,reach);
   }
-  world.rollers.forEach(x=>x.rotation.y=t*5);
+ }
+ const feed=L.feed,transport=L.transport,receive=L.receive;
+ if(feed||transport||receive||state.beltVolume!==null){
+  use('conveyor');
+  const start=[-2.2,tableTop,-2.98],entrance=[-1.2,beltTop,-.52],exit=[3.45,beltTop,-.52],end=[4.4,tableTop,-2.98],middle=[1.30,beltTop,-.52];
+  if(feed){const p=progress(feed);
+   if(p<.66)carry(crew.table,[[0,[-2.2,-2.43,Math.PI]],[.19,[-2.2,-2.43,Math.PI]],[.42,[-2.2,-1.55,0]],[.65,[-2.2,-.52,0]],[.80,[-1.79,-.52,Math.PI/2]],[1,[-1.79,-.52,Math.PI/2]]],p/.66,start,entrance,t);
+   else {const f=(p-.66)/.34;world.active.position.set(...track([[0,entrance],[1,middle]],f));pose(crew.table,[[0,[-1.79,-.52,Math.PI/2]],[1,[-2.2,-2.43,Math.PI]]],f,t);}
+  }else if(transport)world.active.position.set(...track([[0,middle],[1,exit]],progress(transport)));
+  else if(receive){const p=progress(receive);
+   if(p<.35){world.active.position.set(...exit);pose(crew.check,[[0,[4.4,-2.43,Math.PI]],[1,[4.02,-.52,-Math.PI/2]]],p/.35,t);}
+   else carry(crew.check,[[0,[4.02,-.52,-Math.PI/2]],[.19,[4.02,-.52,-Math.PI/2]],[.38,[4.4,-.85,Math.PI]],[.80,[4.4,-2.43,Math.PI]],[1,[4.4,-2.43,Math.PI]]],(p-.35)/.65,exit,end,t);
+  }else world.active.position.set(...exit);
+  if(feed||transport)world.rollers.forEach(x=>x.rotation.y=t*5);
  }
  const checked=o?.volumes.filter(v=>v.status==='checked').length||0;
  const loaded=['load','depart'].includes(ph),staged=['staging','load','depart'].includes(ph);
  world.stage.visible=ph!=='done'&&ph!=='depart'&&ph!=='arrive'||ph==='depart';
  world.stage.position.set(STAGE.x,0,STAGE.z);world.stage.rotation.y=STAGE.yaw;
  world.boxes.forEach((x,i)=>x.visible=staged||i<checked);
- if(ph==='conference'||ph==='blocked'){
-  world.active.position.set(4.4,tableTop,-2.98);
-  if(ph==='blocked'||state.inject){act(crew.check,[4.4,-2.4],Math.PI,'scan',t,reach);}
+ if(L.conference||state.blockedVolume!==null){
+  use('conference');const p=progress(L.conference),reach=Math.sin(Math.PI*p);world.active.position.set(4.4,tableTop,-2.98);
+  if(state.blockedVolume!==null||L.conference?.reject){act(crew.check,[4.4,-2.4],Math.PI,'scan',t,reach);}
   else if(p<=.30){act(crew.check,[4.4,-2.4],Math.PI,'scan',t,reach);}
   else{
    const dest=slotWorld(checked),from=[4.4,tableTop,-2.98],side=dest[0]<STAGE.x?-1:1;
@@ -81,8 +89,8 @@ function updateScene(){
  }
  world.stock.forEach((arr,i)=>arr.forEach((x,j)=>x.visible=j<state.reserve[SKUS[i]]));
  stockCart.position.set(-4.88,0,1.5);stockCart.rotation.y=Math.PI;stockCart.visible=true;stockPackage.visible=false;
- if(ph==='replenish'&&v){
-  const sku=SKUS.indexOf(v.sku),idx=state.reserve[v.sku]-1,source=world.stock[sku][idx],orig=source.position.toArray();
+ if(L.replenish){
+  use('replenishment',false);const p=progress(L.replenish),sku=SKUS.indexOf(L.replenish.sku),idx=state.reserve[L.replenish.sku]-1,source=world.stock[sku][idx],orig=source.position.toArray();
   const pickup=[-4.88,orig[2]-.91,Math.PI],home=[-4.88,1.5,Math.PI],stand=(x,z,yaw)=>[x-Math.sin(yaw)*.94,z-Math.cos(yaw)*.94,yaw];
   const homePose=stand(...home),pickupPose=stand(...pickup),grab=[-5.20,orig[2],-Math.PI/2],deposit=[-4.88,pickup[1]+.94,Math.PI];
   const travel=track([[0,home],[.20,pickup],[.42,pickup],[.66,home],[1,home]],p),[x,z,yaw]=travel;
@@ -134,7 +142,7 @@ function buildBodies(ph,p){
  if(stockPackage.visible)boxFrom('caixa na paleteira',stockPackage,'jack','carton',[.279,.223,.209]);
  const q=ph==='load'?loading(p):{x:FORK.x,z:FORK.home,carriage:FORK.rest};put('empilhadeira',fork.position.x,1.23,fork.position.z+.13,.69,1.22,1.33,0,'fork','vehicle');put('garfos',fork.position.x,.14+q.carriage,fork.position.z-1.86,.59,.045,.68,0,'fork','tines');
  if(world.stage.visible){const pos=world.stage.position;put('palete',pos.x,pos.y+.098,pos.z,.48,.098,.56,0,'stage','pallet');for(let i=0;i<world.boxes.length;i++)if(world.boxes[i].visible)boxFrom('volume palete '+i,world.boxes[i],'staged-'+i,'carton');}
- if(world.active.visible){const person=Object.keys(crew).find(k=>crew[k]===carrier);boxFrom('volume em trânsito',world.active,person?'worker-'+person:'parcel','active',[.30*world.active.scale.x,.24*world.active.scale.x,.225*world.active.scale.x]);}
+ for(const [name,obj] of Object.entries(world.parcels))if(obj.visible){const person=obj.userData.carrier;boxFrom('volume '+name,obj,person?'worker-'+person:'parcel-'+name,'active',[.30*obj.scale.x,.24*obj.scale.x,.225*obj.scale.x]);}
  for(let i=0;i<world.stock.length;i++)for(let j=0;j<world.stock[i].length;j++)if(world.stock[i][j].visible)boxFrom('estoque '+i+' '+j,world.stock[i][j],'stock-'+i+'-'+j,'inventory',[.279,.223,.209]);
  // Truck sides, roof and floor use the current docked/arriving/departing transform.
  if(truck.visible){const tz=truck.position.z;put('baú lateral E',9.75,.95,tz-2.4,.11,1.10,2.4,0,'truck','truck');put('baú lateral D',12.25,.95,tz-2.4,.11,1.10,2.4,0,'truck','truck');put('piso do baú',11,-.025,tz-2.43,1.175,.065,2.43,0,'truck','support');put('teto do baú',11,2.22,tz-2.43,1.24,.05,2.43,0,'truck','truck');}
@@ -150,11 +158,11 @@ function physicalAllow(a,b){
  return false;
 }
 function updateUI(){
- const a=snapshot(state),o=activeOrder(state),v=activeVolume(state);set('phase',collisionHit?'Colisão evitada · movimento interrompido':LABELS[state.phase]);set('order',state.phase==='done'?'Turno finalizado':o.id);set('destination',state.phase==='done'?'2 cargas concluídas':o.destination);set('clock',clock(state.t));set('play',state.phase==='done'?'Concluído':running?'Ⅱ Pausar':state.t?'▶ Continuar':'▶ Iniciar turno');$('play').disabled=!ready||['done','blocked'].includes(state.phase);$('lamp').className=state.phase==='blocked'?'blocked':running?'running':'';for(const k of ['picked','checked','loaded'])set(k,a[k]+'/'+a.total);$('progress').style.width=(a.loaded/a.total*100)+'%';set('volume',collisionHit?collisionHit:v?v.id+' · '+v.sku+' · '+v.qty+' N':LABELS[state.phase]);$('divergence').disabled=!ready||state.inject||!v||['blocked','done'].includes(state.phase)||(state.phase==='conference'&&a.progress>.30);$('recheck').disabled=!ready||state.phase!=='blocked';$('reset').disabled=!ready;
+ const a=snapshot(state),o=activeOrder(state),v=activeVolume(state);set('phase',collisionHit?'Colisão evitada · movimento interrompido':a.activeCount>1?a.activeCount+' atividades em paralelo':LABELS[state.phase]);set('order',state.phase==='done'?'Turno finalizado':o.id);set('destination',state.phase==='done'?'2 cargas concluídas':o.destination);set('parallelCount',a.activeCount+' simultâneas');set('queues',a.buffers.separation+' separação · '+a.buffers.conveyor+' esteira · '+a.buffers.blocked+' bloqueados');const names={replenish:'Abastecimento',pick:'Picking',feed:'Alimentação',transport:'Esteira',receive:'Recepção',conference:'Conferência',dock:'Expedição'};const signature=a.active.map(j=>j.lane+j.id+Math.floor(j.progress*100)).join('|');if($('lanes').dataset.sig!==signature){$('lanes').dataset.sig=signature;$('lanes').replaceChildren(...a.active.map(j=>{const li=document.createElement('div');li.className='lane';const name=document.createElement('strong');name.textContent=names[j.lane];const detail=document.createElement('small');detail.textContent=j.id||LABELS[j.phase];const line=document.createElement('i');line.style.width=Math.round(j.progress*100)+'%';li.append(name,detail,line);return li}));} set('clock',clock(state.t));set('play',state.phase==='done'?'Concluído':running?'Ⅱ Pausar':state.t?'▶ Continuar':'▶ Iniciar turno');$('play').disabled=!ready||['done','blocked'].includes(state.phase);$('lamp').className=state.phase==='blocked'?'blocked':running?'running':'';for(const k of ['picked','checked','loaded'])set(k,a[k]+'/'+a.total);$('progress').style.width=(a.loaded/a.total*100)+'%';set('volume',collisionHit?collisionHit:v?v.id+' · '+v.sku+' · '+v.qty+' N':LABELS[state.phase]);$('divergence').disabled=!ready||state.inject||state.blocked||state.phase==='done';$('recheck').disabled=!ready||state.blockedVolume===null;$('reset').disabled=!ready;
  const sig=JSON.stringify([state.reserve,state.pick]);if($('stockRows').dataset.sig!==sig){$('stockRows').dataset.sig=sig;$('stockRows').replaceChildren(...SKUS.map(k=>{const tr=document.createElement('tr');for(const x of [k,state.reserve[k],state.pick[k]]){const td=document.createElement('td');td.textContent=x;tr.append(td);}return tr;}))}
  const ev=state.events.map(e=>e.t+e.text).join('|');if($('events').dataset.sig!==ev){$('events').dataset.sig=ev;$('events').replaceChildren(...state.events.map(e=>{const li=document.createElement('li');li.textContent=clock(e.t)+' · '+e.text;return li}))}
 }
-const focusPoints={queue:[0,0,0],replenish:[-5.5,.7,-1],pick:[-1.2,1,-4.8],belt:[1.4,.7,-1],conference:[4.4,1,-3.3],blocked:[4.4,1,-3.3],consolidate:[8.3,.6,1],staging:[8.5,.5,-1.8],load:[11,.8,-4.7],depart:[11,.5,-9],arrive:[11,.5,-9],done:[0,0,0]};
+const focusPoints={queue:[0,0,0],replenish:[-5.5,.7,-1],pick:[-1.2,1,-4.8],belt:[1.4,.7,-1],feed:[-1.6,.7,-1],transport:[1.4,.7,-1],receive:[4.4,1,-1],wait:[3.5,1,-.52],conference:[4.4,1,-3.3],blocked:[4.4,1,-3.3],consolidate:[8.3,.6,1],staging:[8.5,.5,-1.8],load:[11,.8,-4.7],depart:[11,.5,-9],arrive:[11,.5,-9],done:[0,0,0]};
 function view(point,wide=false,instant=false){cameraTarget.set(...point);const offset=wide?(mobile?[67,50,31]:[24,25,32]):(mobile?[7,11,15]:[9,8,11]);cameraPosition.copy(cameraTarget).add(new T.Vector3(...offset));transition=!instant;if(instant){cam.position.copy(cameraPosition);controls.target.copy(cameraTarget);controls.update();}}
 function resize(){if(!renderer)return;renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 // Validate intermediate positions, not just rendered frames. No ledger transition
@@ -180,7 +188,7 @@ async function init(){try{
  renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.6:1.8));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.13;renderer.shadowMap.enabled=!mobile;renderer.shadowMap.type=T.PCFSoftShadowMap;$('scene').append(renderer.domElement);renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();err('A aceleração gráfica foi interrompida.');});
  cam=new T.PerspectiveCamera(43,innerWidth/innerHeight,.1,180);controls=new OrbitControls(cam,renderer.domElement);controls.enableDamping=true;controls.minDistance=2.3;controls.maxDistance=110;controls.maxPolarAngle=Math.PI*.483;controls.addEventListener('start',()=>{transition=false;follow=false;$('focus').setAttribute('aria-pressed','false')});resize();view([0,0,-1],true,true);window.addEventListener('resize',resize);
  scene.add(new T.HemisphereLight(0xf7fbff,0x8a9c86,2.2));const sun=new T.DirectionalLight(0xffecd2,2.5);sun.position.set(16,22,15);sun.castShadow=!mobile;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:90});sun.shadow.normalBias=.025;sun.shadow.bias=-.0004;scene.add(sun);const fill=new T.DirectionalLight(0xa8d5e7,.5);fill.position.set(-12,8,-5);scene.add(fill);
- world=warehouse(scene,renderer);physicalIndex=spatialIndex(world.solids);
+ world=warehouse(scene,renderer);world.parcels={picking:world.active};for(const key of ['conveyor','conference','replenishment']){const parcel=world.active.clone(true);world.g.add(parcel);world.parcels[key]=parcel;}physicalIndex=spatialIndex(world.solids);
  const res=await fetch('./assets/equipamentos.glb.gz');if(!res.ok||!res.body)throw Error('Falha ao carregar equipamentos.');const data=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const gltf=await new GLTFLoader().parseAsync(data,'');scene.add(gltf.scene);const find=prefix=>gltf.scene.children.find(o=>o.name.startsWith(prefix));
  fork=find('Empilhadeira');truck=find('Caminhão')||find('Caminho');if(!fork||!truck)throw Error('Equipamentos indisponíveis.');
  const source=find('Separador');const extra=source.clone(true);scene.add(extra);crew.replen=articulate(extra);crew.picker=articulate(find('Separadora'));crew.table=articulate(gltf.scene.children.find(o=>o.name.startsWith('Separador')&&!o.name.startsWith('Separadora')));crew.check=articulate(find('Conferente'));crew.leader=articulate(find('Líder'));worker('replen',-4.88,2.44,Math.PI);worker('picker',-2.4,-4.85,Math.PI);worker('table',-2.2,-2.43,Math.PI);worker('check',4.4,-2.43,Math.PI);worker('leader',13.6,5.5,-Math.PI/2);
