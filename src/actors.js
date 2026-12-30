@@ -1,6 +1,7 @@
 // Rigid articulated joints reconstructed from the original Blender mesh islands.
 // Keep the exact faces, PPE and silhouette; do not replace the characters with primitives.
 import * as T from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const pivot=(parent,x,y,z)=>{const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g;};
 function islands(mesh){
  const g=mesh.geometry,p=g.attributes.position,n=p.count,index=g.index?.array||Array.from({length:n},(_,i)=>i),parent=Array.from({length:n},(_,i)=>i),weld=new Map();
@@ -25,6 +26,30 @@ function split(mesh,rig){
  for(const [name,values] of Object.entries(attrs)){const a=g.attributes[name];geo.setAttribute(name,new T.BufferAttribute(new a.array.constructor(values),a.itemSize,a.normalized));}geo.setIndex(newIndices);geo.computeBoundingSphere();target.add(new T.Mesh(geo,material));
  }
 }
+// Rounded palms with four individual fingers and a thumb, keeping the original
+// measured contact anchor so the V7 carried-box and jack poses do not change.
+const fingerGeo=new T.CapsuleGeometry(.012,.035,3,7), palmGeo=new T.SphereGeometry(1,10,8), thumbGeo=new T.CapsuleGeometry(.016,.027,3,7);
+function detailedHand(arm,centre,side,material){
+ const group=pivot(arm,...centre.toArray());const mesh=(geometry,x,y,z,sx,sy,sz)=>{const o=new T.Mesh(geometry,material);o.position.set(x,y,z);o.scale.set(sx,sy,sz);group.add(o);return o;};
+ mesh(palmGeo,0,0,-.006,.045,.032,.047);
+ for(let i=0;i<4;i++){const f=mesh(fingerGeo,(i-1.5)*.021,-.012,.033,1,1-(i===0||i===3?.17:0),1);f.rotation.x=Math.PI/2-.55;}
+ const thumb=mesh(thumbGeo,side==='L'?.044:-.044,.004,.008,1,1,1);thumb.rotation.z=side==='L'?-.76:.76;thumb.rotation.x=1.05;
+ const parts=group.children.map(o=>{o.updateMatrix();return o.geometry.clone().applyMatrix4(o.matrix);});
+ const merged=mergeGeometries(parts);group.clear();if(merged)group.add(new T.Mesh(merged,material));parts.forEach(p=>p.dispose());
+ return group;
+}
+function clipboard(rig){
+ // The old screen was attached to the torso and faced away from its reader.
+ for(const m of [...rig.body.children])if(/Terminal • tela|Pintura • Azul noite/.test(m.material.name))rig.body.remove(m);
+ const board=pivot(rig.armL,...rig.hands.L.toArray());board.position.add(new T.Vector3(.105,.08,.035));board.rotation.x=.55;
+ const block=(color,x,y,z,w,h,d)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color,roughness:.8}));m.position.set(x,y,z);board.add(m);return m;};
+ block('#4c5c60',0,0,0,.27,.35,.024);
+ // Local -Z is the reader-facing side, not the side toward the viewer.
+ block('#f2eee0',0,0,-.015,.237,.31,.008);block('#859398',0,.144,-.022,.092,.036,.016);
+ for(let i=0;i<5;i++){block('#627c81',.017,.087-i*.042,-.021,.145,.008,.003);block('#86918b',-.087,.087-i*.042,-.022,.022,.022,.003);}
+ block('#26394c',.109,-.047,-.024,.011,.13,.012);
+ rig.clipboard=board;
+}
 export function articulate(person){
  if(!person)return null;const head=person.children.find(x=>x.name.startsWith('Cabeça'));const body=person.children.find(x=>x!==head);if(!head||!body)return null;
  const rig={body:new T.Group(),head,person,base:person.position.clone(),yaw:person.rotation.y};
@@ -38,10 +63,14 @@ export function articulate(person){
   const arm=rig['arm'+side],box=new T.Box3();
   for(const mesh of arm.children){if(/Luvas/.test(mesh.material.name)){mesh.geometry.computeBoundingBox();box.union(mesh.geometry.boundingBox)}if(/Painel digital|Luz • Freio|Pintura • Azul noite/.test(mesh.material.name))rig.devices.push(mesh);}
   rig.hands[side]=box.isEmpty()?new T.Vector3(0,-.20,.30):box.getCenter(new T.Vector3());
+  const glove=arm.children.find(m=>/Luvas/.test(m.material?.name||''));
+  if(glove){glove.visible=false;detailedHand(arm,rig.hands[side],side,glove.material);}
+
   const foot=new T.Box3();
   for(const mesh of rig['leg'+side].children)if(/Botina|Carvão/.test(mesh.material.name)){mesh.geometry.computeBoundingBox();foot.union(mesh.geometry.boundingBox);}
   rig.soles[side]=foot.isEmpty()?null:[foot.min.y,foot.min.z,foot.max.z];
  }
+ if(person.name.startsWith('Líder'))clipboard(rig);
  return rig;
 }
 // Keep at least one measured sole on the floor instead of floating during strides.
@@ -61,7 +90,9 @@ export function act(rig,position,yaw,mode,t,reach=0,gait=null){
  armL.rotation.set(mode==='carry'?-.20:mode==='push'?.12:walking?-stride*.65:reach*.42,0,mode==='pick'?-.07*reach:0);
  armR.rotation.set(mode==='carry'?-.20:mode==='push'?.12:walking?stride*.45:reach*.55,0,mode==='pick'?.07*reach:0);
  for(const mesh of rig.devices)mesh.visible=mode!=='carry'&&mode!=='push';
- head.rotation.copy(rig.headBase);head.rotation.x+=mode==='scan'? .16+.08*Math.sin(t*5):mode==='pick'?.10*reach:0;
+ if(rig.clipboard){rig.clipboard.visible=mode!=='carry'&&mode!=='push';armL.rotation.set(-.13,0,0);armR.rotation.set(-.13,0,0);}
+
+ head.rotation.copy(rig.headBase);head.rotation.x+=rig.clipboard&&rig.clipboard.visible&&!walking?.20:mode==='scan'? .16+.08*Math.sin(t*5):mode==='pick'?.10*reach:0;
  head.rotation.y+=walking?.05*Math.sin(t*4):.06*Math.sin(t*2);groundFeet(rig);
 }
 // Grip targets are world points on the actual object. Each imported glove's measured
@@ -70,7 +101,7 @@ export function grip(rig,left,right,low=0){
  const {person,trunk,legL,legR}=rig,crouch=Math.max(0,Math.min(1,low));
  trunk.position.y=.87-.34*crouch;trunk.rotation.x=.67*crouch;
  for(const leg of [legL,legR]){leg.position.y=trunk.position.y;leg.scale.y=trunk.position.y/.87; if(crouch>.05)leg.rotation.x*=1-crouch;}
- for(const mesh of rig.devices)mesh.visible=false;
+ for(const mesh of rig.devices)mesh.visible=false;if(rig.clipboard)rig.clipboard.visible=false;
  groundFeet(rig);person.updateMatrixWorld(true);
  for(const [side,target] of [['L',left],['R',right]]){
   const arm=rig['arm'+side],local=trunk.worldToLocal(target.clone()).sub(arm.position);

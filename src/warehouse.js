@@ -37,7 +37,7 @@ export function warehouse(scene,renderer){
  for(const x of [-2.7,0.1]){for(const dx of [-1.30,1.30])for(const z of [-7.9,-5.95])box(blue,x+dx,1.61,z,.1,3.22,.1,'metal');
  for(let k=0;k<4;k++){const y=.20+k*.81;box(orange,x,y,-6.02,2.68,.11,.13,'metal');box('#63828c',x,y+.06,-6.92,2.6,.07,1.8,'metal');for(let n=0;n<4;n++){const xx=x-1.0+n*.66;box(k===3?'#c5a476':'#357d9a',xx,y+.21,-6.65,.57,.28,.98,k===3?'paper':'');box('#f0e9d5',xx,y+.23,-6.145,.24,.10,.015);}}
  sign('211 · PICKING',x,3.43,-5.88,2.45,.40);}
- function table(x,z){for(const dx of [-.86,.86])for(const dz of [-.40,.40])box('#32617c',x+dx,.48,z+dz,.10,.96,.1,'metal');box('#bcc9c8',x,1.02,z,2.0,.11,1.07,'metal');box('#49798d',x,.30,z,1.87,.07,.9,'metal');}
+ function table(x,z,w=2){for(const dx of [-w/2+.14,w/2-.14])for(const dz of [-.40,.40])box('#32617c',x+dx,.48,z+dz,.10,.96,.1,'metal');box('#bcc9c8',x,1.02,z,w,.11,1.07,'metal');box('#49798d',x,.30,z,w-.13,.07,.9,'metal');}
  table(-2.2,-3.3);table(.5,-3.3);table(4.4,-3.3);
  // Dedicated 211 replenishment handover bench, clear of the cart lane.
  box('#bec9c8',-3.67,.99,-5.12,.72,.07,.60,'metal');for(const dx of [-.28,.28])for(const dz of [-.23,.23])box('#32617c',-3.67+dx,.48,-5.12+dz,.07,.96,.07,'metal');
@@ -57,8 +57,57 @@ export function warehouse(scene,renderer){
  floorLabel('STAGING',8.6,.35,2.8,.85);box('#78878c',11,.012,-9.74,2.24,.07,.58,'metal');
  // Active stock and pallet meshes are animated by the simulation.
  const stock=[];for(let i=0;i<3;i++){stock[i]=[];for(let j=0;j<4;j++)stock[i].push(carton(g,-6.08,.43+Math.floor(j/2)*1.03,-6.8+2.4*i+(j%2-.5)*.7,.93));}
+ // Expansion is appended around the V7 coordinates; no original lane is moved.
+ // West: inbound and reserve. East: returns/packing. Front: dispatch support.
+ const expansion={width:68,depth:34,docks:8,centre:[0,0,7.5]};
+ const slab=(x,z,w,d)=>{box('#344b50',x,-.43,z,w,.8,d);add(floorMat,x,-.025,z,w,.05,d);};
+ slab(-25,0,18,19);slab(25,0,18,19);slab(0,17,68,15);
+ box('#6d7d7e',-13.9,-1.10,-15,40.2,.16,11,'concrete');box('#6d7d7e',24.9,-1.10,-15,18.2,.16,11,'concrete');
+ // Exterior apron and dock recesses: doors are closed except for the existing active bay.
+ for(const [x,label] of [[-31,'R01'],[-25,'R02'],[-19,'R03'],[20,'E04'],[27,'E05']]){
+  box('#d1dedb',x,4.35,-9.35,5.8,2.1,.22,'wall');box('#4d6770',x,1.62,-9.20,3.2,3.24,.16,'metal');
+  for(let y=.24;y<3.15;y+=.26)box('#8da2a7',x,y,-9.09,3.15,.045,.08,'metal');
+  for(const side of [-1,1]){box('#426477',x+side*1.83,1.7,-9.02,.28,3.4,.32,'metal');box('#e5b244',x+side*1.9,.4,-7.9,.18,.8,.18);}
+  sign(label,x,3.68,-9.02,2.4,.44);
+ }
+ for(const [x,w] of [[-33.1,1.8],[-28,2.5],[-22,2.5],[-16.9,1.8],[17.1,1.8],[23.5,3.4],[30.7,6.2]])box('#d6dfdb',x,2.7,-9.35,w,5.4,.22,'wall');
+ for(const x of [-33.85,33.85]){box('#d6dfdb',x,2.7,7.5,.24,5.4,33.7,'wall');box('#386073',x+(x<0?.15:-.15),.45,7.5,.12,.9,33.5);for(let z=-7;z<=21;z+=7)box('#5b7480',x+(x<0?.20:-.20),2.7,z,.35,5.4,.35,'metal');}
+ // Grid and safety lanes (paint only).
+ for(let x=-32;x<=32;x+=4){box('#aeb4ad',x,.004,17,.016,.009,14.8);if(Math.abs(x)>16)box('#aeb4ad',x,.004,0,.016,.009,18.7);}
+ for(let z=11;z<25;z+=4)box('#aeb4ad',0,.005,z,67.6,.009,.016);
+ for(const x of [-25,25]){box('#6b998b',x,.009,7.55,17.7,.016,2.1);for(const z of [6.45,8.65])box('#edc450',x,.020,z,17.7,.020,.075);}
+ box('#6b998b',0,.009,11.3,67.6,.016,2.3);for(const z of [10.1,12.5])box('#edc450',0,.020,z,67.6,.02,.08);
+ for(let x=-33;x<34;x+=1.1)box('#e4ead7',x,.023,11.3,.17,.012,1.9);
+ const zone=(name,x,z,w=5)=>floorLabel(name,x,z,w,1.25);
+ const bay=(x,z,w=3,d=2.6)=>{for(const dz of [-d/2,d/2])box('#dabb54',x,.019,z+dz,w,.014,.065);for(const dx of [-w/2,w/2])box('#dabb54',x+dx,.019,z,.065,.014,d);};
+ // Batched pallets and racks: no new texture packs or separate asset downloads.
+ function staticPallet(x,z,levels=2){for(let i=0;i<5;i++)box('#b58a55',x-.48+i*.24,.15,z,.20,.13,1.0,'wood');for(let a=0;a<levels;a++)for(const dx of [-.26,.26])for(const dz of [-.25,.25]){const y=.44+a*.48;box('#c59b64',x+dx,y,z+dz,.49,.46,.48,'paper');box('#e5cfad',x+dx,y+.235,z+dz,.08,.009,.48);box('#eee5d3',x+dx,y,z+dz+.245,.20,.12,.01);}}
+ function reserveRack(x,z){for(const dx of [-.8,.8])for(const dz of [-1.5,1.5])box(blue,x+dx,2.25,z+dz,.12,4.5,.12,'metal');for(let n=0;n<4;n++){const y=.26+n*1.05;for(const dx of [-.8,.8])box(orange,x+dx,y,z,.12,.13,3.1,'metal');box('#b58b59',x,y+.10,z,1.5,.11,2.85,'wood');for(const dz of [-.94,0,.94])for(const dx of [-.37,.37]){box('#cba26f',x+dx,y+.46,z+dz,.68,.60,.85,'paper');box('#efe4cd',x+dx,y+.46,z+dz+.43,.22,.13,.009);}}}
+ zone('RECEBIMENTO',-26,-7.2,8);for(const x of [-31,-29,-17.9]){bay(x,-5.8,1.8,2.6);staticPallet(x,-5.8,2);}
+ // Active inbound tables are intentionally clear, with a free walking aisle at z=-3.
+ table(-27,-5,2.8);table(-21,-5,2.8);
+ sign('CONFERÊNCIA DE ENTRADA',-24,4.78,-8.9,6.5,.6);
+ zone('INSPEÇÃO / ENTRADA',-24,-1.2,7);
+ zone('RESERVA AÉREA',-24,4.5,6);
+ for(const x of [-31,-26,-21,-18])reserveRack(x,2.1);
+ zone('DEVOLUÇÕES',25,-6.9,6);for(const x of [20,25,30]){table(x,-4.8);bay(x,-1.6);staticPallet(x,-1.6,1);}
+ zone('EMBALAGEM',25,3.7,6);for(const x of [20,25,30])table(x,1.8);
+ // Forward extension: staging lanes, supplies, maintenance and operations office.
+ zone('CONSOLIDAÇÃO / EXPEDIÇÃO',15,14.3,10);for(const x of [5,9,13,17,21,25,29])for(const z of [17,21]){bay(x,z,3,3);if((x+z)%3!==0)staticPallet(x,z,(x+z)%2+1);}
+ zone('INSUMOS',-25,14.3,6);for(const x of [-30,-26,-22])for(const z of [17,21])reserveRack(x,z);
+ zone('MANUTENÇÃO',-13,14.3,6);for(const z of [17.5,21.3]){table(-12,z);box('#c4a445',-15,.55,z,1.35,1.1,.75,'metal');}
+ zone('GESTÃO DO TURNO',-3,14.3,6);for(const x of [-6,-2,2]){table(x,18);box('#243c42',x,1.52,17.7,.62,.4,.08);box('#8bb3af',x,1.52,17.755,.54,.32,.03);}
+ // Overhead structure, aisle markers and safety points in the new wings.
+ for(const x of [-32,-16,16,32])for(const z of [9.8,23.8]){box('#536e77',x,2.65,z,.31,5.3,.31,'metal');box('#e3a747',x,.25,z,.47,.50,.47);box('#364b50',x,5.13,z,.62,.22,.62);}
+ for(const x of [-31,-19,19,31]){box('#526b75',x,5.15,-8.90,.26,.23,.45,'metal');box('#e4e9dc',x,5.02,-8.72,.80,.11,.22);}
+ for(const x of [-32,-16,16,32]){box('#a43e35',x+.5,.65,23.8,.19,.58,.20,'metal');box('#293c3b',x+.5,.97,23.8,.13,.09,.12);sign('EXT',x+.5,1.46,23.79,.45,.22,0,'#a43e35');}
+ for(const x of [20,25,30]){box('#327e9c',x-.30,1.19,1.8,.54,.23,.44);box('#c69e62',x+.40,1.30,1.8,.40,.45,.44,'paper');box('#31464b',x+.57,1.26,-5.12,.10,.38,.10);box('#263d43',x+.57,1.51,-5.12,.54,.35,.08);box('#91bfaa',x+.57,1.51,-5.068,.45,.25,.015);}
+ // Separate inbound manifest visible in the scene, not allocated to V7 outbound inventory.
+ const arriving=Array.from({length:3},(_,i)=>carton(g,-27+(i-1)*.82,1.075,-4.70,.9));
+ const received=Array.from({length:3},(_,i)=>{const o=carton(g,-21+(i-1)*.82,1.075,-4.70,.9);o.visible=false;return o;});
+ const inboundCarton=carton(g,-27,1.075,-4.72,.9);inboundCarton.visible=false;
  const active=carton(g,-2.2,1.075,-3.3,.9);
  const palletAssembly=pallet(g,STAGE.x,0,STAGE.z),stage=palletAssembly.p;stage.rotation.y=STAGE.yaw;const boxes=palletAssembly.boxes;boxes.forEach(x=>x.visible=false);active.visible=false;
  for(const [material,items] of batch){const o=new T.InstancedMesh(geo,material,items.length);const m=new T.Matrix4();items.forEach(([x,y,z,w,h,d],i)=>{m.makeScale(w,h,d);m.setPosition(x,y,z);o.setMatrixAt(i,m)});o.instanceMatrix.needsUpdate=true;g.add(o)}
- return {g,active,stage,boxes,stock,rollers,surfaces,solids};
+ return {g,active,stage,boxes,stock,rollers,surfaces,solids,expansion,arriving,received,inboundCarton};
 }

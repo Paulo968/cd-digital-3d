@@ -9,6 +9,8 @@ test('real GLB actors face positive heading even when imported Euler is flipped'
  const g=await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');
  const workers=g.scene.children.filter(p=>/Separad|Conferente|Líder/.test(p.name));assert.equal(workers.length,4);
  for(const person of workers){const r=articulate(person);
+  for(const side of ['L','R']){const arm=r['arm'+side];assert(arm.children.some(o=>o.isGroup&&o.children.some(c=>c.isMesh))); }
+  if(person.name.startsWith('Líder')){assert(r.clipboard);assert.equal(r.clipboard.parent,r.armL);assert(!r.body.children.some(o=>/Terminal • tela/.test(o.material?.name||'')));}
   for(const yaw of [0,Math.PI/2,Math.PI,-Math.PI/2]){
    act(r,[3,7],yaw,'carry',.2,0,{moving:true,distance:2});
    const dir=new T.Vector3(Math.sin(yaw),0,Math.cos(yaw)),forward=new T.Vector3(0,0,1).applyQuaternion(person.quaternion);
