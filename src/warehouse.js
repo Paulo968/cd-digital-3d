@@ -1,13 +1,14 @@
 import * as T from 'three';
 import {surface} from './materials.js';
 import {STAGE,boxSlot} from './motion.js';
+import {collider} from './physics.js';
 export function warehouse(scene,renderer){
  const g=new T.Group();scene.add(g);
- const geo=new T.BoxGeometry(1,1,1),batch=new Map(),mats=new Map(),surfaces={};
+ const geo=new T.BoxGeometry(1,1,1),batch=new Map(),mats=new Map(),surfaces={},solids=[];
  for(const k of ['concrete','paper','metal','wall','wood','fabric','rubber'])surfaces[k]=surface(k,renderer);
  const mat=(color,kind='',rough=.75)=>{const key=color+kind+rough;if(!mats.has(key)){const opts={color,roughness:rough};if(kind){opts.map=surfaces[kind].map;opts.bumpMap=surfaces[kind].bumpMap;opts.bumpScale=kind==='concrete'?.025:.012;}mats.set(key,new T.MeshStandardMaterial(opts));}return mats.get(key)};
  const add=(m,x,y,z,w,h,d)=>{if(!batch.has(m))batch.set(m,[]);batch.get(m).push([x,y,z,w,h,d]);};
- const box=(color,x,y,z,w,h,d,kind='',rough=.75)=>add(mat(color,kind,rough),x,y,z,w,h,d);
+ const box=(color,x,y,z,w,h,d,kind='',rough=.75)=>{add(mat(color,kind,rough),x,y,z,w,h,d);if(h>=.07&&y+h/2>.08&&w>=.065&&d>=.075)solids.push(collider('estrutura '+solids.length,x,y,z,w/2,h/2,d/2,0,'static-'+solids.length,'structure'));};
  const mesh=(parent,color,x,y,z,w,h,d,kind='')=>{const o=new T.Mesh(geo,mat(color,kind));o.position.set(x,y,z);o.scale.set(w,h,d);parent.add(o);return o};
  function sign(label,x,y,z,w,h,angle=0,background='#1b4053'){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle=background;ctx.fillRect(0,0,512,128);ctx.fillStyle='#f3f4e9';ctx.font='bold 48px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,256,64,480);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const o=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,side:T.DoubleSide}));o.position.set(x,y,z);o.rotation.y=angle;g.add(o);return o}
  function floorLabel(label,x,z,w,h){const o=sign(label,x,.027,z,w,h,0,'#3e776b');o.rotation.x=-Math.PI/2;return o}
@@ -38,13 +39,16 @@ export function warehouse(scene,renderer){
  sign('211 · PICKING',x,3.43,-5.88,2.45,.40);}
  function table(x,z){for(const dx of [-.86,.86])for(const dz of [-.40,.40])box('#32617c',x+dx,.48,z+dz,.10,.96,.1,'metal');box('#bcc9c8',x,1.02,z,2.0,.11,1.07,'metal');box('#49798d',x,.30,z,1.87,.07,.9,'metal');}
  table(-2.2,-3.3);table(.5,-3.3);table(4.4,-3.3);
+ // Dedicated 211 replenishment handover bench, clear of the cart lane.
+ box('#bec9c8',-3.67,.99,-5.12,.72,.07,.60,'metal');for(const dx of [-.28,.28])for(const dz of [-.23,.23])box('#32617c',-3.67+dx,.48,-5.12+dz,.07,.96,.07,'metal');
  // RF station and returnable box.
  for(const x of [-2.2,.5,4.4]){box('#34494b',x+.57,1.23,-3.65,.12,.38,.12);box('#223b42',x+.57,1.51,-3.65,.55,.35,.075);box('#91bfaa',x+.57,1.51,-3.60,.47,.26,.011);}
- box('#327e9c',-2.85,1.18,-3.3,.68,.25,.48);box('#327e9c',.32,1.18,-3.3,.68,.25,.48);
+ box('#327e9c',-2.85,1.18,-3.56,.68,.25,.48);box('#327e9c',.32,1.18,-3.3,.68,.25,.48);
  floorLabel('SEPARAÇÃO',-1.1,-1.55,4.7,1.02);floorLabel('CONFERÊNCIA',4.4,-1.55,2.6,.8);
  // Roller conveyor with actual steel cylinders.
  const rollerGeo=new T.CylinderGeometry(.067,.067,.94,12);const rollerMat=mat('#a0abad','metal',.46);const rollers=[];
  for(let x=-1.2;x<3.5;x+=.15){const m=new T.Mesh(rollerGeo,rollerMat);m.rotation.x=Math.PI/2;m.position.set(x,1.00,-.52);g.add(m);rollers.push(m);}
+ solids.push(collider('superfície da esteira',1.15,1.005,-.52,2.43,.062,.47));
  for(const z of [-1.04,-.0])box('#365c70',1.1,.90,z,5.0,.16,.10,'metal');for(const x of [-1.2,.4,2.1,3.5])for(const z of [-.93,-.1])box('#365c70',x,.46,z,.1,.91,.1,'metal');
  // Staging grids and three dock doors.
  for(const x of [7.4,11.0,14.6]){for(const z of [-4.8,-1.9]){for(const dz of [-1.15,1.15])box('#dabb54',x,.019,z+dz,3.0,.014,.065);for(const dx of [-1.5,1.5])box('#dabb54',x+dx,.019,z,.065,.014,2.3);}
@@ -52,9 +56,9 @@ export function warehouse(scene,renderer){
  sign('DOCA '+(1+[7.4,11,14.6].indexOf(x)),x,3.62,-9.02,2.7,.44);for(const dx of [-1.6,1.6]){box('#e2ae39',x+dx,.41,-7.75,.18,.82,.18);for(let q=0;q<3;q++)box('#344047',x+dx,.17+q*.25,-7.75,.19,.10,.19);}}
  floorLabel('STAGING',8.6,.35,2.8,.85);box('#78878c',11,.012,-9.74,2.24,.07,.58,'metal');
  // Active stock and pallet meshes are animated by the simulation.
- const stock=[];for(let i=0;i<3;i++){stock[i]=[];for(let j=0;j<4;j++)stock[i].push(carton(g,-6.08,.40+Math.floor(j/2)*1.03,-6.8+2.4*i+(j%2-.5)*.7,.93));}
+ const stock=[];for(let i=0;i<3;i++){stock[i]=[];for(let j=0;j<4;j++)stock[i].push(carton(g,-6.08,.43+Math.floor(j/2)*1.03,-6.8+2.4*i+(j%2-.5)*.7,.93));}
  const active=carton(g,-2.2,1.075,-3.3,.9);
  const palletAssembly=pallet(g,STAGE.x,0,STAGE.z),stage=palletAssembly.p;stage.rotation.y=STAGE.yaw;const boxes=palletAssembly.boxes;boxes.forEach(x=>x.visible=false);active.visible=false;
  for(const [material,items] of batch){const o=new T.InstancedMesh(geo,material,items.length);const m=new T.Matrix4();items.forEach(([x,y,z,w,h,d],i)=>{m.makeScale(w,h,d);m.setPosition(x,y,z);o.setMatrixAt(i,m)});o.instanceMatrix.needsUpdate=true;g.add(o)}
- return {g,active,stage,boxes,stock,rollers,surfaces};
+ return {g,active,stage,boxes,stock,rollers,surfaces,solids};
 }
