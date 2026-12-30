@@ -36,3 +36,20 @@ export const forkTines=q=>({x:q.x,z:q.z-1.86,hx:.59,hz:.68});
 export function collision(q,extra=[]){for(const o of [...obstacles,...extra])if(overlaps(forkBody(q),o)||overlaps(forkTines(q),o))return o.name;return null}
 // Sweep prevents tunnelling if speed increases or a frame is skipped.
 export function sweep(a,b,extra=[]){const n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.06));let safe=a;for(let i=1;i<=n;i++){const q={x:mix(a.x,b.x,i/n),z:mix(a.z,b.z,i/n)};const hit=collision(q,extra);if(hit)return{safe,hit};safe=q}return{safe,hit:null};}
+// Each straight traverse is preceded and followed by a turn in place. The visible
+// heading is the tangent of the route while moving, not an Euler blend of corners.
+export const turn=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*ease(t);
+export function walkTrack(keys,t){
+ t=clamp(t);let dist=0;
+ for(let i=1;i<keys.length;i++){
+  const [ta,a]=keys[i-1],[tb,b]=keys[i],dx=b[0]-a[0],dz=b[1]-a[1],d=Math.hypot(dx,dz);
+  if(t>tb&&i<keys.length-1){dist+=d;continue}
+  const f=clamp((t-ta)/(tb-ta)),h=Math.atan2(dx,dz);
+  if(d<1e-5)return{x:a[0],z:a[1],yaw:turn(a[2],b[2],f),distance:dist,moving:false};
+  const start=Math.abs(Math.atan2(Math.sin(h-a[2]),Math.cos(h-a[2])))>.04?.18:0;
+  const end=Math.abs(Math.atan2(Math.sin(b[2]-h),Math.cos(b[2]-h)))>.04?.18:0;
+  const p=ease((f-start)/(1-start-end));
+  const yaw=f<start?turn(a[2],h,f/start):f>1-end?turn(h,b[2],(f-1+end)/end):h;
+  return{x:mix(a[0],b[0],p),z:mix(a[1],b[1],p),yaw,distance:dist+d*p,moving:f>start&&f<1-end};
+ }
+}

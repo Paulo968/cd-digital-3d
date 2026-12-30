@@ -52,7 +52,7 @@ export function warehouse(scene,renderer){
  sign('DOCA '+(1+[7.4,11,14.6].indexOf(x)),x,3.62,-9.02,2.7,.44);for(const dx of [-1.6,1.6]){box('#e2ae39',x+dx,.41,-7.75,.18,.82,.18);for(let q=0;q<3;q++)box('#344047',x+dx,.17+q*.25,-7.75,.19,.10,.19);}}
  floorLabel('STAGING',8.6,.35,2.8,.85);box('#78878c',11,.012,-9.74,2.24,.07,.58,'metal');
  // Active stock and pallet meshes are animated by the simulation.
- const stock=[];for(let i=0;i<3;i++){stock[i]=[];for(let j=0;j<4;j++)stock[i].push(carton(g,-6.4+(j%2-.5)*.64,.40+Math.floor(j/2)*1.03,-6.8+2.4*i,.93));}
+ const stock=[];for(let i=0;i<3;i++){stock[i]=[];for(let j=0;j<4;j++)stock[i].push(carton(g,-6.08,.40+Math.floor(j/2)*1.03,-6.8+2.4*i+(j%2-.5)*.7,.93));}
  const active=carton(g,-2.2,1.075,-3.3,.9);
  const palletAssembly=pallet(g,STAGE.x,0,STAGE.z),stage=palletAssembly.p;stage.rotation.y=STAGE.yaw;const boxes=palletAssembly.boxes;boxes.forEach(x=>x.visible=false);active.visible=false;
  for(const [material,items] of batch){const o=new T.InstancedMesh(geo,material,items.length);const m=new T.Matrix4();items.forEach(([x,y,z,w,h,d],i)=>{m.makeScale(w,h,d);m.setPosition(x,y,z);o.setMatrixAt(i,m)});o.instanceMatrix.needsUpdate=true;g.add(o)}
