@@ -1,9 +1,35 @@
 import {CHUNK,hash,noise,clamp,roadDistance,riverDistance,inLot,urban,project,plot,access,distanceToSegment} from './geography.js';
 // A single continuous seed and fixed metric chunks. No alternative map image.
-const palette=[[90,121,72],[103,134,76],[118,145,81],[136,154,86],[151,162,92],[168,169,99],[181,173,109]];
+const palette=[[75,113,67],[91,128,70],[111,145,76],[133,156,83],[150,164,93],[166,171,103],[181,171,114]];
 export function terrainColor(x,y){const v=noise(x,y,860,1)*.52+noise(x,y,245,2)*.30+noise(x,y,63,3)*.13+noise(x,y,13,4)*.05;const h=clamp(Math.floor(v*palette.length),0,palette.length-1),c=palette[h],speck=(hash(Math.floor(x/2),Math.floor(y/2),7)-.5)*6;const rural=urban(x,y)<.12,field=noise(x+y*.22,y-x*.18,390,19),band=noise(x,y,1300,24);if(rural&&field>.61&&band>.39){const row=Math.floor((x+y*.18)/8)%3===0?2:-1;return [Math.round(143+band*24+row+speck),Math.round(147+band*16+row+speck),Math.round(83+band*12+speck)]}return c.map((n,i)=>Math.round(n+speck+(noise(x,y,7,32)-.5)*4))}
 export function terrainChunk(ix,iy,res){const canvas=document.createElement('canvas');canvas.width=canvas.height=res;const ctx=canvas.getContext('2d'),im=ctx.createImageData(res,res);for(let j=0;j<res;j++)for(let i=0;i<res;i++){const c=terrainColor(ix*CHUNK+(i+.5)*CHUNK/res,iy*CHUNK+(j+.5)*CHUNK/res),k=(j*res+i)*4;im.data[k]=c[0];im.data[k+1]=c[1];im.data[k+2]=c[2];im.data[k+3]=255}ctx.putImageData(im,0,0);return canvas}
 export function treeCandidates(ix,iy){const result=[],spacing=24;const x0=ix*CHUNK,y0=iy*CHUNK;for(let gx=Math.floor(x0/spacing);gx<Math.ceil((x0+CHUNK)/spacing);gx++)for(let gy=Math.floor(y0/spacing);gy<Math.ceil((y0+CHUNK)/spacing);gy++){const x=(gx+hash(gx,gy,10))*spacing,y=(gy+hash(gx,gy,11))*spacing;if(x<x0||x>=x0+CHUNK||y<y0||y>=y0+CHUNK||inLot(x,y,9))continue;const u=urban(x,y),r=riverDistance(x,y),grove=noise(x,y,200,8)*.7+noise(x,y,67,9)*.3;if(r<31||access.slice(1).some((b,i)=>distanceToSegment(x,y,access[i],b)<12))continue;const chance=r<100?.87:grove>.59?.66:grove>.49?.12:.008;if(hash(gx,gy,12)>chance*(1-u*.8)||roadDistance(x,y,65)<6)continue;const [px,py]=project(x,y);result.push({x,y,px,py,size:8+hash(gx,gy,13)*10,variant:Math.floor(hash(gx,gy,14)*6)})}return result}
 // Original hand-pixellated tree sprites with grounded pivots, ambient-contact shadow,
 // sunlit crowns and limited material palette. Same silhouette at every zoom level.
-export function createTreeAtlas(){return Array.from({length:6},(_,v)=>{const c=document.createElement('canvas');c.width=32;c.height=38;const g=c.getContext('2d');const dark=['#365b3d','#3b6140','#4b6c3b','#386746','#496c36','#3f6544'][v],mid=['#598845','#618d49','#7b943e','#4e8a56','#759448','#58814b'][v],light=['#92b85e','#9dbf65','#b3c66a','#84b573','#a6bc64','#92b56a'][v];const ellipse=(cx,cy,rx,ry,col)=>{g.fillStyle=col;for(let y=Math.ceil(cy-ry);y<=cy+ry;y++){const w=Math.floor(rx*Math.sqrt(Math.max(0,1-((y-cy)/ry)**2)));g.fillRect(cx-w,y,2*w+1,1)}};ellipse(19,32,12,4,'#304a315c');g.fillStyle='#735a3c';g.fillRect(14,23,4,10);g.fillStyle='#b6995d';g.fillRect(14,24,1,8);ellipse(16,19,13,12,dark);ellipse(10,15,8,10,mid);ellipse(19,10,9,9,mid);ellipse(21,19,9,10,mid);ellipse(12,9,7,6,light);ellipse(18,5,5,4,light);for(let k=0;k<46;k++){const x=3+Math.floor(hash(k,v,21)*25),y=3+Math.floor(hash(k,v,22)*22);if(((x-16)/13)**2+((y-15)/13)**2>.9)continue;g.fillStyle=hash(k,v,23)>.5?light:dark;g.fillRect(x,y,2,1)}return c})}
+export function createTreeAtlas(){return Array.from({length:6},(_,v)=>{
+ const c=document.createElement('canvas');c.width=64;c.height=76;const g=c.getContext('2d');
+ const palettes=[
+ ['#355e39','#477741','#5d8d46','#79a957','#a1bc68','#bdd17c'],
+ ['#3a603a','#527a40','#789448','#a0aa4e','#cebd62','#e4d57c'],
+ ['#3f5b37','#577747','#749653','#99b36a','#b9c589','#d0cf9b'],
+ ['#3a5840','#496e42','#648b4f','#82ad65','#a5c985','#c2d895'],
+ ['#4b5743','#695f54','#9a6f79','#bd8797','#e0a4b0','#f0c6cb'],
+ ['#365e49','#44774f','#598d54','#72a35e','#96c274','#bbd58c']
+ ],pal=palettes[v];
+ const ellipse=(cx,cy,rx,ry,col)=>{g.fillStyle=col;for(let y=Math.ceil(cy-ry);y<=cy+ry;y++){const w=Math.floor(rx*Math.sqrt(Math.max(0,1-((y-cy)/ry)**2)));g.fillRect(Math.round(cx-w),y,2*w+1,1)}};
+ ellipse(38,64,24,8,'#2d46394c');ellipse(33,65,15,5,'#2e46383a');
+ g.fillStyle='#70543b';g.fillRect(28,40,8,24);g.fillStyle='#ba9864';g.fillRect(28,40,2,22);g.fillStyle='#92734b';g.fillRect(32,43,2,18);
+ if(v===5){
+  // Original palm silhouette with angled fronds and individual sunlit leaflets.
+  g.fillStyle='#9f8955';g.fillRect(31,19,4,45);for(let y=25;y<63;y+=5){g.fillStyle='#6e6240';g.fillRect(31,y,4,1)}
+  const ends=[[4,30],[6,10],[20,3],[35,2],[53,10],[60,27],[49,40],[17,41]];
+  for(let i=0;i<ends.length;i++){const [x,y]=ends[i],dx=x-33,dy=y-19;for(let n=0;n<=12;n++){const t=n/12,px=Math.round(33+dx*t),py=Math.round(19+dy*t+5*Math.sin(t*Math.PI));const w=Math.max(1,Math.round((1-t)*5));g.fillStyle=pal[(i+1)%4];g.fillRect(px-w,py-w,w*2+1,w*2+1);g.fillStyle=pal[4];g.fillRect(px-w,py-w,Math.max(1,w),1)}}
+ }else{
+  // Overlapping crown volumes, coherent sun direction, fine limited-palette foliage clusters.
+  ellipse(31,34,27,25,pal[0]);ellipse(19,29,15,18,pal[1]);ellipse(41,27,18,19,pal[1]);ellipse(28,16,19,15,pal[2]);
+  const lobes=[[13,34,10,11],[22,24,12,13],[39,20,13,13],[48,30,12,14],[34,38,14,12],[17,15,11,10],[30,7,11,7]];
+  for(let i=0;i<lobes.length;i++){const [x,y,rx,ry]=lobes[i];ellipse(x,y,rx,ry,pal[i<4?2:3]);ellipse(x-3,y-4,Math.max(4,rx*.66),Math.max(4,ry*.53),pal[i<3?3:4]);ellipse(x-4,y-6,Math.max(2,rx*.32),Math.max(2,ry*.25),pal[5])}
+  for(let k=0;k<230;k++){const x=6+Math.floor(hash(k,v,21)*51),y=4+Math.floor(hash(k,v,22)*51);if(((x-31)/27)**2+((y-29)/25)**2>.91)continue;const l=hash(k,v,23),color=pal[l>.74?4:l>.45?3:l>.20?2:1];g.fillStyle=color;g.fillRect(x,y,1+Math.floor(hash(k,v,24)*3),1+Math.floor(hash(k,v,25)*2))}
+ }
+ return c
+})}
