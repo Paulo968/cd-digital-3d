@@ -153,3 +153,9 @@ Motor visual novo e isolado mantendo apenas a referência geográfica OSM: mapa 
 [Explorar a cidade](https://paulo968.github.io/cd-digital-3d/horizonte/?v=2) · [Documentação técnica e capturas](docs/horizonte-arquitetura.md)
 
 7.152 lotes fictícios validados (25 mercados), 8 famílias de edificações originais assadas pelo Blender em 64 sprites fixos, quintais, ruas, travessias e paisagismo. Motor e projeção permanecem os da fundação. O CD e os moradores/veículos serão as próximas etapas.
+
+## Horizonte — etapa 03: CD modular
+
+[Visitar o CD](https://paulo968.github.io/cd-digital-3d/horizonte/?v=3) · [Documentação técnica e capturas](docs/horizonte-cd.md)
+
+Galpão de 40.000 m² integrado à cidade: 24 docas, nove setores, 13.600 endereços de paletes teóricos, 1.344 canais Flow Rack teóricos, 20 bancadas, telhado alternável e câmera por setor. Rede de 243 corredores validada geometricamente. Arte modular original rasterizada no Blender. O galpão e inventário visual ainda são estáticos; a próxima fase implementará o ciclo físico de movimentação.
