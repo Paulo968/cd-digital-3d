@@ -1,0 +1,60 @@
+// Original articulated pixel-dimetric machinery. All mesh parts use world metres.
+import {building,inside,world} from './cd-layout.js';
+import {palletPose,bundlePose} from './cd-operation.js';
+const colors={rubber:'#303b3c',tire:'#566260',metal:'#657476',fork:'#485759',orange:'#ed9a32',yellow:'#eed066',blue:'#366889',navy:'#304b64',skin:'#d7ae89',vest:'#c9d870',helmet:'#f2d16b',wood:'#b38b59'};
+const shade=(c,f)=>'#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(c.slice(i,i+2),16)*f))).toString(16).padStart(2,'0')).join('');
+const face=(g,pts,c)=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(Math.round(x),Math.round(y)):g.moveTo(Math.round(x),Math.round(y)));g.closePath();g.fillStyle=c;g.fill()};
+function model(g,P,actor,scale){
+ const a=actor.a||0,c=Math.cos(a),s=Math.sin(a),parts=[];
+ const point=(x,y,z)=>[actor.x+x*c-y*s,actor.y+x*s+y*c,z+(actor.z||0)];
+ function box(x,y,z,l,w,h,col){parts.push({x,y,z,l,w,h,col})}
+ function draw(){const faces=[];for(const b of parts){const {x,y,z,l,w,h,col}=b;const v=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>point(x+i*l/2,y+j*w/2,z));const t=v.map(p=>[p[0],p[1],p[2]+h]);for(let i=0;i<4;i++){const j=(i+1)%4;const f=[v[i],v[j],t[j],t[i]];faces.push({f,c:shade(col,i%2?.78:.92),d:f.reduce((n,p)=>n+p[0]-p[1]+.816*p[2],0)/4})}faces.push({f:t,c:shade(col,1.14),d:t.reduce((n,p)=>n+p[0]-p[1]+.816*p[2],0)/4})}faces.sort((a,b)=>a.d-b.d);for(const f of faces)face(g,f.f.map(p=>P(...p)),f.c)}
+ return {box,draw,point}
+}
+function person(box,x,y,z,col,walk=0,arms=false,seat=false){
+ const step=Math.sin(walk)*.14,leg=seat?.34:.72;
+ for(const k of [-1,1]){box(x+k*step,y+k*.105,z,.22,.17,.12,colors.rubber);box(x+k*step,y+k*.105,z+.12,.17,.16,leg-.12,colors.navy)}
+ box(x,y,z+leg,.32,.40,.48,col);box(x,y,z+leg+.44,.27,.27,.29,colors.skin);
+ box(x-.015,y,z+leg+.68,.34,.34,.12,colors.helmet);
+ for(const k of [-1,1]){box(x+.06+(arms?.10:k*step*.6),y+k*.24,z+leg+.11,.18,.13,.34,col);box(x+.13+(arms?.10:0),y+k*.24,z+leg+.06,.15,.13,.13,colors.skin)}
+}
+function shadow(g,P,a,l,w,scale){if(scale<.7)return;const c=Math.cos(a.a||0),s=Math.sin(a.a||0),pts=[[-l/2,-w/2],[l/2,-w/2],[l/2,w/2],[-l/2,w/2]].map(([x,y])=>P(a.x+x*c-y*s+.12,a.y+x*s+y*c-.10,0));face(g,pts,'#263b3a44')}
+export function operationObjects(op){
+ if(!op)return [];
+ const out=[];for(const a of Object.values(op.actors)){if(a.hidden)continue;out.push({...a,layer:'actor',indoor:inside(building,a.x,a.y),time:op.moving===a.id||op.coupled&&a.id==='worker'&&op.moving==='cart'?op.time:0,stage:op.stage})}
+ const p=palletPose(op);out.push({...p,a:p.a||0,kind:'pallet',layer:'cargo',indoor:inside(building,p.x,p.y)});
+ for(const b of op.bundles){if(b.support==='truck')continue;const p=bundlePose(op,b);out.push({...p,a:p.a||0,kind:'cartons',layer:'cargo',indoor:inside(building,p.x,p.y),checked:b.checked,index:b.index,support:b.support})}
+ return out;
+}
+export function drawOperationObject(g,screen,scale,o,vw,vh){
+ const P=(x,y,z=0)=>{const p=screen(...world(x,y));return [p[0],p[1]-z*scale*Math.sqrt(3)/2]};
+ const [sx,sy]=P(o.x,o.y,o.z||0),margin=Math.max(8,scale*(o.kind==='truck'?10:9));if(sx<-margin||sx>vw+margin||sy<-margin||sy>vh+margin)return;
+ // At overview, small moving entities remain visible without scaling their physics.
+ if(scale<.35){if(o.kind==='truck'){g.fillStyle='#e5b457';g.fillRect(Math.round(sx)-2,Math.round(sy)-1,4,3)}return}
+ const m=model(g,P,o,scale),b=m.box;
+ if(o.kind==='trans'||o.kind==='reach'){
+  const reach=o.kind==='reach',l=reach?1.9:1.65,w=reach?1.14:.87;shadow(g,P,o,l+1.5,w,scale);
+  for(const x of [-.62,.64])for(const y of [-w*.41,w*.41])b(x,y,.04,.32,.18,.26,colors.rubber);
+  b(0,0,.21,l,w,.20,colors.metal);b(reach?-.34:.10,0,.36,reach?1.12:.75,w,.75,colors.orange);b(-.67,0,.39,.52,w*.85,.07,colors.rubber);
+  if(reach){b(-.42,0,1.18,.58,.54,.10,colors.rubber);person(b,-.48,0,.55,colors.blue,0,true,true);for(const j of [-1,1]){b(.64,j*.41,.42,.13,.12,Math.max(2.7,o.lift+1.6),colors.fork);b(-.77,j*.43,.4,.09,.09,2.25,colors.metal);b(-.09,j*.43,2.52,1.44,.09,.10,colors.metal)}b(.0,0,2.62,1.58,1.02,.12,colors.fork)}
+  else{person(b,-.62,0,.38,colors.blue,0,true);b(.02,0,1.13,.10,.12,.65,colors.metal);b(-.10,0,1.7,.25,.46,.09,colors.fork)}
+  const base=.7,tip=2.08+o.reach;for(const y of [-.31,.31])b((base+tip)/2,y,o.lift+.015,tip-base,.13,.075,colors.fork);b(.85+o.reach,0,o.lift+.03,.15,.9,.3,colors.metal);
+  b(-.34,.02,reach?2.75:1.14,.17,.19,.11,colors.yellow);
+ }else if(o.kind==='human'){
+  shadow(g,P,o,.5,.4,scale);person(b,0,0,0,o.id==='checker'?'#677fa0':o.id==='driver'?'#587c69':'#5585a3',o.time*7,true)
+ }else if(o.kind==='cart'){
+  shadow(g,P,o,1.35,.85,scale);for(const x of [-.52,.52])for(const y of [-.30,.30])b(x,y,.025,.20,.13,.22,colors.rubber);
+  b(0,0,.27,1.35,.82,.12,colors.metal);b(0,0,.40,1.23,.79,.18,colors.blue);for(const y of [-.38,.38])b(-.6,y,.45,.09,.08,.62,colors.metal);b(-.6,0,1.05,.10,.84,.09,colors.metal)
+ }else if(o.kind==='pallet'){
+  for(const y of [-.38,0,.38])b(0,y,0,1.18,.12,.12,colors.wood);for(const x of [-.46,-.23,0,.23,.46])b(x,0,.12,.16,.98,.065,'#d3b17d')
+ }else if(o.kind==='cartons'){
+  for(let i=0;i<3;i++){const z=i===2?.28:0,x=i===2?0:(i-.5)*.25;b(x,0,z,.24,.33,.28,o.checked?'#d7ba87':'#ba9566');b(x+.122,0,z+.14,.012,.13,.08,'#ede7c9')}
+ }else if(o.kind==='truck'){
+  shadow(g,P,o,8,2.5,scale);for(const x of [-2.75,2.6])for(const y of [-1.00,1.00]){b(x,y,.08,.65,.36,.85,colors.rubber);b(x,y*1.09,.27,.31,.09,.30,colors.metal)}
+  b(0,0,.94,7.9,2.35,.25,colors.fork);b(-1.30,0,1.12,5.15,2.48,2.60,'#d5d8c9');
+  b(-1.25,0,2.25,5.05,2.51,.16,'#67938b');b(2.65,0,1.15,2.4,2.42,2.3,'#dca149');b(3.87,0,2.43,.055,2.15,.61,'#587a86');
+  for(const y of [-1.23,1.23])b(2.73,y,2.43,1.4,.06,.63,'#62828a');b(3.88,0,1.16,.12,2.4,.18,colors.fork);
+  for(const y of [-.80,.80])b(3.94,y,1.45,.065,.35,.18,'#f9eabd')
+ }
+ m.draw();
+}

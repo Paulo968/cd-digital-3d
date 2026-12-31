@@ -2,14 +2,16 @@
 import {plot,hash} from './geography.js';
 import {building,parcel,sectors,docks,racks,flows,benches,staging,corridors,world,box,inside} from './cd-layout.js';
 import {cdAtlas as A} from './cd-atlas.js';
+import {pilot} from './cd-operation.js';
+import {drawOperationObject} from './cd-live-art.js';
 const colors={concrete:'#bfc8bd',yard:'#747c76',wall:'#6f8b89',line:'#f1d38a',roof:'#a6b7b2',green:'#6e8b58'};
 const south=-80, north=80, west=-125,east=125;
 export const parkedTrucks=docks.filter((d,i)=>[1,5,9,14,19,22].includes(i)).map((d,i)=>box('TR'+(i+1),'truck',d.x,-89.3,2.6,16.4,{frame:10+i%3,dock:d.id}));
 const yardCabin=box('gate','cabin',-77,-122,5.4,3.6,{frame:13});
 const paintedPallets=staging.filter(p=>hash(p.x*10,p.y*10,78)<.27).map(p=>({...p,frame:7+Math.floor(hash(p.x,p.y,31)*3)}));
-const rackObjects=racks.map(a=>({...a,frame:hash(a.x*10,a.y*10,13)<.08?0:1+Math.floor(hash(a.x*10,a.y*10,38)*3)}));
-const flowObjects=flows.map(a=>({...a,frame:4+(hash(a.x*10,a.y*10,12)>.45?1:0)}));
-const benchObjects=benches.map(a=>({...a,frame:6}));
+const rackObjects=racks.map(a=>({...a,frame:a.id===pilot.slot.rackId?0:hash(a.x*10,a.y*10,13)<.08?0:1+Math.floor(hash(a.x*10,a.y*10,38)*3)}));
+const flowObjects=flows.map(a=>({...a,frame:a.id===pilot.flow.id?15:4+(hash(a.x*10,a.y*10,12)>.45?1:0)}));
+const benchObjects=benches.map(a=>({...a,frame:a.id===pilot.bench.id?14:6}));
 const interiorObjects=[...rackObjects,...flowObjects,...benchObjects,...paintedPallets];
 const shape=(g,p,c)=>{g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=c;g.fill()};
 const line=(g,p,c,w=.15,dash=[])=>{g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=c;g.lineWidth=w;g.setLineDash(dash);g.stroke();g.setLineDash([])};
@@ -108,14 +110,15 @@ function roof(g,P,scale){
  }
  faceLine(g,P,[[west,south,building.eave],[east,south,building.eave]],'#4d706d',Math.max(.5,scale*.45));
 }
-function drawModule(g,img,P,scale,obj,vw,vh){
+function drawModule(g,img,P,scale,obj,vw,vh,focus=null){
  if(!img?.complete||!img.naturalWidth)return false;
  const [sx,sy]=P(obj.x,obj.y,0),b=A.bounds[obj.frame],f=scale/A.ppm,[x0,y0,x1,y1]=b;
  const x=sx+(x0-A.pivot[0])*f,y=sy+(y0-A.pivot[1])*f,w=(x1-x0)*f,h=(y1-y0)*f;
  if(x+w<0||x>vw||y+h<0||y>vh)return false;
- g.globalAlpha=Math.min(1,Math.max(.06,w*h*.6));g.drawImage(img,obj.frame%4*A.tile+x0,Math.floor(obj.frame/4)*A.tile+y0,x1-x0,y1-y0,Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)));g.globalAlpha=1;return true
+ let fade=1;if(focus&&obj.type==='rack'){const [fx,fy]=P(focus.x,focus.y);if(sy>fy&&x<fx+scale*1.2&&x+w>fx-scale*1.2&&y<fy&&y+h>fy-scale*3)fade=.19}
+ g.globalAlpha=fade*Math.min(1,Math.max(.06,w*h*.6));g.drawImage(img,obj.frame%4*A.tile+x0,Math.floor(obj.frame/4)*A.tile+y0,x1-x0,y1-y0,Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)));g.globalAlpha=1;return true
 }
-export function drawCD(g,screen,scale,open,img,vw,vh){
+export function drawCD(g,screen,scale,open,img,vw,vh,live=[],focus=null){
  const P=projection(screen,scale);
  // Under-building contact shadow, explicit wall geometry, and one single model.
  if(open){
@@ -123,8 +126,8 @@ export function drawCD(g,screen,scale,open,img,vw,vh){
   face(g,P,[[west,south,0],[west,north,0],[west,north,4],[west,south,4]],'#6e8783');
   for(let x=-120;x<125;x+=10)prism(g,P,x-.16,north-.35,x+.16,north,0,4,['#546d6a','#405956','#8e9d94']);
   for(let y=-75;y<80;y+=10)prism(g,P,west,y-.16,west+.35,y+.16,0,4,['#546d6a','#405956','#8e9d94']);
-  const ordered=interiorObjects.map(o=>({o,sy:P(o.x,o.y)[1]})).sort((a,b)=>a.sy-b.sy);
-  for(const {o} of ordered)drawModule(g,img,P,scale,o,vw,vh);
+  const ordered=[...interiorObjects,...live.filter(o=>o.indoor)].map(o=>({o,sy:P(o.x,o.y)[1]})).sort((a,b)=>a.sy-b.sy);
+  for(const {o} of ordered){if(o.layer)drawOperationObject(g,screen,scale,o,vw,vh);else drawModule(g,img,P,scale,o,vw,vh,focus)}
   southWall(g,P,.70,scale,false);
   face(g,P,[[east,south,0],[east,north,0],[east,north,.70],[east,south,.70]],'#536f6c');
  }else{
