@@ -55,6 +55,7 @@ export function paintCDGround(g,scale,open,showRoutes){
    if(scale>.3)for(const p of staging)gr(g,p.x0-.14,p.y0-.16,p.x1+.14,p.y1+.16,p.zone==='qualidade'?'#e5bd69':'#d3d4bc','#f4e0a3');
    // Charging slots are marked, no equipment or people animated here.
    for(let i=0;i<6;i++){const x=-14+i*4.6;gr(g,x,-74,x+3.7,-64,'#87968a','#f0d18a');line(g,[[x,-63.8],[x+3.7,-63.8]],'#ede4c0',.28)}
+   gr(g,8,-61,16,-51.5,'#91a7a0','#dce5d5');line(g,[[8,-61],[16,-61]],'#f4d58b',.28);
    if(showRoutes){for(const e of corridors)line(g,[e.a,e.b],e.kind==='dock'?'#f8d888':'#f0f6e1',.45,[2.5,2]);}
    // Direction markings in the three transverse aisles.
    if(scale>.5)for(const y of [-46,9,75])for(let x=-106;x<110;x+=24){shape(g,[[x-2,y-.42],[x+1.3,y-.42],[x+1.3,y-1.05],[x+3,y],[x+1.3,y+1.05],[x+1.3,y+.42],[x-2,y+.42]],'#e7ead6')}
