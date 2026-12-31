@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#142d31"><title>Horizonte Pixel · Laboratório logístico</title><link rel="stylesheet" href="./pixel.css?v=3"></head>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#142d31"><title>Horizonte Pixel · Laboratório logístico</title><link rel="stylesheet" href="./pixel.css?v=4"></head>
 <body>
 <div class="app">
  <header class="top">
@@ -10,8 +10,8 @@
  <main class="main">
  <section class="world" id="world">
   <canvas id="canvas" aria-label="Distrito isométrico integrado com centro de distribuição"></canvas>
-  <div class="worldtop"><div class="indicator"><span id="lamp"></span><span id="status">Turno ativo</span></div><div class="sectors" aria-label="Explorar setores"><button data-view="district" class="active">Distrito</button><button data-view="overview">CD</button><button data-view="rialma">Rialma</button><button data-view="ceres">Ceres</button><button data-view="receiving">Recebimento</button><button data-view="storage">Rua O-01</button><button data-view="picking">Separação</button><button data-view="region" title="Mapa geográfico regional">Mapa</button></div></div>
-  <div id="districtCredit" class="geo-credit">Distrito fictício inspirado em Ceres e Rialma · mesma cena do CD</div><div id="geoCredit" class="geo-credit" hidden>Geografia: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · ODbL · CD e edifícios ilustrativos</div><div class="worldbottom"><div class="nav"><button id="zoomOut" aria-label="Diminuir zoom">−</button><button id="zoomIn" aria-label="Aumentar zoom">+</button><button id="center" aria-label="Centralizar visão geral">⌂</button><button id="roof" aria-label="Mostrar ou esconder cobertura do CD" title="Cobertura do CD" aria-pressed="false">▱</button><button id="labels" aria-pressed="true" aria-label="Mostrar etiquetas">ABC</button></div><div class="turn"><button id="play">Ⅱ Pausar</button><button id="speed" aria-label="Alterar velocidade">4×</button><button id="reset" aria-label="Reiniciar turno">↻</button></div><div class="hint">Arraste para explorar · role para ampliar</div></div>
+  <div class="worldtop"><div class="indicator"><span id="lamp"></span><span id="status">Turno ativo</span></div><div class="sectors" aria-label="Explorar setores"><button data-view="district" class="active">Distrito</button><button data-view="world">Entorno</button><button data-view="overview">CD</button><button data-view="rialma">Bairro Rialma</button><button data-view="ceres">Bairro Ceres</button><button data-view="receiving">Recebimento</button><button data-view="storage">Rua O-01</button><button data-view="picking">Separação</button><button data-view="region" title="Mapa geográfico regional">Mapa</button></div></div>
+  <div id="districtCredit" class="geo-credit">Recorte fictício · bairro e CD integrados a um mundo maior</div><div id="geoCredit" class="geo-credit" hidden>Geografia: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · ODbL · área de dados regional limitada; CD e edifícios ilustrativos</div><div class="worldbottom"><div class="nav"><button id="zoomOut" aria-label="Diminuir zoom">−</button><button id="zoomIn" aria-label="Aumentar zoom">+</button><button id="center" aria-label="Centralizar visão geral">⌂</button><button id="roof" aria-label="Mostrar ou esconder cobertura do CD" title="Cobertura do CD" aria-pressed="false">▱</button><button id="labels" aria-pressed="true" aria-label="Mostrar etiquetas">ABC</button></div><div class="turn"><button id="play">Ⅱ Pausar</button><button id="speed" aria-label="Alterar velocidade">4×</button><button id="reset" aria-label="Reiniciar turno">↻</button></div><div class="hint">Arraste para explorar · role para ampliar</div></div>
   <div id="error" hidden></div>
  </section>
  <aside id="panel">
@@ -23,4 +23,4 @@
   <footer>Piloto demonstrativo · rotas A* e encaixe físico de paletes</footer>
  </aside>
  </main>
-</div><script src="./pixel.js?v=3" defer></script></body></html>
+</div><script src="./pixel.js?v=4" defer></script></body></html>

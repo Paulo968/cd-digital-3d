@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createPixelState,advancePixel,pixelAt,CREW} from '../src/pixel-model.js';
-import {project} from '../src/pixel-art.js';
+import {project,unproject} from '../src/pixel-art.js';
+import {CHUNK,CORE,OUTER_HOMES,riverAxis,riverHalf,bankRoad,terrainColor,canopyAt,coreContains,roadDistance,worldRect,visibleChunkKeys} from '../src/pixel-world.js';
 import {createPhysicalInbound,advancePhysical,physicalContacts,toggleInterdiction,planRoute} from '../src/pixel-operations.js';
 import {collider,intersects} from '../src/physics.js';
 import {DISTRICT_BUILDINGS,DISTRICT_BOUNDS,RIVER,districtTrafficAt} from '../src/pixel-district.js';
@@ -87,4 +88,27 @@ test('actual dispatched DTs have distinct visible freight in the same district a
   if(last.has(q.id))assert(Math.hypot(q.x-last.get(q.id).x,q.z-last.get(q.id).z)<2);else{assert(Math.abs(q.x+26.2)<.6&&Math.abs(q.z+32)<.8);}last.set(q.id,q);}
  }
  assert.equal(seen.size,2);assert([...last.values()].every(q=>q.delivered));assert(pixelAt(s).n.networkBalanced);
+});
+
+test('infinite-feeling terrain is addressable in world chunks regardless of camera position including outside the old rectangle',()=>{
+ for(const p of [[-42,12],[250,-310],[-450,600],[0,0]]){const q=unproject(...project(...p));assert(Math.hypot(q[0]-p[0],q[1]-p[1])<1e-8);}
+ const a=worldRect({left:-1100,right:1100,top:-600,bottom:600},unproject);
+ const b=worldRect({left:6500,right:8500,top:-3200,bottom:-1800},unproject);
+ const first=visibleChunkKeys(a),next=visibleChunkKeys(b);
+ assert(first.length>0&&next.length>0);assert(next.some(([x,z])=>!first.some(([a,b])=>a===x&&b===z)));
+ assert(next.some(([x,z])=>!coreContains(x*CHUNK,z*CHUNK)));
+ for(const [x,z] of next){assert.equal(terrainColor(x*CHUNK,z*CHUNK),terrainColor(x*CHUNK,z*CHUNK));assert.equal(canopyAt(x*CHUNK,z*CHUNK),canopyAt(x*CHUNK,z*CHUNK));}
+});
+test('continuous river and arterial curves meet original district exactly without abrupt jumps',()=>{
+ for(const x of [CORE.x0,CORE.x1,-20,0]){assert.equal(riverAxis(x),-45.75);assert.equal(riverHalf(x),7.25);assert.equal(bankRoad(x,1),-34);assert.equal(bankRoad(x,-1),-61.5);}
+ for(let x=-920;x<=920;x++){assert(Math.abs(riverAxis(x+1)-riverAxis(x))<1.2);assert(riverHalf(x)>=7.25);assert(bankRoad(x,1)-riverAxis(x)>riverHalf(x));}
+ assert(Math.abs(riverAxis(-220)+45.75)>1);assert(Math.abs(riverAxis(220)+45.75)>1);
+});
+test('new residential clusters are separate from the original simulation and clear the road and river',()=>{
+ assert(OUTER_HOMES.length>=80);
+ for(const b of OUTER_HOMES){
+  const points=[[b.x,b.z],[b.x+b.w,b.z],[b.x,b.z+b.d],[b.x+b.w,b.z+b.d],[b.x+b.w/2,b.z+b.d/2]];
+  for(const [x,z] of points){assert(!coreContains(x,z,1));assert(Math.abs(z-riverAxis(x))>=riverHalf(x)+3);assert(roadDistance(x,z)>=3.5);}
+ }
+ for(let i=0;i<OUTER_HOMES.length;i++)for(let j=0;j<i;j++){const a=OUTER_HOMES[i],b=OUTER_HOMES[j];assert(!(a.x<b.x+b.w&&a.x+a.w>b.x&&a.z<b.z+b.d&&a.z+a.d>b.z));}
 });

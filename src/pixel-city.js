@@ -144,7 +144,7 @@ export function createCityArt(canvas){
  ctx=base.getContext('2d');ctx.translate(OX,OY);renderBase();
  const main=canvas.getContext('2d',{alpha:false});
  return {render(frame,camera,showLabels){
-  ctx=main;const w=canvas.width,h=canvas.height;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#648558';ctx.fillRect(0,0,w,h);ctx.imageSmoothingEnabled=false;
+  ctx=main;const w=canvas.width,h=canvas.height;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#789358';ctx.fillRect(0,0,w,h);ctx.imageSmoothingEnabled=false;
   ctx.setTransform(camera.zoom,0,0,camera.zoom,w/2+camera.x,h/2+camera.y);ctx.drawImage(base,-OX,-OY);
   // Animate ripples following the physical direction of the river centreline.
   for(let i=0;i<river.length-1;i++){const a=river[i],b=river[i+1],f=(frame.t*.065+i*.137)%1,xx=a[0]+(b[0]-a[0])*f,nn=a[1]+(b[1]-a[1])*f,p=cityProject(xx,nn);
