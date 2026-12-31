@@ -23,11 +23,13 @@ export const weatherName=s=>s.storm>.55?'Tempestade':s.rain>.35?'Chuva':s.rain>.
 export function treeSway(t,clock,wind){return Math.sin(clock*2.1+t.x*.08+t.y*.03)*(.012+wind*.075)+Math.sin(clock*3.9+t.y*.07)*wind*.025}
 const birds=[];
 for(const center of [towns.Ceres,towns.Rialma,[plot.x,plot.y]])for(let i=0;i<9;i++)birds.push({center,i,phase:hash(i,center[0],48)*Math.PI*2,rad:55+i*13});
-export function drawWeather(g,w,h,s,cam,screen,roofOpen,visible,focus){
+export function drawWeather(g,w,h,s,cam,screen,roofOpen,visible,focus,day=1,lights=[]){
  g.clearRect(0,0,w,h);if(w<1||h<1)return;
  // Low-opacity cool overcast across the scene; indoor cutaway stays legible.
  g.fillStyle='rgba(40,65,85,'+(s.cloud*.29)+')';g.fillRect(0,0,w,h);
- if(cam.scale>.3&&s.rain<.65){
+ const night=1-day;
+ if(night>.01){g.fillStyle='rgba(12,23,52,'+(night*.70)+')';g.fillRect(0,0,w,h);if(cam.scale>.32){g.save();for(const l of lights){const [x,y]=screen(l.x,l.y),r=Math.min(25,Math.max(3,cam.scale*(l.radius||4)));if(x<-r||x>w+r||y<-r||y>h+r)continue;const yy=y-(l.z||0)*cam.scale*.866,grad=g.createRadialGradient(x,yy,0,x,yy,r);grad.addColorStop(0,'rgba(255,211,126,'+(night*.56)+')');grad.addColorStop(1,'rgba(255,189,90,0)');g.fillStyle=grad;g.fillRect(x-r,yy-r,r*2,r*2);g.fillStyle='rgba(255,231,174,'+(night*.8)+')';g.fillRect(x-1,yy-1,2,2)}g.restore()}}
+ if(day>.25&&cam.scale>.3&&s.rain<.65){
   g.save();g.globalAlpha=(1-s.rain/.65)*.86;
   for(const b of birds){
    const a=s.time*.17+b.phase,x=b.center[0]+Math.cos(a)*b.rad,y=b.center[1]+Math.sin(a)*b.rad*.7,[sx,sy0]=screen(x,y),sy=sy0-(18+b.i*1.4)*cam.scale*.866;

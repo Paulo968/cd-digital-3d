@@ -9,25 +9,27 @@
 - [x] 4 conferentes adicionais, 20 colaboradores na equipe paralela; registro de eventos e painel WMS.
 - [x] Testes de saldo, liberação, envelopes dos operadores e preservação do HZ-001.
 - [ ] Integrar reservas locais aos aéreos por transporte físico compartilhado, com ocupação e controle de cruzamentos. Os três retráteis continuam ciclos demonstrativos independentes.
-- [ ] Despachar todos os pedidos da onda a destinos reais da simulação, com docas, carregamento e estoque de loja.
+- [x] Despachar todos os pedidos da onda a destinos reais da simulação, com docas, carregamento e estoque de loja.
 - [ ] Verificar desempenho e usabilidade no celular real.
 
 ## V8 — Modo supervisor
-- [ ] Programação de ondas e prioridades configuráveis.
+- [x] Prioridade e suspensão de novas tarefas por célula; onda inicial fixa e reposições por demanda.
 - [ ] Alocação de equipe e tarefas conforme capacidade e congestionamento.
-- [ ] KPIs de produtividade, utilização, fila e tempo por etapa.
-- [ ] Regras de bloqueio, divergência de conferência, falta de saldo e replanejamento.
-- [ ] Cenário comparativo Flow Rack 2.0: caixa final versus intermediária com divisórias; conferência cega, deslocamentos, manuseios e tempo.
+- [x] KPIs de produtividade, utilização instantânea, fila e tempo até buffer.
+- [x] Divergência simulada, bloqueio da carga, recontagem e gatilho de reposição configurável.
+- [x] Modelo teórico comparativo Flow Rack 2.0: caixa final versus intermediária com divisórias; conferência cega, deslocamentos, manuseios e tempo.
 
 ## V9 — Economia da cidade
-- [ ] Mercados com vendas simuladas, demanda e estoque por SKU.
-- [ ] Reposição por ponto de pedido e programação de cargas.
-- [ ] Expedição e entrega multiordem com rota, descarga e recebimento na loja.
-- [ ] Retorno de veículos e fornecedores, reconciliação de estoque em toda a rede.
+- [x] Seis mercados com vendas simuladas, demanda e estoque por SKU.
+- [x] Reposição por ponto de pedido e programação de cargas.
+- [x] Expedição e entrega multiordem com rota, descarga e recebimento na loja.
+- [x] Retorno do caminhão e reconciliação do estoque finito em toda a rede.
+- [ ] Fornecedores e novas entradas físicas.
 
 ## V10 — Mundo imersivo
-- [ ] Dia/noite, turnos e moradores com residência, destino e agenda.
-- [ ] Iluminação de ruas e edifícios, ambiente sonoro original.
+- [x] Dia/noite e 36 moradores com residência, destino comercial e agenda.
+- [ ] Turnos completos e deslocamento casa-trabalho.
+- [x] Iluminação de ruas e edifícios, ambiente sonoro original.
 - [ ] Refinar arte, colisões e desempenho baseado em testes reais.
 
 A cidade e o CD são uma simulação autoral. Nenhum dado interno ou capacidade real da Coty é inferido a partir deste modelo.

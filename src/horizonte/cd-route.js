@@ -21,6 +21,7 @@ const start=snap(access[0],roadEdges).p;
 const markets=lotRows.map(makeLot).filter(l=>l.kind==='mercado').sort((a,b)=>dist([a.roadX,a.roadY],[plot.x,plot.y])-dist([b.roadX,b.roadY],[plot.x,plot.y]));
 // Route only on mapped shared road vertices; never add imaginary river crossings.
 let delivery;
-for(const m of markets){const road=roads[m.roadId],edges=road.points.slice(1).map((p,i)=>[road.points[i],p]),dest=snap([m.roadX,m.roadY],edges).p;const route=shortest(roadEdges,start,dest);if(route){delivery={market:m,route:[access[1],...route],destination:dest,distance:route.slice(1).reduce((n,p,i)=>n+dist(route[i],p),0)+dist(...access)};break}}
+export const marketRoutes=[];
+for(const m of markets){const road=roads[m.roadId],edges=road.points.slice(1).map((p,i)=>[road.points[i],p]),dest=snap([m.roadX,m.roadY],edges).p;const route=shortest(roadEdges,start,dest);if(route){const result={market:m,route:[access[1],...route],destination:dest,distance:route.slice(1).reduce((n,p,i)=>n+dist(route[i],p),0)+dist(...access)};marketRoutes.push(result);if(!delivery)delivery=result;}}
 if(!delivery)throw new Error('No mapped market route from CD');
 export const marketDelivery=delivery;
