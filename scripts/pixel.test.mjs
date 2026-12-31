@@ -2,7 +2,8 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {createPixelState,advancePixel,pixelAt,CREW} from '../src/pixel-model.js';
 import {project} from '../src/pixel-art.js';
 import {createPhysicalInbound,advancePhysical,physicalContacts,toggleInterdiction,planRoute} from '../src/pixel-operations.js';
-import {collider} from '../src/physics.js';
+import {collider,intersects} from '../src/physics.js';
+import {DISTRICT_BUILDINGS,DISTRICT_BOUNDS,RIVER,districtTrafficAt} from '../src/pixel-district.js';
 import {GEO} from '../src/city-geo.js';
 import {cityTrafficAt,CITY_ROUTE_LENGTH} from '../src/pixel-city.js';
 
@@ -59,4 +60,31 @@ test('city traffic follows continuous two-way paths including turnarounds, with 
 });
 test('pixel projection is orthographic, consistent and gives upward displacement to elevated loads',()=>{
  const a=project(-47.5,33.2,0),b=project(-47.5,33.2,4);assert.equal(a[0],b[0]);assert(b[1]<a[1]);assert.equal(CREW.length,5);
+});
+
+test('integrated district original buildings remain outside the operational CD and river',()=>{
+ assert(DISTRICT_BUILDINGS.length>=20);assert(DISTRICT_BOUNDS.x< -65&&DISTRICT_BOUNDS.x+DISTRICT_BOUNDS.w>30);
+ for(const b of DISTRICT_BUILDINGS){assert(!(b.x< -19&&b.x+b.w> -65&&b.z<50&&b.z+b.d> -9));assert(b.z+b.d<=RIVER.z0||b.z>=RIVER.z1);}
+});
+const urbBody=v=>collider(v.id,v.x,.9,v.z,v.type==='truck'?1.25:v.type==='bus'?1:.78,.9,v.type==='truck'?6.05:v.type==='bus'?3.6:1.87,v.yaw);
+test('local district traffic and pedestrians clear original building footprints and other traffic over sampled routes',()=>{
+ const solids=DISTRICT_BUILDINGS.map(b=>collider(b.name||b.type,b.x+b.w/2,2,b.z+b.d/2,b.w/2,2,b.d/2));
+ for(let i=0;i<=1600;i++){
+  const t=i*.15,{vehicles,walkers}=districtTrafficAt(t);
+  assert.equal(vehicles.length,14);assert.equal(walkers.length,25);
+  for(const v of vehicles){const q=urbBody(v);assert(!solids.some(b=>intersects(q,b)));assert(v.z<=RIVER.z0||v.z>=RIVER.z1||RIVER.bridges.some(([a,b])=>v.x>a&&v.x<b));}
+  for(const p of walkers){assert(!solids.some(b=>intersects(collider(p.id,p.x,.8,p.z,.23,.8,.23,p.yaw),b)));}
+  for(let a=0;a<vehicles.length;a++)for(let b=0;b<a;b++)assert(!intersects(urbBody(vehicles[a]),urbBody(vehicles[b])));
+ }
+});
+test('actual dispatched DTs have distinct visible freight in the same district and only reach destinations after dispatch',()=>{
+ const s=createPixelState();let seen=new Set(),last=new Map();
+ const solids=DISTRICT_BUILDINGS.map(b=>collider(b.name||b.type,b.x+b.w/2,2,b.z+b.d/2,b.w/2,2,b.d/2));
+ while(!pixelAt(s).done){
+  advancePixel(s,.25);const f=pixelAt(s),traffic=districtTrafficAt(f.t,f.n.trips),v=traffic.freight;
+  assert.equal(v.length,f.n.trips.length);
+  for(const q of v){seen.add(q.id);assert(!solids.some(b=>intersects(urbBody(q),b)));assert(!traffic.vehicles.some(c=>intersects(urbBody(q),urbBody(c))));assert(!traffic.walkers.some(p=>intersects(urbBody(q),collider(p.id,p.x,.8,p.z,.23,.8,.23,p.yaw))));if(q.z>RIVER.z0&&q.z<RIVER.z1)assert(RIVER.bridges.some(([a,b])=>q.x>a&&q.x<b));
+  if(last.has(q.id))assert(Math.hypot(q.x-last.get(q.id).x,q.z-last.get(q.id).z)<2);else{assert(Math.abs(q.x+26.2)<.6&&Math.abs(q.z+32)<.8);}last.set(q.id,q);}
+ }
+ assert.equal(seen.size,2);assert([...last.values()].every(q=>q.delivered));assert(pixelAt(s).n.networkBalanced);
 });
