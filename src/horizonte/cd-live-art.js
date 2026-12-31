@@ -11,12 +11,12 @@ function model(g,P,actor,scale){
  function draw(){const faces=[];for(const b of parts){const {x,y,z,l,w,h,col}=b;const v=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>point(x+i*l/2,y+j*w/2,z));const t=v.map(p=>[p[0],p[1],p[2]+h]);for(let i=0;i<4;i++){const j=(i+1)%4;const f=[v[i],v[j],t[j],t[i]];faces.push({f,c:shade(col,i%2?.78:.92),d:f.reduce((n,p)=>n+p[0]-p[1]+.816*p[2],0)/4})}faces.push({f:t,c:shade(col,1.14),d:t.reduce((n,p)=>n+p[0]-p[1]+.816*p[2],0)/4})}faces.sort((a,b)=>a.d-b.d);for(const f of faces)face(g,f.f.map(p=>P(...p)),f.c)}
  return {box,draw,point}
 }
-function person(box,x,y,z,col,walk=0,arms=false,seat=false,civilian=false){
+function person(box,x,y,z,col,walk=0,arms=false,seat=false,civilian=false,carrying=false){
  const step=Math.sin(walk)*.14,leg=seat?.34:.72;
  for(const k of [-1,1]){box(x+k*step,y+k*.105,z,.22,.17,.12,colors.rubber);box(x+k*step,y+k*.105,z+.12,.17,.16,leg-.12,colors.navy)}
  box(x,y,z+leg,.32,.40,.48,col);box(x,y,z+leg+.44,.27,.27,.29,colors.skin);
  box(x-.015,y,z+leg+.68,.34,.34,.12,civilian?'#493a33':colors.helmet);
- for(const k of [-1,1]){box(x+.06+(arms?.10:k*step*.6),y+k*.24,z+leg+.11,.18,.13,.34,col);box(x+.13+(arms?.10:0),y+k*.24,z+leg+.06,.15,.13,.13,colors.skin)}
+ for(const k of [-1,1]){if(carrying){box(x+.10,y+k*.24,z+leg+.18,.18,.13,.28,col);box(x+.28,y+k*.24,z+leg+.24,.30,.13,.13,col);box(x+.43,y+k*.18,z+leg+.23,.15,.13,.13,colors.skin)}else{box(x+.06+(arms?.10:k*step*.6),y+k*.24,z+leg+.11,.18,.13,.34,col);box(x+.13+(arms?.10:0),y+k*.24,z+leg+.06,.15,.13,.13,colors.skin)}}
 }
 function shadow(g,P,a,l,w,scale){if(scale<.7)return;const c=Math.cos(a.a||0),s=Math.sin(a.a||0),pts=[[-l/2,-w/2],[l/2,-w/2],[l/2,w/2],[-l/2,w/2]].map(([x,y])=>P(a.x+x*c-y*s+.12,a.y+x*s+y*c-.10,0));face(g,pts,'#263b3a44')}
 export function operationObjects(op){
@@ -41,7 +41,7 @@ export function drawOperationObject(g,screen,scale,o,vw,vh){
   const base=.7,tip=2.08+o.reach;for(const y of [-.31,.31])b((base+tip)/2,y,o.lift+.015,tip-base,.13,.075,colors.fork);b(.85+o.reach,0,o.lift+.03,.15,.9,.3,colors.metal);
   b(-.34,.02,reach?2.75:1.14,.17,.19,.11,colors.yellow);
  }else if(o.kind==='human'){
-  shadow(g,P,o,.5,.4,scale);person(b,0,0,0,o.color||(o.id==='checker'?'#677fa0':o.id==='driver'?'#587c69':'#5585a3'),o.time*7,!o.civilian,false,o.civilian);if(o.tool==='broom'){const sweep=Math.sin(o.time*6)*.18;b(.48,sweep,.05,.38,.25,.12,'#b9aa68');b(.38,sweep,.15,.065,.065,1.04,'#a48d64')}else if(o.tool==='scanner'){b(.30,.22,1.00,.14,.11,.18,'#384e52')}
+  shadow(g,P,o,.5,.4,scale);person(b,0,0,0,o.color||(o.id==='checker'?'#677fa0':o.id==='driver'?'#587c69':'#5585a3'),o.time*7,!o.civilian,false,o.civilian,o.carrying);if(o.tool==='broom'){const sweep=Math.sin(o.time*6)*.18;b(.48,sweep,.05,.38,.25,.12,'#b9aa68');b(.38,sweep,.15,.065,.065,1.04,'#a48d64')}else if(o.tool==='scanner'){b(.30,.22,1.00,.14,.11,.18,'#384e52')}
  }else if(o.kind==='cart'){
   shadow(g,P,o,1.35,.85,scale);for(const x of [-.52,.52])for(const y of [-.30,.30])b(x,y,.025,.20,.13,.22,colors.rubber);
   b(0,0,.27,1.35,.82,.12,colors.metal);b(0,0,.40,1.23,.79,.18,colors.blue);for(const y of [-.38,.38])b(-.6,y,.45,.09,.08,.62,colors.metal);b(-.6,0,1.05,.10,.84,.09,colors.metal)

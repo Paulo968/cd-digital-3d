@@ -4,6 +4,7 @@ import {orderTemplates,outputPose,availableLot} from './order-engine.js';
 import {marketRoutes,marketDelivery} from './cd-route.js';
 import {obstacles,staging,box,segmentBlocked,local,inside,building,docks} from './cd-layout.js';
 import {towns,access,plot} from './geography.js';
+import {motionPlan,sampleMotion,handlingPlan,sampleHandling,offset,pose} from './motion-plan.js';
 const hypot=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),mix=(a,b,t)=>a+(b-a)*t;
 const p=(x,y,z=0,a=0)=>({x,y,z,a});
 const dock=docks.find(d=>d.id==='E01'),dockPoint=[dock.x,-77.5],truckPoint=[dock.x,-84.5];
@@ -42,7 +43,44 @@ const length=route=>route.slice(1).reduce((n,b,i)=>n+hypot(route[i],b),0);
 export function routePose(route,distance){
  let remaining=Math.max(0,distance);for(let i=1;i<route.length;i++){const a=route[i-1],b=route[i],d=hypot(a,b);if(remaining<=d||i===route.length-1){const t=d?Math.min(1,remaining/d):0;return p(mix(a[0],b[0],t),mix(a[1],b[1],t),0,Math.atan2(b[1]-a[1],b[0]-a[0]))}remaining-=d}return p(...route[0])
 }
-function roadRoute(i){return [truckPoint,[dock.x,-118],[-66.6,-118],[-66.6,-130],...stores[i].route.slice(1).map(q=>local(...q))]}
+const roadCache=new Map(),planCache=new Map();
+function roadRoute(i){if(!roadCache.has(i))roadCache.set(i,[truckPoint,[dock.x,-118],[-66.6,-118],[-66.6,-130],...stores[i].route.slice(1).map(q=>local(...q))]);return roadCache.get(i)}
+const north=Math.PI/2,south=-north;
+function plans(i){
+ if(planCache.has(i))return planCache.get(i);
+ const path=dispatchRoute(i),road=roadRoute(i);
+ const collect=motionPlan(path,{speed:2,startAngle:north,endAngle:south});
+ const reverse=motionPlan(path.slice().reverse(),{speed:2,startAngle:south,endAngle:north,reverse:true});
+ const drive=motionPlan(road,{speed:12,turnSpeed:.8,startAngle:south,ease:true});
+ // Return along the same mapped graph; reverse into the final dock bay.
+ const backRoute=road.slice().reverse(),last=backRoute.pop();
+ const home=motionPlan(backRoute,{speed:12,turnSpeed:.8,startAngle:drive.end.a,endAngle:south,ease:true});
+ const park=motionPlan([backRoute.at(-1),last],{speed:2,turnSpeed:.8,reverse:true,startAngle:south,endAngle:south,ease:true});
+ const result={collect,reverse,drive,home,park};planCache.set(i,result);return result
+}
+const PALLET_LIFT=.18;
+const palletAt=(trans,lift=PALLET_LIFT)=>({...offset(trans,1.5,0,lift),a:trans.a+north});
+function bundleAt(t,j,pallet){const o=outputPose(t,j);return offset(pallet,o.x-t.output.x,o.y-t.output.y,o.z)}
+function cargoPlans(i,count,unload=false){
+ const t=orderTemplates[i],r=plans(i),out=[];
+ const pal=palletAt(r.reverse.end),end=r.drive.end,m=stores[i].market;
+ const front=local(m.hx+m.s*(m.houseD/2+1.1),m.hy-m.c*(m.houseD/2+1.1));
+ const sideSign=Math.sign((front[0]-end.x)*-Math.sin(end.a)+(front[1]-end.y)*Math.cos(end.a))||1;
+ const rear=offset(end,-4.5,1.7*sideSign),pickup=offset(end,-4.5,0);
+ const h=Math.atan2(front[1]-rear.y,front[0]-rear.x),approach=[front[0]-Math.cos(h)*.7,front[1]-Math.sin(h)*.7];
+ let total=0;
+ for(let j=0;j<count;j++){
+  const from=unload?offset(end,-3.93,(j%2-.5)*.44,1.12):bundleAt(t,j,pal);
+  const target=unload?pose(front[0]+(j%2-.5)*.44,front[1]+Math.floor(j/2)*.38,0,h):pose(dock.x+(j%2-.5)*.44,-80.62,1.12+Math.floor(j/4)*.56,south);
+  const points=unload?[[pickup.x,pickup.y],[rear.x,rear.y],approach]:[[pal.x+1.05,pal.y],[dock.x+1.1,-77.1],[dock.x+1.1,-79.05],[dock.x,-79.8]];
+  const step=handlingPlan(from,target,points,{initialAngle:unload?end.a:Math.PI,finalAngle:unload?h:south});
+  out.push({...step,start:total,end:total+step.duration});total+=step.duration
+ }
+ return {steps:out,duration:total};
+}
+const cargoCache=new Map();
+function handling(i,count,unload=false){const key=i+':'+count+':'+unload;if(!cargoCache.has(key))cargoCache.set(key,cargoPlans(i,count,unload));return cargoCache.get(key)}
+function activeHandling(plan,elapsed){const index=plan.steps.findIndex(x=>elapsed<x.end);if(index===-1)return null;const step=plan.steps[index];return {index,...sampleHandling(step,elapsed-step.start)}}
 export function createDistribution(){
  return {time:0,phase:'aguardando',i:-1,elapsed:0,loaded:[],doneCells:[],ships:[],sales:[],stores:stores.map(m=>({id:m.id,name:m.name,stock:{},demand:{},sold:0,received:0})),finished:false,reorders:0};
 }
@@ -59,14 +97,14 @@ export function advanceDistribution(s,wave,dt,pilotDone=true){
    if(i<0){if(wave.cells.every(c=>c.completed.length===0))s.finished=true;continue}
    s.i=i;s.loaded=wave.cells[i].completed.slice();phase(s,'coleta');continue
   }
-  const i=s.i,route=dispatchRoute(i),metres=length(route),road=roadRoute(i),roadMetres=length(road);
-  if(s.phase==='coleta'&&s.elapsed>=metres/2){phase(s,'acoplar')}
-  else if(s.phase==='acoplar'&&s.elapsed>=1.5){moveLedger(wave,s.loaded,'staged','cart','carregando');phase(s,'doca')}
-  else if(s.phase==='doca'&&s.elapsed>=metres/2){phase(s,'carregar')}
-  else if(s.phase==='carregar'){for(let j=0;j<s.loaded.length;j++){const id=s.loaded[j];if(s.elapsed>=j*8+4&&get(wave,id).status==='carregando')moveLedger(wave,[id],'cart','truck','carregado')}if(s.elapsed>=s.loaded.length*8){for(const id of s.loaded)get(wave,id).status='em trânsito';s.ships.push({store:stores[i].id,orders:s.loaded.slice(),qty:s.loaded.reduce((n,id)=>n+get(wave,id).qty,0),departed:s.time,received:null});phase(s,'viagem')}}
-  else if(s.phase==='viagem'&&s.elapsed>=roadMetres/12){phase(s,'descarga')}
-  else if(s.phase==='descarga'){const store=s.stores[i];for(let j=0;j<s.loaded.length;j++){const id=s.loaded[j],o=get(wave,id);if(s.elapsed>=j*8+4&&o.status==='em trânsito'){moveLedger(wave,[id],'truck','market','entregue');store.stock[o.sku]=(store.stock[o.sku]||0)+o.qty;store.received+=o.qty}}if(s.elapsed>=s.loaded.length*8){const ship=s.ships.at(-1);ship.received=s.time;phase(s,'retorno')}}
-  else if(s.phase==='retorno'&&s.elapsed>=roadMetres/12){s.doneCells.push(i);wave.cells[i].completed=wave.cells[i].completed.filter(id=>!s.loaded.includes(id));s.loaded=[];s.i=-1;phase(s,'aguardando')}
+  const i=s.i,r=plans(i);
+  if(s.phase==='coleta'&&s.elapsed>=r.collect.duration){moveLedger(wave,s.loaded,'staged','cart','carregando');phase(s,'acoplar')}
+  else if(s.phase==='acoplar'&&s.elapsed>=1.5){phase(s,'doca')}
+  else if(s.phase==='doca'&&s.elapsed>=r.reverse.duration){phase(s,'carregar')}
+  else if(s.phase==='carregar'){const plan=handling(i,s.loaded.length);for(let j=0;j<s.loaded.length;j++){const id=s.loaded[j];if(s.elapsed>=plan.steps[j].start+plan.steps[j].deposit&&get(wave,id).status==='carregando')moveLedger(wave,[id],'cart','truck','carregado')}if(s.elapsed>=plan.duration){for(const id of s.loaded)get(wave,id).status='em trânsito';s.ships.push({store:stores[i].id,orders:s.loaded.slice(),qty:s.loaded.reduce((n,id)=>n+get(wave,id).qty,0),departed:s.time,received:null});phase(s,'viagem')}}
+  else if(s.phase==='viagem'&&s.elapsed>=r.drive.duration){phase(s,'descarga')}
+  else if(s.phase==='descarga'){const store=s.stores[i],plan=handling(i,s.loaded.length,true);for(let j=0;j<s.loaded.length;j++){const id=s.loaded[j],o=get(wave,id);if(s.elapsed>=plan.steps[j].start+plan.steps[j].deposit&&o.status==='em trânsito'){moveLedger(wave,[id],'truck','market','entregue');store.stock[o.sku]=(store.stock[o.sku]||0)+o.qty;store.received+=o.qty}}if(s.elapsed>=plan.duration){const ship=s.ships.at(-1);ship.received=s.time;phase(s,'retorno')}}
+  else if(s.phase==='retorno'&&s.elapsed>=r.home.duration+r.park.duration){s.doneCells.push(i);wave.cells[i].completed=wave.cells[i].completed.filter(id=>!s.loaded.includes(id));s.loaded=[];s.i=-1;phase(s,'aguardando')}
  }
  return s;
 }
@@ -95,24 +133,31 @@ export function requestRestocks(s,wave){
 export function distributionSnapshot(s){return {phase:s.phase,time:s.time,finished:s.finished,reorders:s.reorders,shipments:s.ships.map(x=>({...x})),stores:structuredClone(s.stores),active:s.i>=0?stores[s.i].name:null,delivered:s.stores.reduce((n,x)=>n+x.received,0),sold:s.stores.reduce((n,x)=>n+x.sold,0)}}
 const machine=(pos,kind='trans')=>({...pos,id:'dispatch-'+kind,kind,layer:'actor',indoor:inside(building,pos.x,pos.y),lift:.18,reach:0,color:'#c0924a',name:kind==='truck'?'Leandro':'Fábio'});
 export function distributionObjects(s,wave){
- const out=[];let trans=p(...dockPoint,0,Math.PI/2),truck=p(...truckPoint,0,-Math.PI/2),cargo=null;
- if(s.i>=0){const i=s.i,t=orderTemplates[i],route=dispatchRoute(i),m=length(route),road=roadRoute(i),rm=length(road);
-  if(s.phase==='coleta')trans=routePose(route,s.elapsed*2);
-  else if(s.phase==='acoplar')trans={...routePose(route,m),a:-Math.PI/2};
-  else if(s.phase==='doca'){trans=routePose(route,m-s.elapsed*2);cargo=p(trans.x+Math.cos(trans.a)*1.5,trans.y+Math.sin(trans.a)*1.5,.18,trans.a)}
-  else if(['viagem','descarga','retorno'].includes(s.phase)){truck=routePose(road,s.phase==='viagem'?s.elapsed*12:s.phase==='retorno'?rm-s.elapsed*12:rm);if(s.phase==='retorno')truck.a+=Math.PI}
-  if(s.phase==='carregar'){trans=routePose(route,0);cargo=p(trans.x+Math.cos(trans.a)*1.5,trans.y+Math.sin(trans.a)*1.5,.18,trans.a);}
-  if(cargo){out.push({...cargo,id:'dispatch-pallet',kind:'pallet',layer:'cargo',indoor:true});for(let j=0;j<s.loaded.length;j++){const o=get(wave,s.loaded[j]);if(o.status!=='carregando')continue;
-    const q=p(cargo.x+(j%2-.5)*.4,cargo.y+Math.floor(j%4/2)*.4,cargo.z+.18+Math.floor(j/4)*.56,cargo.a);
-    if(s.phase==='carregar'){const f=Math.max(0,Math.min(1,(s.elapsed-j*8)/4));if(f>=1)continue;const path=[[q.x,q.y],[dock.x+1.1,-77.1],[dock.x+1.1,-79.2],[dock.x,-81.3]];const pos=routePose(path,length(path)*f);q.x=pos.x;q.y=pos.y;q.z=mix(q.z,1.12,f);}
-    out.push({...q,id:o.id,kind:'cartons',layer:'cargo',indoor:inside(building,q.x,q.y),checked:true})}}
-  if(s.phase==='carregar'){const f=(s.elapsed%8)/4,slot=s.loaded[Math.min(s.loaded.length-1,Math.floor(s.elapsed/8))],path=[[cargo.x,cargo.y],[dock.x+1.1,-77.1],[dock.x+1.1,-79.2],[dock.x,-79.2]];const pos=routePose(path,length(path)*(f<=1?f:2-f));out.push({...pos,id:'dispatch-loader',kind:'human',layer:'actor',indoor:true,time:s.elapsed,name:'Fábio · carregamento'});}
-  if(s.phase==='descarga'){const dest=local(stores[i].market.hx,stores[i].market.hy),mkt=stores[i].market,front=local(mkt.hx+mkt.s*(mkt.houseD/2+1.1),mkt.hy-mkt.c*(mkt.houseD/2+1.1));
-   const f=(s.elapsed%8)/4,frac=f<=1?f:2-f;const loader=p(mix(truck.x,front[0],frac),mix(truck.y,front[1],frac),0,Math.atan2(front[1]-truck.y,front[0]-truck.x)+(f>1?Math.PI:0));out.push({...loader,id:'dispatch-driver',kind:'human',layer:'actor',indoor:false,time:s.elapsed,name:'Leandro'});
-   for(let j=0;j<s.loaded.length;j++){const f=Math.max(0,Math.min(1,(s.elapsed-j*8)/4));if(f<=0)continue;out.push({...p(mix(truck.x,front[0],f)+(j%2)*.32,mix(truck.y,front[1],f)+Math.floor(j/2)*.34,mix(1.1,.1,f)),id:s.loaded[j],kind:'cartons',layer:'cargo',indoor:false,checked:true})}
+ const out=[];let trans=p(...dockPoint,0,north),truck=p(...truckPoint,0,south),cargo=null,lift=0;
+ if(s.i>=0){const i=s.i,t=orderTemplates[i],r=plans(i);
+  if(s.phase==='coleta')trans=sampleMotion(r.collect,s.elapsed);
+  else if(s.phase==='acoplar'){trans=r.collect.end;lift=PALLET_LIFT*Math.min(1,s.elapsed/1.5);cargo=palletAt(trans,lift)}
+  else if(s.phase==='doca'){trans=sampleMotion(r.reverse,s.elapsed);lift=PALLET_LIFT;cargo=palletAt(trans)}
+  else if(s.phase==='carregar'){trans=r.reverse.end;lift=PALLET_LIFT;cargo=palletAt(trans)}
+  else if(s.phase==='viagem')truck=sampleMotion(r.drive,s.elapsed);
+  else if(s.phase==='descarga')truck=r.drive.end;
+  else if(s.phase==='retorno')truck=s.elapsed<r.home.duration?sampleMotion(r.home,s.elapsed):sampleMotion(r.park,s.elapsed-r.home.duration);
+  if(cargo){
+   out.push({...cargo,id:'dispatch-pallet',kind:'pallet',layer:'cargo',indoor:true});
+   const active=s.phase==='carregar'?activeHandling(handling(i,s.loaded.length),s.elapsed):null;
+   for(let j=0;j<s.loaded.length;j++){const o=get(wave,s.loaded[j]);if(o.status!=='carregando')continue;
+    const q=active?.index===j?active.cargo:bundleAt(t,j,cargo);
+    out.push({...q,id:o.id,kind:'cartons',layer:'cargo',indoor:inside(building,q.x,q.y),checked:true,support:active?.index===j?active.support:'pallet'})}
+   if(active)out.push({...active.actor,id:'dispatch-loader',kind:'human',layer:'actor',indoor:inside(building,active.actor.x,active.actor.y),time:active.actor.moving?s.elapsed:0,carrying:active.support==='hand'||active.support==='handling',name:'Fábio · carregamento'});
+  }
+  if(s.phase==='descarga'){
+   const plan=handling(i,s.loaded.length,true),active=activeHandling(plan,s.elapsed);
+   if(active)out.push({...active.actor,id:'dispatch-driver',kind:'human',layer:'actor',indoor:false,time:active.actor.moving?s.elapsed:0,carrying:active.support==='hand'||active.support==='handling',name:'Leandro'});
+   for(let j=0;j<s.loaded.length;j++){const o=get(wave,s.loaded[j]);const q=o.status==='entregue'?plan.steps[j].target:active?.index===j&&active.support!=='source'?active.cargo:null;
+    if(q)out.push({...q,id:o.id,kind:'cartons',layer:'cargo',indoor:false,checked:true,support:o.status==='entregue'?'market':active.support})}
   }
  }
- out.push(machine(trans),machine(truck,'truck'));
+ out.push({...machine(trans),lift},machine(truck,'truck'));
  return out;
 }
-export const dispatchGeometry={dockPoint,truckPoint,clear,roadRoute};
+export const dispatchGeometry={dockPoint,truckPoint,clear,roadRoute,plans,handling};

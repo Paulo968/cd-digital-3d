@@ -36,23 +36,48 @@ for(let i=0;i<stores.length;i++){
   const id=residents.length;residents.push({id:'morador-'+id,name:names[id%names.length],home:l.id,store:i,sku:skuCatalog[i].sku,...r,depart:7.2+n*.35+i*.11,color:colors[id%colors.length]});if(++n>=6)break;
  }
 }
+// Reserve time on shared pedestrian paths. Analytic closest approach on each
+// overlapping pair of linear legs avoids both face-to-face and following overlap.
+const WALK_SPEED=1.25,MIN_GAP=.85;
+function walkingLegs(r,depart){
+ const out=[];let t=depart*120;
+ for(const direction of [r.path,r.path.slice().reverse()]){
+  for(let i=1;i<direction.length;i++){const a=direction[i-1],b=direction[i],dt=dist(a,b)/WALK_SPEED;if(dt<1e-8)continue;
+   out.push({id:r.id,a,b,start:t,end:t+dt,v:[(b[0]-a[0])/dt,(b[1]-a[1])/dt]});t+=dt}
+  t+=.45*120;
+ }
+ return out;
+}
+function gap(a,b){
+ const start=Math.max(a.start,b.start),end=Math.min(a.end,b.end);if(start>end)return Infinity;
+ const d=[a.a[0]+a.v[0]*(start-a.start)-b.a[0]-b.v[0]*(start-b.start),a.a[1]+a.v[1]*(start-a.start)-b.a[1]-b.v[1]*(start-b.start)],v=[a.v[0]-b.v[0],a.v[1]-b.v[1]];
+ const t=Math.max(0,Math.min(end-start,-(d[0]*v[0]+d[1]*v[1])/(v[0]*v[0]+v[1]*v[1]||1)));return Math.hypot(d[0]+v[0]*t,d[1]+v[1]*t);
+}
+const reserved=[];let delayed=0;
+for(const r of residents){
+ const initial=r.depart;let legs=walkingLegs(r,r.depart);
+ while(legs.some(a=>reserved.some(b=>gap(a,b)<MIN_GAP))){r.depart+=.075;legs=walkingLegs(r,r.depart)}
+ if(r.depart>initial)delayed++;
+ reserved.push(...legs);
+}
+export const pedestrianReservations={minimumGap:MIN_GAP,delayed,legs:reserved,gap};
 export const population=residents;
 export function createCityLife(){return {time:0,day:0,hour:6,visits:0,shopping:0,lastDay:{},people:[]}}
 function at(path,d){for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],v=dist(a,b);if(d<=v||i===path.length-1){const t=Math.max(0,Math.min(1,d/(v||1)));return [lerp(a[0],b[0],t),lerp(a[1],b[1],t),Math.atan2(b[1]-a[1],b[0]-a[0])]}d-=v}return [...path[0],0]}
 export function daylight(hour){const sun=Math.sin((hour-6)*Math.PI/12);return Math.max(0,Math.min(1,(sun+.14)/.44))}
 export function advanceCity(s,dt,distribution,wave){
  if(!Number.isFinite(dt)||dt<0)return;
- s.time+=dt;s.day=Math.floor((6+s.time/120)/24);s.hour=(6+s.time/120)%24;s.people=[];
- for(const r of residents){const walkHours=r.len/1.25/120,depart=r.depart,arrive=depart+walkHours,leave=arrive+.45,end=leave+walkHours;
-  // Purchase once per simulated day at arrival (if an update jumps across arrival, still record it).
-  const day=Math.floor((6+s.time/120)/24);
-  if(s.hour>=arrive&&s.lastDay[r.id]!==day){s.lastDay[r.id]=day;s.visits++;s.shopping+=purchase(distribution,wave,r.store,r.sku,1)}
+ const previous=6+s.time/120;s.time+=dt;const absolute=6+s.time/120;s.day=Math.floor((6+s.time/120)/24);s.hour=(6+s.time/120)%24;s.people=[];
+ const visits=[];for(const r of residents){const walkHours=r.len/WALK_SPEED/120,depart=r.depart,arrive=depart+walkHours,leave=arrive+.45,end=leave+walkHours;
+  // Every crossed arrival is recorded exactly once, including across midnight.
+  for(let day=Math.max(0,Math.floor(previous/24));day<=s.day;day++){const event=day*24+arrive;if(event>previous&&event<=absolute&&(s.lastDay[r.id]??-1)<day)visits.push({event,day,r})}
   let status='Em casa',pos=null;
   if(s.hour>=depart&&s.hour<arrive){status='Indo ao mercado';pos=at(r.path,(s.hour-depart)/walkHours*r.len)}
   else if(s.hour>=arrive&&s.hour<leave)status='No mercado';
   else if(s.hour>=leave&&s.hour<end){status='Voltando para casa';pos=at(r.path,(1-(s.hour-leave)/walkHours)*r.len);pos[2]+=Math.PI}
   s.people.push({id:r.id,name:r.name,home:r.home,store:stores[r.store].name,status,pos,color:r.color});
  }
+ for(const {day,r} of visits.sort((a,b)=>a.event-b.event)){s.lastDay[r.id]=day;s.visits++;s.shopping+=purchase(distribution,wave,r.store,r.sku,1)}
  return s;
 }
 export function residentObjects(s){return s.people.filter(r=>r.pos).map(r=>({id:r.id,name:r.name,x:r.pos[0]-plot.x,y:r.pos[1]-plot.y,z:0,a:r.pos[2],kind:'human',layer:'actor',indoor:false,color:r.color,time:s.time,civilian:true}))}
