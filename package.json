@@ -9,7 +9,8 @@
     "test": "node --test scripts/*.test.mjs",
     "build": "npm run build:3d && npm run build:pixel && npm run build:horizonte && node scripts/build.mjs",
     "build:pixel": "esbuild src/pixel.js --bundle --minify --format=iife --target=es2020 --outfile=public/pixel/pixel.js",
-    "build:horizonte": "node scripts/generate-horizonte-lots.mjs && esbuild src/horizonte/world.js --bundle --minify --format=iife --target=es2020 --outfile=public/horizonte/world.js"
+    "build:horizonte": "node scripts/generate-horizonte-lots.mjs && esbuild src/horizonte/world.js --bundle --minify --format=iife --target=es2020 --outfile=public/horizonte/world.js",
+    "pretest": "node scripts/generate-horizonte-lots.mjs"
   },
   "dependencies": {
     "three": "0.170.0"
