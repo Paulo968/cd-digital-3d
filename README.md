@@ -177,3 +177,9 @@ Efeito miniatura alternável com centro nítido e periferia suavizada, níveis d
 [Explorar o turno](https://paulo968.github.io/cd-digital-3d/horizonte/?v=6) · [Documentação técnica](docs/horizonte-turno.md)
 
 16 colaboradores adicionais em 14 células independentes, com movimentos físicos de paletes e caixas, separação/conferência, inspeção e limpeza. Chuva gradual, nuvens, vento, pássaros e raios procedurais, com controle de clima. O pedido HZ-001 continua separado do estoque de treinamento.
+
+## Horizonte — etapa 07: operação inteligente
+
+[Explorar cenário](https://paulo968.github.io/cd-digital-3d/horizonte/?v=7) · [WMS e validação](docs/horizonte-v7.md) · [Checklist V7–V10](docs/horizonte-roadmap.md)
+
+Onda de 30 ordens simultâneas em seis células, 6 SKUs e 18 lotes (6 bloqueados), alocação FEFO/urgência, conferência independente, reabastecimento da reserva local e painel WMS. Resultado de teste: 90 caixas liberadas no buffer, 36 no picking e 18 em quarentena, total 144; 30 reposições; 81 testes aprovados. Entregas multiordem e integração com reserva aérea ainda pendentes.
