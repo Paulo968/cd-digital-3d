@@ -171,3 +171,9 @@ Pedido piloto HZ-001: um palete com 12 caixas passa por recebimento, armazenagem
 [Explorar a nova versão](https://paulo968.github.io/cd-digital-3d/horizonte/?v=5) · [Documentação técnica](docs/horizonte-foco.md)
 
 Efeito miniatura alternável com centro nítido e periferia suavizada, níveis de detalhe, 128 sprites originais de arquitetura em dois atlas compactos, quintais e mobiliário ancorados aos lotes, praças ilustrativas, vegetação mais variada e preservação integral do piloto HZ-001. 72 testes aprovados.
+
+## Horizonte — etapa 06: turno vivo e clima dinâmico
+
+[Explorar o turno](https://paulo968.github.io/cd-digital-3d/horizonte/?v=6) · [Documentação técnica](docs/horizonte-turno.md)
+
+16 colaboradores adicionais em 14 células independentes, com movimentos físicos de paletes e caixas, separação/conferência, inspeção e limpeza. Chuva gradual, nuvens, vento, pássaros e raios procedurais, com controle de clima. O pedido HZ-001 continua separado do estoque de treinamento.

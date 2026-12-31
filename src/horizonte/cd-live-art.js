@@ -30,18 +30,18 @@ export function drawOperationObject(g,screen,scale,o,vw,vh){
  const P=(x,y,z=0)=>{const p=screen(...world(x,y));return [p[0],p[1]-z*scale*Math.sqrt(3)/2]};
  const [sx,sy]=P(o.x,o.y,o.z||0),margin=Math.max(8,scale*(o.kind==='truck'?10:9));if(sx<-margin||sx>vw+margin||sy<-margin||sy>vh+margin)return;
  // At overview, small moving entities remain visible without scaling their physics.
- if(scale<.35){if(o.kind==='truck'){g.fillStyle='#e5b457';g.fillRect(Math.round(sx)-2,Math.round(sy)-1,4,3)}return}
+ if(scale<.35){if(o.layer==='actor'&&o.kind!=='truck'&&scale>.12){g.fillStyle=o.color||'#e6c86f';g.fillRect(Math.round(sx),Math.round(sy)-1,2,2)}if(o.kind==='truck'){g.fillStyle='#e5b457';g.fillRect(Math.round(sx)-2,Math.round(sy)-1,4,3)}return}
  const m=model(g,P,o,scale),b=m.box;
  if(o.kind==='trans'||o.kind==='reach'){
   const reach=o.kind==='reach',l=reach?1.9:1.65,w=reach?1.14:.87;shadow(g,P,o,l+1.5,w,scale);
   for(const x of [-.62,.64])for(const y of [-w*.41,w*.41])b(x,y,.04,.32,.18,.26,colors.rubber);
   b(0,0,.21,l,w,.20,colors.metal);b(reach?-.34:.10,0,.36,reach?1.12:.75,w,.75,colors.orange);b(-.67,0,.39,.52,w*.85,.07,colors.rubber);
-  if(reach){b(-.42,0,1.18,.58,.54,.10,colors.rubber);person(b,-.48,0,.55,colors.blue,0,true,true);for(const j of [-1,1]){b(.64,j*.41,.42,.13,.12,Math.max(2.7,o.lift+1.6),colors.fork);b(-.77,j*.43,.4,.09,.09,2.25,colors.metal);b(-.09,j*.43,2.52,1.44,.09,.10,colors.metal)}b(.0,0,2.62,1.58,1.02,.12,colors.fork)}
+  if(reach){b(-.42,0,1.18,.58,.54,.10,colors.rubber);person(b,-.48,0,.55,o.color||colors.blue,0,true,true);for(const j of [-1,1]){b(.64,j*.41,.42,.13,.12,Math.max(2.7,o.lift+1.6),colors.fork);b(-.77,j*.43,.4,.09,.09,2.25,colors.metal);b(-.09,j*.43,2.52,1.44,.09,.10,colors.metal)}b(.0,0,2.62,1.58,1.02,.12,colors.fork)}
   else{person(b,-.62,0,.38,colors.blue,0,true);b(.02,0,1.13,.10,.12,.65,colors.metal);b(-.10,0,1.7,.25,.46,.09,colors.fork)}
   const base=.7,tip=2.08+o.reach;for(const y of [-.31,.31])b((base+tip)/2,y,o.lift+.015,tip-base,.13,.075,colors.fork);b(.85+o.reach,0,o.lift+.03,.15,.9,.3,colors.metal);
   b(-.34,.02,reach?2.75:1.14,.17,.19,.11,colors.yellow);
  }else if(o.kind==='human'){
-  shadow(g,P,o,.5,.4,scale);person(b,0,0,0,o.id==='checker'?'#677fa0':o.id==='driver'?'#587c69':'#5585a3',o.time*7,true)
+  shadow(g,P,o,.5,.4,scale);person(b,0,0,0,o.color||(o.id==='checker'?'#677fa0':o.id==='driver'?'#587c69':'#5585a3'),o.time*7,true);if(o.tool==='broom'){const sweep=Math.sin(o.time*6)*.18;b(.48,sweep,.05,.38,.25,.12,'#b9aa68');b(.38,sweep,.15,.065,.065,1.04,'#a48d64')}else if(o.tool==='scanner'){b(.30,.22,1.00,.14,.11,.18,'#384e52')}
  }else if(o.kind==='cart'){
   shadow(g,P,o,1.35,.85,scale);for(const x of [-.52,.52])for(const y of [-.30,.30])b(x,y,.025,.20,.13,.22,colors.rubber);
   b(0,0,.27,1.35,.82,.12,colors.metal);b(0,0,.40,1.23,.79,.18,colors.blue);for(const y of [-.38,.38])b(-.6,y,.45,.09,.08,.62,colors.metal);b(-.6,0,1.05,.10,.84,.09,colors.metal)
