@@ -1,6 +1,7 @@
 // Original procedural 2D isometric artwork. All positions and palettes are original.
 // Pixelated canvas sprites, no WebGL and no remote asset requests.
 import {PUTAWAY_MANIFEST as MANIFEST} from './putaway-layout.js';
+import {LIVE_RACKS,FLOOR_STACKS,RECEIVING_STACKS,POSTS} from './pixel-layout.js';
 export const ISO=15, RISE=16;
 const CENTER_X=-42,CENTER_Z=12;
 export function project(x,z,y=0){return [(x-CENTER_X-z+CENTER_Z)*ISO,-(x-CENTER_X+z-CENTER_Z)*ISO/2-y*RISE];}
@@ -101,7 +102,7 @@ function worker(v,t,platform=0,uniform='#508a77'){
  const wave=v.walking?Math.sin(t*8+v.x):0;const u=color(uniform,'#294e58','#41656c'),pants=color('#526d79','#314650','#405968');
  const leg=(side,phase)=>{const [x,z]=local(v,side,.10*phase);at(x,z,platform,.12,.27,.12,C.dark,v.yaw);at(x,z,platform+.12,.15,.19,.58,pants,v.yaw);};
  leg(.11,wave);leg(-.11,-wave);part(v,0,0,platform+.68,.40,.24,.55,u);part(v,0,.005,platform+.90,.42,.26,.16,C.yellow);
- for(const side of [-1,1]){let [x,z]=local(v,side*.25,.09+side*wave*.10);at(x,z,platform+.75,.13,.15,.42,u,v.yaw);at(x,z,platform+.67,.13,.15,.12,C.skin,v.yaw);}
+ for(const side of [-1,1]){let [x,z]=local(v,side*.25,v.carrying?.32:.09+side*wave*.10);at(x,z,platform+.80,.13,v.carrying?.38:.15,v.carrying?.17:.42,u,v.yaw);at(x,z,platform+(v.carrying?.91:.67),.13,.15,.12,C.skin,v.yaw);}
  part(v,0,0,platform+1.23,.28,.27,.27,C.skin);part(v,0,0,platform+1.47,.32,.31,.15,C.yellow);part(v,0,.06,platform+1.43,.38,.36,.05,C.yellow);
  if(v.scanning){const bob=Math.sin(t*5)*.045;part(v,.23,.17,platform+.92+bob,.16,.08,.17,C.dark);part(v,.23,.19,platform+.98+bob,.12,.04,.10,Math.sin(t*6)>0?C.glass:C.teal);}
 }
@@ -124,7 +125,7 @@ function machine(v,t,reach=false){
   for(const a of [-.25,.25])part(v,a,.93,lift+.04,.14,1.62,.08,C.steel);
   part(v,0,-.21,.80,.08,.09,.39,C.steel);part(v,0,-.20,1.15,.43,.11,.06,C.dark);
  }
- const [x,z]=local(v,0,-.73);worker({...v,x,z,walking:false},t,.40,reach?'#428c87':'#367fa6');
+ const [x,z]=local(v,0,-.73);worker({...v,x,z,walking:false,carrying:false},t,.40,reach?'#428c87':'#367fa6');
 }
 function truck(v,accent=C.blue){
  const yaw=v.yaw||0,p=(a,b,y,w,d,h,m)=>part({...v,yaw},a,b,y,w,d,h,m);
@@ -209,21 +210,15 @@ function setupEntries(){
  for(let x=-65;x<-19;x+=5.75)staticEntries.push(entry(x+2.8,50,()=>wall(x,49.7,5.75,.27,3.6)));
  for(let z=-9;z<50;z+=5.9)staticEntries.push(entry(-19,z+2.95,()=>wall(-19.2,z,.25,5.9,3.0)));
  // A row is rendered bay by bay for correct sorting against moving actors.
- for(const [i,x] of [-43,-35,-27,-21.6].entries())for(let z=32.4;z<49;z+=3.8){
-  let live=MANIFEST.find(p=>p.rackX===x&&Math.abs(p.bayZ-z)<.01);
+ for(const [i,{x,z}] of LIVE_RACKS.entries()){
+  const live=MANIFEST.find(p=>p.rackX===x&&Math.abs(p.bayZ-z)<.01);
   staticEntries.push({...entry(x,z,frame=>rack(x,z,Math.floor(z*10)+i*99,live,live&&frame.inbound.pallets.find(p=>p.id===live.id)?.stored)),rack:true,live});
  }
- for(const x of [-35,-27,-21.6])for(const z of [19.5,23.3,27.1]){
-  staticEntries.push({...entry(x,z,frame=>rack(x,z,Math.floor(z*11+x*21),null,false)),rack:true});
- }
- for(const x of [-57,-52])for(const z of [33.5,37.3,41.1,44.9,48.7]){
-  // Lower foreground reserve to maintain a readable view of the active retrátil aisle.
-  staticEntries.push(entry(x,z,()=>{for(const dz of [-.7,.7]){pallet(x,z+dz,0,true,2);pallet(x,z+dz,1.28,true,1);}}));
- }
+ for(const {x,z} of FLOOR_STACKS)staticEntries.push(entry(x,z,()=>{pallet(x,z,0,true,2);pallet(x,z,1.28,true,1);}));
  for(const z of [4.2,8.1,12.0])staticEntries.push(entry(-34.8,z+1.6,()=>shelf(-35.3,z)));
  staticEntries.push(entry(-31.5,8.3,()=>table(-32.6,7.72)),entry(-24,8.3,()=>table(-25.1,7.72,true)),entry(-27.5,8.3,()=>conveyor(-28.9,7.95,3.1)));
  for(const x of [-32,-29,-26,-23])staticEntries.push(entry(x,-4.2,()=>pallet(x,-4.2,0,false)));
- for(const x of [-63,-60.6])for(const z of [2.5,5,7.5,15,17.5])staticEntries.push(entry(x,z,()=>staging(x,z)));
+ for(const {x,z} of RECEIVING_STACKS)staticEntries.push(entry(x,z,()=>staging(x,z)));
  staticEntries.push(entry(-61.5,-3.4,()=>receivingDesk(-62.6,-3.9)));
  // Original maintenance and annex south/east of the active operation, outside travel routes.
  staticEntries.push(entry(-12.5,16,()=>shed(-16.5,11,8,10)),entry(-12.5,29.7,()=>shed(-16.5,25,8,9.4)));
@@ -235,7 +230,7 @@ function setupEntries(){
  for(const x of [-66,-61,-46,-38,-21,-16])staticEntries.push(entry(x,-29.6,()=>tree(x,-29.6,Math.round(x))));
  for(const x of [-64,-42,-20])staticEntries.push(entry(x,52.5,()=>tree(x,52.5,Math.round(x))));
  for(const z of [10,20,31,42])staticEntries.push(entry(-66.9,z,()=>tree(-66.9,z,Math.round(z))));
- for(const x of [-57,-47,-37,-27])staticEntries.push(entry(x,25,()=>{box(x-.14,24.86,0,.28,.28,5.4,C.steel);box(x-.32,24.68,0,.64,.64,.65,C.yellow);box(x-.35,24.66,5.4,.70,.68,.15,C.dark);}));
+ for(const {x,z} of POSTS)staticEntries.push(entry(x,z,()=>{box(x-.14,24.86,0,.28,.28,5.4,C.steel);box(x-.32,24.68,0,.64,.64,.65,C.yellow);box(x-.35,24.66,5.4,.70,.68,.15,C.dark);}));
 }
 setupEntries();
 const MAP_W=2600,MAP_H=1600,OX=1300,OY=790;
@@ -256,7 +251,9 @@ export function createPixelArt(canvas){
   // Small moving water ripples, independent of the simulation clock.
   for(let i=0;i<34;i++){const xx=-75+rand(i,9)*68,zz=-44.7+rand(i,12)*5.4;if(xx>-55&&xx<-50.8)continue;const a=.28+.2*Math.sin(frame.t*.6+i);ground(xx,zz,.35+rand(i,20)*.7,.043,'rgba(160,211,190,'+a+')',.013);}
   // True depth sorting in ground coordinates; stored pallets become part of their specific rack.
+  if(frame.showRoutes&&frame.inbound.routes){for(const route of frame.inbound.routes){if(route.points.length<2)continue;ctx.setLineDash([5,5]);for(let i=1;i<route.points.length;i++)line(project(...route.points[i-1],.035),project(...route.points[i],.035),route.id==='rider'?'#df9237':'#327eae',2.4);ctx.setLineDash([]);}}
   const dynamic=[];
+  if(frame.inbound.obstacle){const {x,z}=frame.inbound.obstacle;dynamic.push(entry(x,z,()=>{for(const dx of [-.53,.53]){box(x+dx-.18,z-.18,0,.36,.36,.12,C.dark);box(x+dx-.09,z-.09,.12,.18,.18,1.05,C.orange);box(x+dx-.095,z-.095,.68,.19,.19,.19,C.white);}box(x-.64,z-.09,.7,1.28,.18,.23,C.yellow);label('INTERDITADO',x,z,1.48,10);}));}
   for(const p of frame.inbound.pallets){if(p.stored)continue;const [x,y,z]=p.position;dynamic.push(entry(x,z,()=>pallet(x,z,y,true,0)));}
   // Fulfilled volumes collect in the dispatch lanes. Inventory remains in the shared motor.
   const stagedCount=Math.min(12,frame.n.checked-frame.n.loaded);
