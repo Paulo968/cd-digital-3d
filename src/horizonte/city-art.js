@@ -4,8 +4,8 @@ import {lotRows} from './urban-data.js';
 import {architectureAtlas as A} from './architecture-atlas.js';
 import {hash,project} from './geography.js';
 export const city=indexLots(lotRows);
-const yardColors=['#a4a46d','#aaa975','#8f9c67','#a7af77','#b4ad78'];
-const paving=['#c5b99c','#bfb7a0','#d1c2a1','#b2b5a0'];
+const yardColors=['#9aa96b','#a6b67b','#8da465','#aab67c','#b5b680'];
+const paving=['#cdc2a8','#c4bba3','#d8c8a5','#b7bcaa'];
 const rect=(lot,x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(([x,y])=>local(lot,x,y));
 function polygon(g,p,color){g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=color;g.fill()}
 export function paintLot(g,l,scale){
@@ -13,9 +13,6 @@ export function paintLot(g,l,scale){
  const seed=hash(l.id,17,88);
  polygon(g,corners(l),type==='residencial'?yardColors[Math.floor(seed*yardColors.length)]:'#b9b6a4');
  if(scale>.25){g.strokeStyle='#727d5366';g.lineWidth=.22;g.stroke()}
- // Ground contact shadow based on the same footprint, not a floating image.
- const shadow=rect(l,-bw-.35,front-.35,bw+.35,back+.35).map(([x,y])=>[x+1.35,y-.55]);
- polygon(g,shadow,'#354b3942');
  if(scale<.12)return; // subpixel details only; the building and lot remain identical.
  const gate=local(l,-bw*.45,-d);g.beginPath();g.moveTo(...gate);g.lineTo(l.roadX,l.roadY);g.strokeStyle='#c4bba3';g.lineWidth=1.35;g.stroke();
  if(type==='residencial'){
@@ -32,13 +29,19 @@ export function paintLot(g,l,scale){
    if(scale>.5&&type==='mercado'){for(let x=-w+1;x<w-1;x+=2.5)polygon(g,rect(l,x,-d+.5,x+.08,front+.05),'#ebe3cd')}
  }
 }
+export function paintLotShadow(g,l,scale){
+ if(scale<.18)return;const s=styles[l.style],bw=s.w/2,front=-l.rear/2-s.d/2,back=-l.rear/2+s.d/2,base=rect(l,-bw-.15,front-.15,bw+.15,back+.15);
+ const shift=[s.h*.55,-s.h*.27],q=[...base,...base.map(([x,y])=>[x+shift[0],y+shift[1]])].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),half=[];for(const p of q){while(half.length>1&&cross(half.at(-2),half.at(-1),p)<=0)half.pop();half.push(p)}const upper=[];for(const p of q.reverse()){while(upper.length>1&&cross(upper.at(-2),upper.at(-1),p)<=0)upper.pop();upper.push(p)}polygon(g,[...half.slice(0,-1),...upper.slice(0,-1)],'#2d45384b');
+ if(scale>.65)polygon(g,base.map(([x,y])=>[x+.46,y-.22]),'#283b324a')
+}
 export function yardTree(l){if(l.kind!=='residencial'||l.rear<5||hash(l.id,22,14)>.72)return null;
  const [x,y]=local(l,(l.id%2?1:-1)*(l.w/2-2.6),l.d/2-2.9),[px,py]=project(x,y);
  return{x,y,px,py,size:4.5+hash(l.id,31,14)*2.1,variant:l.id%6};
 }
 export function spriteRect(l,sx,sy,scale){
- const [x0,y0,x1,y1]=A.bounds[l.style][l.turn],f=scale/A.ppm;
- return {src:[l.turn*A.tile+x0,l.style*A.tile+y0,x1-x0,y1-y0],dst:[sx+(x0-A.pivot[0])*f,sy+(y0-A.pivot[1])*f,(x1-x0)*f,(y1-y0)*f]};
+ const page=hash(l.id,17,93)>.53?1:0,[x0,y0,x1,y1]=A.pages[page][l.style][l.turn],f=scale/A.ppm;
+ return {page,src:[l.turn*A.tile+x0,l.style*A.tile+y0,x1-x0,y1-y0],dst:[sx+(x0-A.pivot[0])*f,sy+(y0-A.pivot[1])*f,(x1-x0)*f,(y1-y0)*f]};
 }
 export function drawBuilding(g,image,rect){
  const [x,y,w,h]=rect.dst;

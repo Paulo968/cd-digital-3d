@@ -165,3 +165,9 @@ Galpão de 40.000 m² integrado à cidade: 24 docas, nove setores, 13.600 endere
 [Operação ao vivo](https://paulo968.github.io/cd-digital-3d/horizonte/?v=4) · [Documentação e capturas](docs/horizonte-operacao.md)
 
 Pedido piloto HZ-001: um palete com 12 caixas passa por recebimento, armazenagem aérea, reabastecimento, separação, conferência, expedição e entrega física a um mercado ilustrativo de Rialma. Suportes e estoque conservados, garfos e operador articulados, caminhos sobre corredores e vias mapeados, intertravamento geométrico a cada 50 ms de simulação e câmera de acompanhamento. Piloto serial; o restante da operação permanece ilustrativo. 69 testes aprovados.
+
+## Horizonte — etapa 05: foco seletivo e cidade detalhada
+
+[Explorar a nova versão](https://paulo968.github.io/cd-digital-3d/horizonte/?v=5) · [Documentação técnica](docs/horizonte-foco.md)
+
+Efeito miniatura alternável com centro nítido e periferia suavizada, níveis de detalhe, 128 sprites originais de arquitetura em dois atlas compactos, quintais e mobiliário ancorados aos lotes, praças ilustrativas, vegetação mais variada e preservação integral do piloto HZ-001. 72 testes aprovados.

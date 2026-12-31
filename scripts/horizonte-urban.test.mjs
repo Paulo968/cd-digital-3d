@@ -21,7 +21,7 @@ test('each lot retains a road anchor and same house pivot independently of yard 
  assert.deepEqual([l.px,l.py],project(l.hx,l.hy));
  }
 });
-test('64 unique cropped frames with common scale and pivot',()=>{
- assert.equal(atlas.ppm,8);assert.deepEqual(atlas.pivot,[96,125]);assert.equal(atlas.bounds.length,styles.length);
- for(const row of atlas.bounds){assert.equal(row.length,8);for(const b of row)assert.ok(b[0]>0&&b[1]>0&&b[2]<atlas.tile&&b[3]<atlas.tile&&b[2]>b[0]&&b[3]>b[1])}
+test('128 cropped frames in two original atlas pages with common scale and pivot',()=>{
+ assert.equal(atlas.ppm,10);assert.deepEqual(atlas.pivot,[120,156]);assert.equal(atlas.pages.length,2);assert.deepEqual(atlas.bounds,atlas.pages[0]);
+ for(const page of atlas.pages){assert.equal(page.length,styles.length);for(const row of page){assert.equal(row.length,8);for(const b of row)assert.ok(b[0]>0&&b[1]>0&&b[2]<atlas.tile&&b[3]<atlas.tile&&b[2]>b[0]&&b[3]>b[1])}}
 });
