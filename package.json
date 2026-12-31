@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "build:3d": "esbuild src/scene.js --bundle --minify --format=iife --target=es2020 --outfile=public/assets/cd.js --legal-comments=linked",
-    "lint": "node --check src/engine.js && node --check src/district.js && node --check src/district-motion.js && node --check src/city.js && node --check src/network.js && node --check src/inbound.js && node --check src/parallel.js && node --check src/motion.js && node --check src/physics.js && node --check src/campus-layout.js && node --check src/campus.js && node --check src/putaway-layout.js && node --check src/putaway.js && node --check src/putaway-scene.js && node --check src/scene.js && node --check src/warehouse.js && node --check src/actors.js && node --check src/materials.js && node scripts/verify.mjs",
+    "lint": "node --check src/engine.js && node --check src/district.js && node --check src/district-motion.js && node --check src/city.js && node --check src/network.js && node --check src/inbound.js && node --check src/parallel.js && node --check src/motion.js && node --check src/physics.js && node --check src/campus-layout.js && node --check src/campus.js && node --check src/putaway-layout.js && node --check src/putaway.js && node --check src/putaway-scene.js && node --check src/scene.js && node --check src/warehouse.js && node --check src/actors.js && node --check src/materials.js && node --check src/pixel-model.js && node --check src/pixel-art.js && node --check src/pixel.js && node scripts/verify.mjs",
     "test": "node --test scripts/*.test.mjs",
-    "build": "npm run build:3d && node scripts/build.mjs"
+    "build": "npm run build:3d && npm run build:pixel && node scripts/build.mjs",
+    "build:pixel": "esbuild src/pixel.js --bundle --minify --format=iife --target=es2020 --outfile=public/pixel/pixel.js"
   },
   "dependencies": {
     "three": "0.170.0"
