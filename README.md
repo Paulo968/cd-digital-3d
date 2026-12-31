@@ -195,3 +195,9 @@ Gestão da operação com prioridades, pausas por célula, divergência/recontag
 [Explorar V11](https://paulo968.github.io/cd-digital-3d/horizonte/?v=11) · [Notas de engenharia](docs/horizonte-v11.md)
 
 Curvas explícitas e marcha à ré com carga, paletes e caixas vinculados aos seus suportes, movimentação de mão a mão até o caminhão e a loja, agendas de pedestres com reservas temporais, cache da camada de terreno/ruas e modo leve opcional. Câmera que acompanha a entrega. Mapa, 40.000 m² e WMS preservados. 92 testes automatizados.
+
+## Horizonte — V12: gerente de operações
+
+[Explorar V12](https://paulo968.github.io/cd-digital-3d/horizonte/?v=12) · [Documentação](docs/horizonte-v12.md)
+
+Paulo Zaqueu assume a gerência do CD, com central física, avatar em ronda, painel de exceções por célula, SLA simulado, histórico de decisões e um turno-desafio com divergência e célula suspensa. A gerência usa o WMS existente, sem criar estoque paralelo.
