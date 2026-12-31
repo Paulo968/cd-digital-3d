@@ -4,3 +4,4 @@ node_modules/
 .DS_Store
 public/pixel/pixel.js
 public/horizonte/world.js
+src/horizonte/urban-data.js

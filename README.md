@@ -147,3 +147,9 @@ Arte original gerada para este projeto (arquivo: `public/pixel/assets/urban-atla
 [Novo mapa e terreno](https://paulo968.github.io/cd-digital-3d/horizonte/) · [Documentação e checklist](docs/horizonte-fundacao.md) · [Arquivo Horizonte Pixel 0.6](https://paulo968.github.io/cd-digital-3d/pixel/?v=6)
 
 Motor visual novo e isolado mantendo apenas a referência geográfica OSM: mapa contínuo, terreno procedural, água, ruas, vegetação, câmera e reserva de 40.000 m². Nesta etapa ainda não há edificações nem operação. As versões anteriores permanecem intactas para comparação.
+
+## Horizonte — etapa 02: arquitetura urbana
+
+[Explorar a cidade](https://paulo968.github.io/cd-digital-3d/horizonte/?v=2) · [Documentação técnica e capturas](docs/horizonte-arquitetura.md)
+
+7.152 lotes fictícios validados (25 mercados), 8 famílias de edificações originais assadas pelo Blender em 64 sprites fixos, quintais, ruas, travessias e paisagismo. Motor e projeção permanecem os da fundação. O CD e os moradores/veículos serão as próximas etapas.

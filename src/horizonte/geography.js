@@ -1,7 +1,7 @@
 // Horizonte: foundation, metres in a local east/north frame. No legacy renderer.
 import { GEO } from '../city-geo.js';
 export const CHUNK = 512;
-export const SCALE_MIN = .022, SCALE_MAX = 3;
+export const SCALE_MIN = .022, SCALE_MAX = 7;
 export const bounds = GEO.bounds;
 export const towns = GEO.towns;
 export const halfRiver = 25;
