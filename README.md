@@ -189,3 +189,9 @@ Onda de 30 ordens simultâneas em seis células, 6 SKUs e 18 lotes (6 bloqueados
 [Explorar Horizonte V10](https://paulo968.github.io/cd-digital-3d/horizonte/?v=10) · [Documentação técnica](docs/horizonte-v8-v10.md) · [Checklist](docs/horizonte-roadmap.md)
 
 Gestão da operação com prioridades, pausas por célula, divergência/recontagem e comparação teórica Flow Rack 2.0. Seis mercados recebem pedidos conferidos pela mesma rede viária, com vendas, retorno do caminhão e reposição por estoque baixo. 36 moradores com residência e rota comercial, ciclo de dia/noite, luzes e ambiente sonoro opcional. 86 testes automatizados.
+
+## Horizonte — V11: primeira lapidação
+
+[Explorar V11](https://paulo968.github.io/cd-digital-3d/horizonte/?v=11) · [Notas de engenharia](docs/horizonte-v11.md)
+
+Curvas explícitas e marcha à ré com carga, paletes e caixas vinculados aos seus suportes, movimentação de mão a mão até o caminhão e a loja, agendas de pedestres com reservas temporais, cache da camada de terreno/ruas e modo leve opcional. Câmera que acompanha a entrega. Mapa, 40.000 m² e WMS preservados. 92 testes automatizados.

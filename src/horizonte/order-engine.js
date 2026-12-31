@@ -90,7 +90,7 @@ function physicalCell(t,c,s){
  if(t.checker){const check={...t.checker};if(a&&time>=t.outAt&&time<t.outAt+3.6){const q=time-t.outAt,walk=Math.min(1,q/.65,(3.6-q)/.6);check.x-=.50*Math.max(0,walk);check.working=q>.65&&q<3;check.time=q<.65||q>3?s.time:0}objects.push(check)}
  for(const actor of Object.values(actors)){actor.time=active?.id===actor.id&&active.action==='move'?s.time:0;actor.working=active?.id===actor.id&&active.action==='work';objects.push(actor)}
  // Finished order cartons remain at their physical output stack, never return to the shelf.
- if(c.completed.length)objects.push({...t.output,z:0,kind:'pallet',layer:'cargo',indoor:true,id:c.id+'-output-pallet'});
+ if(c.completed.some(id=>!['carregando','carregado','em trânsito','entregue'].includes(s.orders.find(o=>o.id===id).status)))objects.push({...t.output,z:0,kind:'pallet',layer:'cargo',indoor:true,id:c.id+'-output-pallet'});
  for(let i=0;i<c.completed.length;i++)if(!['carregando','carregado','em trânsito','entregue'].includes(s.orders.find(o=>o.id===c.completed[i]).status))objects.push({...outputPose(t,i),kind:'cartons',layer:'cargo',indoor:true,id:c.completed[i],checked:s.orders.find(o=>o.id===c.completed[i]).status==='liberado'});
  const cargo=(p,id,checked=false)=>objects.push({...p,id,kind:'cartons',layer:'cargo',indoor:true,checked});
  // Display the accessible reserve only while a replacement is available.
