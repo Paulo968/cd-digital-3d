@@ -63,16 +63,17 @@ def flow(variant):
    box(0,y,z-.03,3.25,.58,.06,'617b87')
    for j in range(5):
     x=-1.28+j*.64
-    if (variant==0 or (k+j+level)%4!=0):
+    if variant!=2 and (variant==0 or (k+j+level)%4!=0):
      box(x,y,z+.21,.55,.52,.40,['c69b67','d6b889','9cb9ae','bd9669'][(k+j+level)%4])
      box(x-.25,y,z+.29,.018,.20,.10,'fcf1d5')
  for y in (-1.37,1.37):box(0,y,2.35,3.3,.08,.10,'355f83')
-def bench():
+def bench(empty=False):
  for x in (-1.9,1.9):
   for y in (-.72,.72):box(x,y,.53,.12,.12,1.06,'536a70')
  box(0,0,1.08,4.2,1.65,.13,'d6c8af')
- box(-1.36,-.14,1.36,.75,.48,.44,'c9a36e')
- box(-.48,-.08,1.27,.50,.50,.25,'d7b886')
+ if not empty:
+  box(-1.36,-.14,1.36,.75,.48,.44,'c9a36e')
+  box(-.48,-.08,1.27,.50,.50,.25,'d7b886')
  box(.65,.21,1.22,.48,.35,.18,'456363')
  box(1.03,.31,1.48,.14,.08,.56,'344b52');box(1.03,.34,1.73,.56,.09,.42,'313e45');box(1.03,.28,1.73,.46,.05,.31,'7eaaa9')
  box(-1.25,.74,1.88,.84,.10,.08,'cf9350')
@@ -109,8 +110,8 @@ def create(i):
  elif i<10:pallet(0,0,0,['be9966','d4b889','9e8a67'][i-7],True,1.05)
  elif i<13:truck(['417b79','dc9c42','627b9d'][i-10])
  elif i==13:cabin()
- elif i==14:battery()
- else:stand()
+ elif i==14:bench(True)
+ else:flow(2)
 PX=8;T=192;SIZE=T*4;P=(96,127)
 for i in range(16):
  start=set(sc.objects);create(i);objs=[o for o in sc.objects if o not in start]

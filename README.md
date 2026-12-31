@@ -159,3 +159,9 @@ Motor visual novo e isolado mantendo apenas a referência geográfica OSM: mapa 
 [Visitar o CD](https://paulo968.github.io/cd-digital-3d/horizonte/?v=3) · [Documentação técnica e capturas](docs/horizonte-cd.md)
 
 Galpão de 40.000 m² integrado à cidade: 24 docas, nove setores, 13.600 endereços de paletes teóricos, 1.344 canais Flow Rack teóricos, 20 bancadas, telhado alternável e câmera por setor. Rede de 243 corredores validada geometricamente. Arte modular original rasterizada no Blender. O galpão e inventário visual ainda são estáticos; a próxima fase implementará o ciclo físico de movimentação.
+
+## Horizonte — etapa 04: primeiro ciclo logístico
+
+[Operação ao vivo](https://paulo968.github.io/cd-digital-3d/horizonte/?v=4) · [Documentação e capturas](docs/horizonte-operacao.md)
+
+Pedido piloto HZ-001: um palete com 12 caixas passa por recebimento, armazenagem aérea, reabastecimento, separação, conferência, expedição e entrega física a um mercado ilustrativo de Rialma. Suportes e estoque conservados, garfos e operador articulados, caminhos sobre corredores e vias mapeados, intertravamento geométrico a cada 50 ms de simulação e câmera de acompanhamento. Piloto serial; o restante da operação permanece ilustrativo. 69 testes aprovados.
