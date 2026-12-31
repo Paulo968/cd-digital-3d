@@ -7,3 +7,4 @@
 .tools #cityToggle{width:54px;font-size:11px;font-weight:650;justify-self:end}.tools button{justify-self:end}
 
 .tools .mode{width:65px;font-size:12px;font-weight:700}.tools .mode[aria-pressed=true]{background:#b5d7ae;color:#19362f;border-color:#b5d7ae}.tools .mode:hover{background:#35565b;color:#f4f8f5}@media(max-width:640px){.tools .mode{width:57px;font-size:10px;height:34px;min-height:34px}.tools{gap:5px}.brand span:not(.mark){font-size:9px}}
+#palletCount{float:right;color:#a9dbac;font-weight:500;font-size:.75rem}#palletCheck{color:#b7cec4}#palletRows{font-size:12px;margin-top:5px}

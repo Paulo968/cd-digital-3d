@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {collider} from './physics.js';
 import {CAMPUS as C,CAMPUS_DOCKS,CAMPUS_RACKS} from './campus-layout.js';
+import {isLiveRackSlot} from './putaway-layout.js';
 
 // Large original architecture. Shared meshes/materials; repeated goods are instanced.
 // Architectural/stock abundance is scenery, not simulated SAP stock.
@@ -91,7 +92,7 @@ export function buildCampus(scene,surfaces){
    const level=.23+l*1.76;box(inside,'#a8a29a',x,level+.12,z,2.92,.09,3.36,'metal');
    for(const dx of [-.71,.71])for(const dz of [-.82,.82]){
     positions++;const hash=(Math.imul(i+17,1664525)+l*3127+Math.round(dx*100)*541+Math.round(dz*100)*79)>>>0;
-    if(hash%11<3)continue;loaded++;
+    if(hash%11<3||isLiveRackSlot(x,z,l,dx,dz))continue;loaded++;
     const color=cartonColors[hash%cartonColors.length],height=1.02+(hash%4)*.10;
     box(inside,'#98764d',x+dx,level+.21,z+dz,1.18,.14,1.20,'wood');
     box(inside,color,x+dx,level+.30+height/2,z+dz,1.12,height,1.12,'paper');
