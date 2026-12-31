@@ -82,3 +82,17 @@ A vista **Ceres–Rialma** é baseada em geografia aberta real, com ruas, Rio da
 ![Ceres e Rialma com o Rio das Almas](docs/pixel-02-city.webp)
 
 ![Recebimento físico e armazenagem](docs/pixel-02-physics.webp)
+
+### Horizonte Pixel — 0.3: distrito integrado
+
+Uma única cena isométrica em metros reúne o piloto operacional, o bairro comercial inspirado em Rialma, o bairro ribeirinho inspirado em Ceres, o Rio das Almas estilizado e duas pontes. Os botões **Distrito**, **CD**, **Rialma**, **Ceres** e os setores são somente câmeras da mesma cena; arrastar e ampliar percorrem a mesma planta. O mapa regional de geografia OSM real da versão 0.2 segue disponível em **Mapa**, separado da maquete local intencionalmente compacta. A maquete local é ficcional, não uma reprodução cadastral de Ceres e Rialma.
+
+A arte original é procedural em Canvas: 20 edificações com diferentes usos, fachadas com vitrines e letreiros, telhados inclinados e terraços, jardins, estacionamento, portaria, postes, bancos, passarelas, água, calçadas, faixas e pontes. O botão de cobertura alterna galpão fechado e corte aberto sem alterar o estado da operação. Há 14 veículos de ambientação (incluindo ônibus), 25 pedestres em circuitos de calçada e dois caminhões de expedição ligados às DTs do motor existente; os caminhões usam fase e progresso das viagens simuladas para percorrer trajetos locais partindo da doca. Não há ainda roteamento urbano dinâmico com semáforos nem descarga no destino. Testes amostrais verificam os volumes dos veículos em movimento contra as edificações, a separação dos carros e as duas viagens no turno padrão. Rotas de empilhadeiras, colisões, manifesto, encaixe e armazenagem da versão 0.2 permanecem ativos. O motor da operação continua limitado ao recorte de 2.714 m². A renderização usa cache por sprite e descarte do bairro fora da tela, sem dependências novas; teste em Chromium desktop/celular emulado, não em hardware físico.
+
+![Distrito e CD em corte aberto](docs/pixel-03-district.webp)
+
+![Cobertura fechada, mesmo CD e mesmo distrito](docs/pixel-03-roof.webp)
+
+![Centro comercial de Rialma, maquete estilizada](docs/pixel-03-rialma.webp)
+
+[Margem de Ceres](docs/pixel-03-ceres.webp) · [Detalhe do CD](docs/pixel-03-cd.webp).

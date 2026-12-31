@@ -1,6 +1,7 @@
 // Original procedural 2D isometric artwork. All positions and palettes are original.
 // Pixelated canvas sprites, no WebGL and no remote asset requests.
 import {PUTAWAY_MANIFEST as MANIFEST} from './putaway-layout.js';
+import {createDistrictArt} from './pixel-district.js';
 import {LIVE_RACKS,FLOOR_STACKS,RECEIVING_STACKS,POSTS} from './pixel-layout.js';
 export const ISO=15, RISE=16;
 const CENTER_X=-42,CENTER_Z=12;
@@ -156,6 +157,8 @@ function shed(x,z,w,d){
  for(let i=0;i<w;i+=.50)box(x+i,z-.08,3.94,.08,d+.16,.045,C.steel);
  for(let i=0;i<d-1;i+=1.45)box(x-.03,z+.4+i,1.4,.025,.91,1.10,C.glass);
  box(x+w*.32,z-.035,0,w*.36,.09,2.7,C.dark);
+ for(let q=0;q<3;q++){box(x+.55+q*1.65,z+.75,3.97,1.35,2.3,.12,color('#396a82','#264958','#45768e'));ground(x+.55+q*1.65+.64,z+.75,.06,2.3,'#96bdbe',4.10);}
+ 
 }
 function receivingDesk(x,z){
  table(x,z,true);box(x-.15,z+.10,0,.25,.75,.85,C.blue);
@@ -166,7 +169,9 @@ function staging(x,z){
 }
 function bollard(x,z){box(x-.075,z-.075,0,.15,.15,.65,C.yellow);}
 function wall(x,z,w,d,h=2.55){box(x,z,0,w,d,h,C.white,true);box(x,z,.6,w,d+.015,.13,C.navy);box(x,z,h-.10,w+.055,d+.055,.10,C.steel);}
-function frontDock(x){box(x-1.80,-9.15,0,3.6,.27,3.5,C.dark,true);box(x-1.58,-9.32,.12,3.16,.12,3.06,C.steel);for(let i=0;i<11;i++)box(x-1.5,-9.38,.35+i*.24,3,.035,.045,C.dark);for(const dx of [-1.8,1.8])bollard(x+dx,-8.35);}
+function frontDock(x){box(x-1.80,-9.15,0,3.6,.27,3.5,C.dark,true);box(x-1.58,-9.32,.12,3.16,.12,3.06,C.steel);for(let i=0;i<11;i++)box(x-1.5,-9.38,.35+i*.24,3,.035,.045,C.dark);for(const dx of [-1.8,1.8])bollard(x+dx,-8.35);
+ const [u,v]=project(x,-9.42,3.37);ctx.fillStyle='#204350';ctx.fillRect(Math.round(u-9),Math.round(v-7),18,13);ctx.fillStyle='#f1e5bc';ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(Math.round((x+60)/4)+1).padStart(2,'0'),u,v);
+}
 const bounds={x:-75,z:-45,w:69,d:103};
 function floor(){
  ground(bounds.x,bounds.z,bounds.w,bounds.d,'#71915b');
@@ -178,10 +183,6 @@ function floor(){
  ground(-68,-35,52,17,'#687270');ground(-76,-37,70,6.0,'#525d60');
  for(let x=-75;x<-7;x+=4.8)mark(x,-34.1,2.3,.10,'#d7d7ba');
  mark(-75,-36.85,69,.10,'#e6d7ac');mark(-75,-31.2,69,.10,'#e6d7ac');
- // River and grassy buffer, rendered as original repeating water tiles.
- ground(-76,-45,70,6.4,'#31777d');ground(-76,-38.7,70,.45,'#4d7770');
- for(let i=0;i<110;i++){let x=-76+rand(i,2)*70,z=-45+rand(i,3)*6.1;mark(x,z,.4+rand(i,4)*1.4,.045,i%4?'#5ba4a2':'#95c8bc');}
- ground(-55,-45,4.2,14,'#84908c');mark(-55,-45,.12,14,'#dfd8c4');mark(-50.92,-45,.12,14,'#dfd8c4');
  for(let x=-68;x<-17;x+=3.3){mark(x,-29.7,.09,3.5,'#d4d6bf');}
  // Elevated exterior apron and warehouse slab.
  ground(-65.7,-9.6,47.4,60.2,'#536a6a');ground(-65,-9,46,59,'#b9bfb6');
@@ -200,6 +201,10 @@ function floor(){
  for(let x=-36.7;x<-19.9;x+=1.4){mark(x,18.4,.48,1.0,'#e6ece0');}
  for(let x=-64;x<-20;x+=6)mark(x,-15.4,.09,5.3,'#e3ce8a');
  for(const x of [-63.0,-60.6])for(const z of [2.5,5,7.5,15,17.5]){ground(x-.7,z-.75,1.4,1.5,'#aab7ad');mark(x-.7,z-.75,1.4,.075);mark(x-.7,z+.75,1.4,.075);}
+ // Dock apron: painted numbered lanes, loading guidance, pedestrian zebra and curb.
+ for(let x=-64;x<-20;x+=4){mark(x,-12.8,.12,12,'#d9ce9c');for(let z=-24;z<-14;z+=1.7)mark(x+.4,z,3.2,.075,'#929f95');}
+ for(let x=-63;x<-20;x+=1.0)mark(x,-11.2,.55,1.25,'#e2e4d3');
+ mark(-65,-10.8,46,.12,'#e8bb5c');mark(-65,-9.45,46,.15,'#e8bb5c');
  // Slightly darker consolidation rectangles in the expediting area.
  for(const x of [-33,-30,-27,-24]){ground(x,-5.8,2.5,3.3,'#a8b6ae');for(const dx of [0,2.5])mark(x+dx,-5.8,.09,3.3);mark(x,-5.8,2.5,.09);mark(x,-2.5,2.5,.09);}
 }
@@ -209,6 +214,8 @@ function setupEntries(){
  // Full far walls; front and west are open cutaways to expose the operation.
  for(let x=-65;x<-19;x+=5.75)staticEntries.push(entry(x+2.8,50,()=>wall(x,49.7,5.75,.27,3.6)));
  for(let z=-9;z<50;z+=5.9)staticEntries.push(entry(-19,z+2.95,()=>wall(-19.2,z,.25,5.9,3.0)));
+ // Facade glazing and parapet/fascia behind the warehouse (cutaway remains open).
+ for(let x=-64;x<-20;x+=3.8)staticEntries.push(entry(x,50.16,()=>{box(x,49.64,2.10,2.7,.075,.83,C.glass);box(x+1.29,49.55,2.13,.075,.075,.77,C.steel);box(x-.1,49.56,3.38,3.05,.46,.20,C.navy);}));
  // A row is rendered bay by bay for correct sorting against moving actors.
  for(const [i,{x,z}] of LIVE_RACKS.entries()){
   const live=MANIFEST.find(p=>p.rackX===x&&Math.abs(p.bayZ-z)<.01);
@@ -233,7 +240,31 @@ function setupEntries(){
  for(const {x,z} of POSTS)staticEntries.push(entry(x,z,()=>{box(x-.14,24.86,0,.28,.28,5.4,C.steel);box(x-.32,24.68,0,.64,.64,.65,C.yellow);box(x-.35,24.66,5.4,.70,.68,.15,C.dark);}));
 }
 setupEntries();
-const MAP_W=2600,MAP_H=1600,OX=1300,OY=790;
+// One continuous floor, sized for detailed neighbourhood and operating CD.
+function warehouseShell(){
+ const x=-65,z=-9,w=46,d=59,h=9.0,roof='#a4b8bb';
+ // Closed exterior view: corrugated steel, dock band, tall glazed office strip and original roof.
+ box(x,z,0,w,d,h,C.white);box(x-.12,z-.12,0,w+.24,d+.24,.76,C.navy);
+ box(x-.16,z-.16,h,w+.32,d+.32,.23,C.navy);
+ const a=project(x-.30,z-.30,h+.24),b=project(x+w+.30,z-.30,h+.24),c=project(x+w+.30,z+d+.30,h+.24),dd=project(x-.30,z+d+.30,h+.24);
+ const e=project(x+w/2,z-.30,h+2.55),f=project(x+w/2,z+d+.30,h+2.55);
+ poly([a,e,f,dd],'#9cafb3');poly([e,b,c,f],'#c2ced0');poly([a,b,e],'#81979f');line(e,f,'#758b98',2.2);
+ for(let q=z+.5;q<z+d;q+=1.0){line(project(x-.30,q,h+.24),project(x+w/2,q,h+2.55),'#879da4',.9);line(project(x+w/2,q,h+2.55),project(x+w+.30,q,h+.24),'#a8b9bc',.9);}
+ // translucent roof strips with segmented skylights.
+ for(const q of [z+8,z+24,z+40])for(const dx of [6,30]){const p1=project(x+dx,q,h+.24+(1-Math.abs(dx-w/2)/(w/2))*2.31),p2=project(x+dx+8,q,h+.24+(1-Math.abs(dx+8-w/2)/(w/2))*2.31),p3=project(x+dx+8,q+2,h+.24+(1-Math.abs(dx+8-w/2)/(w/2))*2.31),p4=project(x+dx,q+2,h+.24+(1-Math.abs(dx-w/2)/(w/2))*2.31);poly([p1,p2,p3,p4],'#7395a6');line(p1,p2,'#d3e1df',1.2);}
+ for(let j=0;j<10;j++){let xx=-60+j*4;box(xx-1.8,z-.17,.10,3.6,.17,3.5,C.dark);box(xx-1.56,z-.235,.20,3.12,.12,3.15,C.steel);for(let k=0;k<9;k++)box(xx-1.54,z-.28,.35+k*.32,3.08,.05,.045,C.dark);box(xx-1.85,z-.42,3.55,3.7,.42,.2,C.navy);}
+ for(let q=x+.9;q<x+w-1;q+=3.8)box(q,z-.10,5.9,2.7,.10,1.3,C.glass);
+ for(let q=z+1;q<z+d-2;q+=3.8)box(x-.10,q,5.9,.10,2.7,1.3,C.glass);
+ const [u,v]=project(-42,z-.4,7.65);ctx.font='bold 26px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#234957';ctx.fillRect(u-115,v-17,230,33);ctx.fillStyle='#e9edd1';ctx.fillText('CD HORIZONTE',u,v);
+}
+const MAP_W=4700,MAP_H=2900,OX=1450,OY=1560;
+const district=createDistrictArt({project,ground,mark,box,at,poly,line,shadow,tree,label,entry,color,truck,ctx:()=>ctx});
+function spriteBounds(bounds){
+ const [x,z,w,d,h]=bounds,p=[[x,z],[x+w,z],[x+w,z+d],[x,z+d]].flatMap(([a,b])=>[project(a,b),project(a,b,h)]);
+ return {left:Math.floor(Math.min(...p.map(q=>q[0])))-18,right:Math.ceil(Math.max(...p.map(q=>q[0])))+18,top:Math.floor(Math.min(...p.map(q=>q[1])))-35,bottom:Math.ceil(Math.max(...p.map(q=>q[1])))+15};
+}
+function urbanSprite(e){const b=spriteBounds(e.bounds),c=document.createElement('canvas');c.width=b.right-b.left;c.height=b.bottom-b.top;const old=ctx;ctx=c.getContext('2d');ctx.translate(-b.left,-b.top);e.draw();ctx=old;return {canvas:c,x:b.left,y:b.top,...b};}
+const urbanEntries=district.staticObjects.map((e,i)=>({...e,urbanId:i,screen:spriteBounds(e.bounds)}));
 function cacheCanvas(paint){const c=document.createElement('canvas');c.width=MAP_W;c.height=MAP_H;const prev=ctx;ctx=c.getContext('2d');ctx.translate(OX,OY);paint();ctx=prev;return c;}
 function cacheEntry(e,frame){
  // Crop around an object rather than allocating a map-sized sprite per rack.
@@ -243,13 +274,16 @@ function cacheEntry(e,frame){
 }
 export function createPixelArt(canvas){
  const main=canvas.getContext('2d',{alpha:false});main.imageSmoothingEnabled=false;
- const map=cacheCanvas(floor),cache=new Map();ctx=main;
+ const shellEntry={...entry(-42,20.5,warehouseShell),bounds:[-65.5,-9.5,47,60,12],urbanId:'shell'};shellEntry.screen=spriteBounds(shellEntry.bounds);
+ const map=cacheCanvas(()=>{district.base();floor();district.overlay();}),cache=new Map(),urbanCache=new Map();ctx=main;
  function render(frame,camera,selected,showLabels=true){
   ctx=main;const W=canvas.width,H=canvas.height;
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#648558';ctx.fillRect(0,0,W,H);ctx.imageSmoothingEnabled=false;
   const {x,y,zoom}=camera;ctx.setTransform(zoom,0,0,zoom,W/2+x,H/2+y);ctx.drawImage(map,-OX,-OY);
-  // Small moving water ripples, independent of the simulation clock.
-  for(let i=0;i<34;i++){const xx=-75+rand(i,9)*68,zz=-44.7+rand(i,12)*5.4;if(xx>-55&&xx<-50.8)continue;const a=.28+.2*Math.sin(frame.t*.6+i);ground(xx,zz,.35+rand(i,20)*.7,.043,'rgba(160,211,190,'+a+')',.013);}
+  // Animate the continuous river shared by the town and warehouse.
+  district.ripples(frame.cityTime??frame.t);
+  const viewport={left:(-W/2-x)/zoom,top:(-H/2-y)/zoom,right:(W/2-x)/zoom,bottom:(H/2-y)/zoom};
+  const visible=b=>!b||(b.right>=viewport.left&&b.left<=viewport.right&&b.bottom>=viewport.top&&b.top<=viewport.bottom);
   // True depth sorting in ground coordinates; stored pallets become part of their specific rack.
   if(frame.showRoutes&&frame.inbound.routes){for(const route of frame.inbound.routes){if(route.points.length<2)continue;ctx.setLineDash([5,5]);for(let i=1;i<route.points.length;i++)line(project(...route.points[i-1],.035),project(...route.points[i],.035),route.id==='rider'?'#df9237':'#327eae',2.4);ctx.setLineDash([]);}}
   const dynamic=[];
@@ -261,10 +295,13 @@ export function createPixelArt(canvas){
   for(const a of frame.actors){dynamic.push(entry(a.x,a.z,()=>{if(a.id==='rider'||a.id==='reach')machine(a,frame.t,a.id==='reach');else{shadow(a.x-.24,a.z-.21,.48,.43);worker(a,frame.t,0,a.color);}},a.x+a.z-.03));}
   for(const p of [frame.parcelA,frame.parcelB])if(p){const [x,y,z]=p.position;dynamic.push(entry(x,z,()=>carton(x,z,y,.5,.46,.42,1)));}
   if(frame.truck.visible)dynamic.push(entry(frame.truck.x,frame.truck.z,()=>truck(frame.truck,C.blue)));
-  const roadX=-72+(frame.t*1.05)%66;dynamic.push(entry(roadX,-34.7,()=>truck({x:roadX,z:-34.7,yaw:-Math.PI/2},C.orange)));
-  const all=[...staticEntries.map((e,i)=>({...e,cacheId:i})),...dynamic].sort((a,b)=>b.depth-a.depth);
+  // City cars, pedestrians and DT deliveries share the SAME depth sort.
+  for(const e of district.moving(frame))if(visible(spriteBounds(e.bounds)))dynamic.push(e);
+  const insideCd=e=>e.x>=-65.5&&e.x<=-18.5&&e.z>=-9.5&&e.z<=50.6;
+  const all=[...staticEntries.map((e,i)=>({...e,cacheId:i})).filter(e=>!frame.roof||!insideCd(e)),...urbanEntries.filter(e=>visible(e.screen)),...(frame.roof&&visible(shellEntry.screen)?[shellEntry]:[]),...dynamic.filter(e=>!frame.roof||!insideCd(e))].sort((a,b)=>b.depth-a.depth);
   for(const e of all){
-   if(e.cacheId!==undefined){
+   if(e.urbanId!==undefined){if(!urbanCache.has(e.urbanId))urbanCache.set(e.urbanId,urbanSprite(e));const sp=urbanCache.get(e.urbanId);ctx.drawImage(sp.canvas,sp.x,sp.y);}
+   else if(e.cacheId!==undefined){
     // Trees, trucks and long walls use direct drawing: their dimensions vary too much for a tiny sprite.
     if(!e.rack){e.draw(frame);continue;}
     const has=e.live&&frame.inbound.pallets.find(p=>p.id===e.live.id)?.stored,key=e.cacheId+':'+!!has;
@@ -272,12 +309,13 @@ export function createPixelArt(canvas){
    }else e.draw(frame);
   }
   if(showLabels){
-   label('RECEBIMENTO',-53,-.4,0,11);label('PULMÃO O-01',-47.5,18.5,0,10);
+   if(frame.districtLabels){district.labels();label('CD HORIZONTE',-43,43,11.5,19);}
+   if(!frame.roof){label('RECEBIMENTO',-53,-.4,0,11);label('PULMÃO O-01',-47.5,18.5,0,10);
    label('SEPARAÇÃO',-31.7,11.5,0,11);label('CONFERÊNCIA',-24,11.5,0,11);
    label('EXPEDIÇÃO',-27.7,-.2,0,11);
    for(const a of frame.actors){const selectedActor=selected===a.id;const height=a.id==='reach'?Math.max(2.5,a.lift+1.2):a.id==='rider'?2.2:1.9;const [u,v]=project(a.x,a.z,height+.25);if(selectedActor){ctx.strokeStyle='#b8ee98';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(...project(a.x,a.z,.03),13,7,0,0,2*Math.PI);ctx.stroke();}
     pill(a.name,a.x,a.z,height+.55,selectedActor);}
-   for(const p of frame.inbound.pallets)if(!p.stored){const [x,y,z]=p.position;pill(p.id,x,z,y+1.58);}
+   for(const p of frame.inbound.pallets)if(!p.stored){const [x,y,z]=p.position;pill(p.id,x,z,y+1.58);}}
   }
   ctx.setTransform(1,0,0,1,0,0);
  }
