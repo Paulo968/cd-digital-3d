@@ -141,3 +141,9 @@ O tráfego viário utiliza testes de envelopes orientados a cada incremento de a
 - Testes: quatro casos adicionais cobrem identidade, destino e retorno; deslocamento fora de edifícios; espera diante de veículos; compras e conciliação de estoque. A simulação continua ilustrativa e não representa a operação interna oficial de nenhuma empresa.
 
 Arte original gerada para este projeto (arquivo: `public/pixel/assets/urban-atlas.webp`), com recorte, ancoragem e rasterização em runtime. Geografia © OpenStreetMap contributors, ODbL; consulte `docs/geo-source.md`.
+
+## Horizonte — reconstrução territorial (etapa 01)
+
+[Novo mapa e terreno](https://paulo968.github.io/cd-digital-3d/horizonte/) · [Documentação e checklist](docs/horizonte-fundacao.md) · [Arquivo Horizonte Pixel 0.6](https://paulo968.github.io/cd-digital-3d/pixel/?v=6)
+
+Motor visual novo e isolado mantendo apenas a referência geográfica OSM: mapa contínuo, terreno procedural, água, ruas, vegetação, câmera e reserva de 40.000 m². Nesta etapa ainda não há edificações nem operação. As versões anteriores permanecem intactas para comparação.
