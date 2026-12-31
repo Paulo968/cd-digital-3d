@@ -26,3 +26,11 @@
 @media(max-width:600px){.environment{right:8px;bottom:160px;z-index:1}#world:has(#operation:not(.collapsed)) .environment{top:173px;bottom:auto}#workforce-list{max-height:20vh}}
 
 #workforce-list button{display:block;width:100%;text-align:left;font-size:11px;font-weight:500;padding:6px 5px;min-height:32px;border-radius:4px;margin-bottom:2px;white-space:normal}
+
+#wave-open{font-size:11px;min-height:29px;padding:4px 8px;margin:5px 5px 0 0;background:#445c48;color:#f4e5b7}
+#wave-panel{position:absolute;z-index:5;top:72px;right:18px;bottom:92px;width:min(560px,calc(100% - 36px));background:#1b302cf7;border:1px solid #d9c99577;border-radius:13px;padding:14px;box-shadow:0 10px 40px #10251e88;display:flex;flex-direction:column;gap:9px;font-size:12px;touch-action:pan-y}
+#wave-panel[hidden]{display:none}.wave-head{display:flex;justify-content:space-between;align-items:flex-start}.wave-head h2{margin:0;font-size:18px}.wave-head p{margin:4px 0 0;color:#c5d4b9;font-size:11px}#wave-close{min-height:30px;padding:4px 9px}
+.wave-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.wave-metrics div{background:#2a4439;border:1px solid #e4dbb120;padding:7px;border-radius:7px}.wave-metrics strong{display:block;color:#e8d19b;font-size:20px;font-variant-numeric:tabular-nums}.wave-metrics span{font-size:10px;color:#d0dfcb}
+.wave-tabs{display:flex;gap:4px}.wave-tabs button{flex:1;font-size:11px;padding:6px;min-height:33px}.wave-note{font-size:11px;color:#aec1ad;margin:0}#wave-content{overflow:auto;flex:1;min-height:0;touch-action:pan-y;scrollbar-width:thin}
+.wave-row{display:grid;grid-template-columns:1fr auto;gap:3px 7px;border-bottom:1px solid #d7d9b322;padding:8px 3px}.wave-row b{font-size:12px}.wave-row small{font-size:11px;color:#b8cbbb}.wave-row em{font-style:normal;color:#ecd69c;font-size:11px;max-width:130px;text-align:right}.wave-row .ok{color:#a9d99b}.wave-row .urgent{color:#f1bc88}.wave-lot{padding:7px 4px;border-bottom:1px solid #d7d9b322}.wave-lot strong{display:block}.wave-lot span{display:block;font-size:11px;color:#c7d8c2;line-height:1.5}#wave-reset{font-size:11px;min-height:32px;align-self:flex-start}
+@media(max-width:600px){#wave-panel{top:115px;left:8px;right:8px;bottom:45px;width:auto;padding:10px}.wave-metrics strong{font-size:17px}.wave-metrics div{padding:5px}.wave-row em{max-width:105px}}
