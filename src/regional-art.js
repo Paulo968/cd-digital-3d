@@ -1,6 +1,8 @@
 // Original high-detail, scale-aware isometric world; all layers share geographic metres.
 import {CAMPUS,ROADWAYS,RIVER,PARKS,MARKETS,BUILDINGS,TREES,REGION_BOUNDS,nearbySegments,nearbyBuildings,roadWidth,roadDistance,riverDistance,ACCESS,GEO_TOWNS} from './regional-layout.js';
 import {worldRect} from './pixel-world.js';
+import {createUrbanAtlas,personArt,treeArt} from './urban-atlas.js';
+import {CITIZENS} from './city-life.js';
 const rand=(x,z)=>{let h=Math.imul(x+67,1597334677)^Math.imul(z+91,3812015801);return ((h^(h>>>16))>>>0)/4294967296};
 const roofColors=['#c77954','#bb6652','#7e918f','#caa46d','#779b74','#a66f77'];
 const tops=['#f2dec1','#e5c8b0','#d7dfd4','#e7d5b0','#e8e3c1','#ead4c7'];
@@ -16,6 +18,7 @@ for(let x=-116;x<=116;x+=8.6)for(let z=-.2;z<=143;z+=3.9){
 EXTRA_RACKS.sort((a,b)=>b.x+b.z-a.x-a.z);
 export const DOCKS=Array.from({length:50},(_,i)=>-120+i*4.8).filter(x=>x< -68||x> -17);
 export function createRegionalArt(api){
+ const atlas=createUrbanAtlas();
  const {project,unproject,ground,mark,box,at,poly,line,tree,label,color,ctx:context,building,car,person,truck,carton,pallet}=api;
  const concrete=color('#bcc7bc','#7f9290','#9aaba4'),navy=color('#527e92','#31596a','#3d677e'),orange=color('#e8a34f','#a5652c','#c48239'),steel=color('#d7e1dc','#849c9e','#a4b7b7'),white=color('#e3e9dd','#a4b6b4','#c1ceca'),dark=color('#435c61','#273e44','#354d54'),glass=color('#a0c9ce','#4c778a','#709ba9'),timber=color('#d9b07c','#a47c4c','#bd9567'),yellow=color('#f2cf69','#a87938','#c9a04d');
  const toPath=p=>p.map(q=>project(...q));
@@ -29,25 +32,48 @@ export function createRegionalArt(api){
   if(b.type==='house'){const a=project(x,z,h),bb=project(x+b.w,z,h),c=project(x+b.w,z+b.d,h),d=project(x,z+b.d,h),e=project(x+b.w/2,z,h+1.7),f=project(x+b.w/2,z+b.d,h+1.7);poly([a,e,f,d],roofColors[p]);poly([e,bb,c,f],['#df9a70','#d4876c','#a8b8ae','#e3c490','#abd0a5','#d99eaa'][p]);}
   else{box(x+.24,z+.24,h,b.w-.48,b.d-.48,.28,color(roofColors[p],side[p],side[p]));if(zoom>.035)box(x+b.w*.18,z+b.d*.18,h+.28,b.w*.20,b.d*.28,.55,glass)}
  }
- function house(b,zoom){if(zoom>=.14){
-  const x=b.x-b.w/2,z=b.z-b.d/2;ground(x-1.3,z-1.3,b.w+2.6,b.d+2.6,'#a5ae82');
-  if(b.type==='house'){const clr=['#a9bf84','#c2c6a1','#91ad72'][b.seed%3];ground(x-1.1,z-1.1,b.w+2.2,b.d+2.2,clr);ground(x+b.w*.38,z-1.12,b.w*.23,1.12,'#d5cdb3');}
-  building({...b,x,z,name:b.name||''},b.seed||0);
-  if(b.type==='house'){
-   for(const q of [x-.86,x+b.w+.52])if(roadDistance([q,z-.68])>1.6)box(q,z-.68,0,.24,.68,.39,color('#75965b','#496742','#5e8250'));
-   if(b.seed%4===0&&roadDistance([x-.9,z+b.d+.7])>2.4)tree(x-.9,z+b.d+.7,b.seed,.56);
+ const plotColor=['#a5b679','#b9c18a','#99ac75','#b9ba91','#a9b781'];
+ const frontCache=new Map(),gardenCache=new Map();
+ function streetFront(b){
+  if(frontCache.has(b))return frontCache.get(b);
+  let best=null;for(const s of nearbySegments({x0:b.x-55,x1:b.x+55,z0:b.z-55,z1:b.z+55})){const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],l=Math.hypot(dx,dz)||1,f=Math.max(0,Math.min(1,((b.x-s.a[0])*dx+(b.z-s.a[1])*dz)/(l*l))),a=[s.a[0]+f*dx,s.a[1]+f*dz],d=Math.hypot(b.x-a[0],b.z-a[1]);if(!best||d<best.d){const vx=(a[0]-b.x)/(d||1),vz=(a[1]-b.z)/(d||1),f=Math.max(Math.abs(vx)/(b.w/2+.08),Math.abs(vz)/(b.d/2+.08));best={d,door:[b.x+vx/f,b.z+vz/f],pavement:[a[0]-vx*(roadWidth(s.klass)/2+1),a[1]-vz*(roadWidth(s.klass)/2+1)],vx,vz};}}
+  frontCache.set(b,best);return best;
+ }
+ function lot(b,zoom){
+  const x=b.x-b.w/2,z=b.z-b.d/2,p=b.seed||0,grass=plotColor[p%5],f=streetFront(b);
+  const m=Math.min(2.1, Math.max(.75,(f?.d||12)-Math.max(b.w,b.d)/2-4));
+  ground(x-m,z-m,b.w+m*2,b.d+m*2,grass);
+  if(f&&Math.hypot(f.door[0]-f.pavement[0],f.door[1]-f.pavement[1])<23)ribbon(f.door,f.pavement,b.type==='market'?2.5:1.35,'#d0c5a7');
+  if(zoom>.075){
+   // Pixel paving squares and small garden borders. Roads remain part of the same geographic model.
+   ground(x-m,z-m,b.w+2*m,.37,'#c6c4a4');ground(x-m,z-m,.37,b.d+2*m,'#b4b89e');
+   for(let i=.1;i<Math.min(20,b.w+m);i+=.92)mark(x-m+i,z-m+.03,.40,.30,p%2?'#e0d6b7':'#9aa48b');
+   for(let i=0;i<4;i++){const a=x-m+.55+(i%2)*.6,q=z-m+.55+Math.floor(i/2)*.55;ground(a,q,.43,.43,i%2?'#6e9956':'#8cb35c');}
   }
-  if(b.type==='market'){
-   const dx=b.x-b.front[0],dz=b.z-b.front[1],l=Math.hypot(dx,dz)||1,tx=dx/l,tz=dz/l;
-   for(const side of [-1,1]){
-    const px=(b.front[0]+b.x)/2+tz*side*13,pz=(b.front[1]+b.z)/2-tx*side*13;
-    for(const j of [-2.3,2.3])if(roadDistance([px,pz+j])>1.3)car({x:px,z:pz+j,yaw:0,color:side===1?'#6d9ba2':'#cf8d65',type:'car'});
-    const sx=b.x+tx*7+tz*side*15,sz=b.z+tz*7-tx*side*15;if(roadDistance([sx,sz])>3&&riverDistance([sx,sz])>30){ground(sx-2,sz-2,4,4,'#adba83');tree(sx,sz,210+side,1.15);box(sx-1.2,sz-2.3,0,2.4,.5,.45,timber)}
+ }
+ function house(b,zoom,foreground=false){
+  const x=b.x-b.w/2,z=b.z-b.d/2,p=b.seed||0;
+  if(zoom>.025&&atlas.ready()){
+   if(!foreground)lot(b,zoom);const f=streetFront(b);
+   const treeCandidates=[[x-1.1,z+b.d+.9],[x+b.w+1.1,z-.8],[x+b.w+.9,z+b.d+.9],[x-.9,z-.9]];
+   let trees=gardenCache.get(b);if(!trees){trees=treeCandidates.filter(([xx,zz])=>roadDistance([xx,zz])>2.6&&riverDistance([xx,zz])>31&&!inside([xx,zz],{x0:-158,x1:143,z0:-65,z1:169})&&(!f||Math.abs((xx-f.door[0])*f.vz-(zz-f.door[1])*f.vx)>1.7)&&!nearbyBuildings({x0:xx-8,x1:xx+8,z0:zz-8,z1:zz+8}).some(o=>o!==b&&Math.abs(o.x-xx)<o.w/2+1&&Math.abs(o.z-zz)<o.d/2+1));gardenCache.set(b,trees);}
+   const foliage=trees.length&&p%5!==0&&b.type!=='market'?trees[p%trees.length]:null;
+   if(foliage&&foliage[0]+foliage[1]>b.x+b.z)treeArt(context(),project,...foliage,p,1.9+p%4*.31);
+   atlas.draw(context(),project,b);
+   if(foliage&&foliage[0]+foliage[1]<=b.x+b.z)treeArt(context(),project,...foliage,p,1.9+p%4*.31);
+   if(!foreground&&b.type==='market'&&zoom>.08){
+    const dx=b.x-b.front[0],dz=b.z-b.front[1],l=Math.hypot(dx,dz)||1,tx=dx/l,tz=dz/l;
+    for(const side of [-1,1]){const px=(b.front[0]+b.x)/2+tz*side*13,pz=(b.front[1]+b.z)/2-tx*side*13;
+     if(roadDistance([px,pz])>1.3)car({x:px,z:pz,yaw:Math.atan2(tx,tz),color:side===1?'#80a3b0':'#c05e43',type:'car'});
+     treeArt(context(),project,b.x+tx*5+tz*side*13,b.z+tz*5-tx*side*13,side+7,1.7);
+    }
    }
+   return;
   }
- }else simplifiedBuilding(b,zoom)}
+  simplifiedBuilding(b,zoom);
+ }
  function canopy(t,zoom){
-  if(zoom>.17)tree(t.x,t.z,t.seed,t.scale);
+  if(zoom>.045)treeArt(context(),project,t.x,t.z,t.seed,t.scale);
   else{const [u,v]=project(t.x,t.z,t.scale*2.5),c=context(),r=16*t.scale; c.fillStyle='#365d3b';c.fillRect(u-r,v-r*.55,r*2,r*1.07);c.fillStyle='#56894b';c.fillRect(u-r*.74,v-r*.9,r*1.52,r*1.3);c.fillStyle='#8dae62';c.fillRect(u-r*.53,v-r*.90,r*.80,r*.62);}
  }
  const terrainRas=document.createElement('canvas');
@@ -57,9 +83,9 @@ export function createRegionalArt(api){
   terrainRas.width=tw;terrainRas.height=th;const tc=terrainRas.getContext('2d'),img=tc.createImageData(tw,th),out=img.data;
   for(let j=0;j<th;j++)for(let i=0;i<tw;i++){
    const u=(i*w/tw-tr.e)/zoom,v=(j*h/th-tr.f)/zoom,[x,z]=unproject(u,v),n=valueNoise(x,z,780,9)*.58+valueNoise(x,z,190,17)*.27+valueNoise(x,z,37,3)*.15,k=(j*tw+i)*4;
-   out[k]=102+n*38;out[k+1]=137+n*32;out[k+2]=75+n*25;out[k+3]=255;
+   const grit=rand(Math.floor(x*1.2),Math.floor(z*1.2))-.5;out[k]=101+n*42+grit*9;out[k+1]=136+n*34+grit*9;out[k+2]=75+n*27+grit*6;out[k+3]=255;
   }
-  tc.putImageData(img,0,0);c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=true;c.drawImage(terrainRas,0,0,w,h);c.imageSmoothingEnabled=false;c.setTransform(tr);
+  tc.putImageData(img,0,0);c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.drawImage(terrainRas,0,0,w,h);c.imageSmoothingEnabled=false;c.setTransform(tr);
   for(const p of PARKS)if(p.some(q=>inside(q,rect,150)))fill(p,'#7fa165');
   // Water banks and mapped roads. Widths are illustrative, centerlines are OSM-derived.
   const river=RIVER.filter((p,i)=>inside(p,rect,300)||inside(RIVER[Math.max(0,i-1)],rect,300)||inside(RIVER[Math.min(RIVER.length-1,i+1)],rect,300));
@@ -81,12 +107,27 @@ export function createRegionalArt(api){
     for(const side of [-1,1]){const px=(fx+m.x)/2+tz*side*13,pz=(fz+m.z)/2-tx*side*13;ground(px-3,pz-4.8,6,9.6,'#84948b');for(let j=0;j<3;j++)mark(px-2.9,pz-4.6+j*3.2,5.8,.10,'#e6dfbe');ground(px-4.5,pz-5.4,1.25,10.8,'#a4bc83');}}
 }
  }
+ function landscaped(rect,zoom,list){
+  if(zoom<.056)return;
+  const step=15;
+  for(let gx=Math.ceil(rect.x0/step);gx<=Math.floor(rect.x1/step);gx++)for(let gz=Math.ceil(rect.z0/step);gz<=Math.floor(rect.z1/step);gz++){
+   const r=rand(gx,gz);if(r<.53)continue;
+   const x=gx*step+rand(gx+7,gz+11)*7,z=gz*step+rand(gx+13,gz+19)*7;
+   if(inside([x,z],{x0:-163,x1:148,z0:-67,z1:173})||MARKETS.some(m=>Math.hypot(m.x-x,m.z-z)<35))continue;
+   const d=roadDistance([x,z]);if(d<5.2||d>46||riverDistance([x,z])<34)continue;
+   const nearby=nearbyBuildings({x0:x-25,x1:x+25,z0:z-25,z1:z+25});if(!nearby.length||nearby.some(b=>Math.abs(b.x-x)<b.w/2+3.4&&Math.abs(b.z-z)<b.d/2+3.4))continue;
+   // Leave the paths of actual named residents unobstructed.
+   if(CITIZENS.some(c=>c.path.points.some((p,i)=>{if(!i)return false;const q=c.path.points[i-1];if(x<Math.min(p[0],q[0])-2||x>Math.max(p[0],q[0])+2||z<Math.min(p[1],q[1])-2||z>Math.max(p[1],q[1])+2)return false;const dx=p[0]-q[0],dz=p[1]-q[1],f=Math.max(0,Math.min(1,((x-q[0])*dx+(z-q[1])*dz)/(dx*dx+dz*dz||1)));return Math.hypot(x-q[0]-dx*f,z-q[1]-dz*f)<2;})))continue;
+   const seed=Math.abs(gx*47+gz*79),scale=1.7+r*1.9;
+   list.push({x,z,draw:()=>treeArt(context(),project,x,z,seed,scale)});
+  }
+ }
  function drawBuildings(rect,zoom){
   const rr={x0:Math.max(rect.x0-45,REGION_BOUNDS.x0-60),x1:Math.min(rect.x1+45,REGION_BOUNDS.x1+60),z0:Math.max(rect.z0-45,REGION_BOUNDS.z0-60),z1:Math.min(rect.z1+45,REGION_BOUNDS.z1+60)};
   const list=nearbyBuildings(rr).filter(b=>inside([b.x,b.z],rect,45)).map(b=>({x:b.x,z:b.z,draw:()=>house(b,zoom)}));
   for(const t of TREES)if(inside([t.x,t.z],rect,20))list.push({...t,draw:()=>canopy(t,zoom)});
   for(const m of MARKETS)if(inside([m.x,m.z],rect,45))list.push({...m,draw:()=>house(m,Math.max(.02,zoom))});
-  list.sort((a,b)=>b.x+b.z-a.x-a.z);for(const o of list)o.draw();return list.length;
+  landscaped(rect,zoom,list);list.sort((a,b)=>b.x+b.z-a.x-a.z);for(const o of list)o.draw();return list.length;
  }
  function rackSimple(x,z,zoom,i){const w=3.2,d=3.5,h=8.6;const xx=x-w/2,zz=z-d/2;
   // Original five-tier rack motif; each visible bay is meter-sized.
@@ -138,5 +179,5 @@ export function createRegionalArt(api){
  }
  function walkers(frame,rect,zoom){if(zoom<.08)return;for(const [i,v] of frame.region.pedestrians.entries())if(inside([v.x,v.z],rect,5))person({...v,seed:i},frame.t);}
  const stats={buildings:BUILDINGS.length,trees:TREES.length,markets:MARKETS.length,streets:ROADWAYS.length,area:CAMPUS.area,racks:EXTRA_RACKS.length,docks:DOCKS.length+10};
- return {renderStatic,campusObjects,water,vehicle,walkers,stats,inside,shortLabel};
+ return {renderStatic,campusObjects,water,vehicle,walkers,stats,inside,shortLabel,house,atlasReady:atlas.ready,person:(v,t)=>personArt(context(),project,v,t)};
 }

@@ -128,3 +128,16 @@ O tráfego viário utiliza testes de envelopes orientados a cada incremento de a
 ![DT 071 chegando ao mercado e descarregando](docs/pixel-05-mercado.webp)
 
 [CD com cobertura fechada](docs/pixel-05-telhado.webp) · [Piloto físico de armazenagem](docs/pixel-05-piloto.webp).
+
+## Horizonte Pixel 0.6 — cidade viva
+
+[Explorar o bairro e o CD](https://paulo968.github.io/cd-digital-3d/pixel/?v=6)
+
+- Atlas original de oito sprites urbanos (WebP local, cerca de 150 KB), famílias de fachadas de inspiração brasileira, varandas, telhados, lojas e vegetação rasterizada; casas substituem os polígonos em zoom de bairro. O mapa distante ainda é sintetizado para preservar a fluidez.
+- 60 personagens fictícios identificáveis: nove por mercado (54) e seis residentes que se deslocam à portaria do CD. Cada morador tem casa, destino, atividade, horário, ida/volta e histórico de viagens. Clientes incrementam o consumo real do mercado no instante da chegada, respeitando a conservação do estoque.
+- Rotas caminham por ligações de calçada e acessos na geografia existente; trajetórias verificam edifícios, travessias, margens do rio e colisões com veículos. Pequenos desvios locais resolvem congestionamentos de pedestres. Pessoas em ambientes internos não são desenhadas no exterior.
+- O seletor Moradores permite acompanhar uma pessoa, visitar sua residência e visitar seu trabalho; a câmera inicial abre o bairro vivo. CD e bairro mostra a unidade de 40.000 m² junto à vizinhança, sem separar a simulação.
+- Mantém o piloto físico de 3 paletes, as tarefas de cinco operadores, a cadeia separação→conferência→expedição, a rede de seis mercados, frota e estoque conciliado. Os seis funcionários do entorno chegam à portaria; ainda não são operadores adicionais do piloto. A física detalhada não abrange todo o galpão e a arte de equipamentos continua em evolução.
+- Testes: quatro casos adicionais cobrem identidade, destino e retorno; deslocamento fora de edifícios; espera diante de veículos; compras e conciliação de estoque. A simulação continua ilustrativa e não representa a operação interna oficial de nenhuma empresa.
+
+Arte original gerada para este projeto (arquivo: `public/pixel/assets/urban-atlas.webp`), com recorte, ancoragem e rasterização em runtime. Geografia © OpenStreetMap contributors, ODbL; consulte `docs/geo-source.md`.

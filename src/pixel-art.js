@@ -338,26 +338,30 @@ export function createIntegratedArt(canvas){
  const main=canvas.getContext('2d',{alpha:false}),base=document.createElement('canvas'),cache=new Map();
  const region=createRegionalArt({project,unproject,ground,mark,box,at,poly,line,tree,label,color,ctx:()=>ctx,building:district.building,car:district.parkedCar,person:district.person,truck,carton,pallet});
  const pilotEntries=staticEntries.filter(e=>e.x>=-65&&e.x<=-19&&e.z>=-10&&e.z<=50.2);
- let key='',baseInfo=null,lastRender=0,lastX=0,lastY=0,lastZoom=0,lastClosed=null;const PAD=92;
+ let key='',baseInfo=null,lastRender=0,lastX=0,lastY=0,lastZoom=0,lastClosed=null,lastAtlas=null;const PAD=92;
  function render(frame,camera,selected,showLabels=true){
   const W=canvas.width,H=canvas.height,{x,y,zoom}=camera,viewport={left:(-W/2-x)/zoom,top:(-H/2-y)/zoom,right:(W/2-x)/zoom,bottom:(H/2-y)/zoom},closed=frame.roof||zoom<.027;
   const k=[W,H,x.toFixed(1),y.toFixed(1),zoom.toFixed(5),closed].join('|');
-  if(!baseInfo||base.width!==W+PAD*2||base.height!==H+PAD*2||Math.abs(lastZoom-zoom)>1e-8||lastClosed!==closed||Math.abs(lastX-x)>PAD-2||Math.abs(lastY-y)>PAD-2){
+  if(!baseInfo||base.width!==W+PAD*2||base.height!==H+PAD*2||Math.abs(lastZoom-zoom)>1e-8||lastClosed!==closed||lastAtlas!==region.atlasReady()||Math.abs(lastX-x)>PAD-2||Math.abs(lastY-y)>PAD-2){
    if(base.width!==W+PAD*2||base.height!==H+PAD*2){base.width=W+PAD*2;base.height=H+PAD*2;}ctx=base.getContext('2d',{alpha:false});ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#78975f';ctx.fillRect(0,0,base.width,base.height);ctx.imageSmoothingEnabled=false;
    ctx.setTransform(zoom,0,0,zoom,W/2+PAD+x,H/2+PAD+y);
    baseInfo=region.renderStatic({left:viewport.left-PAD/zoom,top:viewport.top-PAD/zoom,right:viewport.right+PAD/zoom,bottom:viewport.bottom+PAD/zoom},zoom,closed);
    if(baseInfo.campus){if(!closed)floor();region.campusObjects(baseInfo.rect,zoom,closed);}
-   lastX=x;lastY=y;lastZoom=zoom;lastClosed=closed;key=k;
+   lastX=x;lastY=y;lastZoom=zoom;lastClosed=closed;lastAtlas=region.atlasReady();key=k;
   }
   ctx=main;ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(base,-PAD+x-lastX,-PAD+y-lastY);ctx.setTransform(zoom,0,0,zoom,W/2+x,H/2+y);
   const rect=baseInfo.rect,visible=(xx,zz,pad=12)=>region.inside([xx,zz],rect,pad);
   region.water(frame,rect,zoom);
   const currentTrip=frame.region.trucks.find(v=>v.id===frame.followId)||frame.region.trucks.find(v=>v.phase==='outbound');
   if(currentTrip&&frame.showRoutes&&zoom<.085&&currentTrip.routePoints?.length>1){ctx.save();ctx.beginPath();for(const [i,p] of currentTrip.routePoints.entries()){const [u,v]=project(...p,.07);i?ctx.lineTo(u,v):ctx.moveTo(u,v)}ctx.strokeStyle='#eab34bb3';ctx.lineWidth=1.5/zoom;ctx.setLineDash([4/zoom,4/zoom]);ctx.stroke();ctx.restore();}
+  const resident=frame.region.citizens?.find(p=>p.id===frame.followCitizen);
+  if(resident&&frame.showRoutes&&resident.route.length>1){
+   ctx.save();ctx.beginPath();for(const [i,p] of resident.route.entries()){const [u,v]=project(...p,.05);i?ctx.lineTo(u,v):ctx.moveTo(u,v)}ctx.strokeStyle='#fbde73';ctx.lineWidth=2/zoom;ctx.setLineDash([5/zoom,4/zoom]);ctx.stroke();ctx.restore();
+  }
   const dynamic=[];
 
   for(const v of frame.region.vehicles)if(visible(v.x,v.z,15))dynamic.push(entry(v.x,v.z,()=>region.vehicle(v,zoom)));
-  if(zoom>.08)for(const [i,v] of frame.region.pedestrians.entries())if(visible(v.x,v.z,5))dynamic.push(entry(v.x,v.z,()=>district.person({...v,seed:i},frame.t)));
+  if(zoom>.08)for(const [i,v] of frame.region.pedestrians.entries())if(visible(v.x,v.z,5))dynamic.push(entry(v.x,v.z,()=>region.person(v,frame.t)));
   // Bulk loading and market unloading are tied to the inventory job phase.
   // These are illustrative handlers; the original pilot keeps the validated physical solver.
   for(const job of frame.region.trucks){
@@ -375,10 +379,6 @@ export function createIntegratedArt(canvas){
   if(!closed&&baseInfo.campus&&zoom>.065){
    // The bulk reserve has actual volume-backed floor positions (12 volumes per illustrative pallet).
    const units=Math.ceil(frame.region.reserve/12);for(let i=0;i<Math.min(30,units);i++){const x=94+(i%6)*4.8,z=2+Math.floor(i/6)*4.5,qty=Math.min(12,Math.max(0,frame.region.reserve-i*12));if(!visible(x,z,5))continue;dynamic.push(entry(x,z,()=>{if(zoom>.30)pallet(x,z,0,qty>5,i);else{box(x-.56,z-.55,0,1.12,1.1,.14,C.wood);box(x-.55,z-.55,.14,1.10,1.1,.25+qty*.075,C.card)}}))}
-  }
-  if(!closed&&baseInfo.campus&&zoom>.11){
-   // Non-cargo support crew walk only along dedicated cross-aisles of the expanded plan.
-   for(let i=0;i<12;i++){const z=i<6?58.3:104.4,lo=-111+(i%6)*36,phase=(frame.t*.72+i*3)%24,x=lo+(phase<12?phase:24-phase);if(visible(x,z,5))dynamic.push(entry(x,z,()=>worker({x,z,yaw:phase<12?Math.PI/2:-Math.PI/2,walking:true},frame.t,0,i%3?'#508d88':'#bf8753')));}
   }
   // Active operation, actual pallet attachment and rack slots, in the SAME coordinates as the campus.
   if(!closed&&baseInfo.campus){
@@ -400,8 +400,8 @@ export function createIntegratedArt(canvas){
   // Street-side foreground buildings occlude vehicles at close range.
   if(zoom>=.12){
    const seen=new Set();
-   for(const v of frame.region.vehicles)if(visible(v.x,v.z,30)){
-    for(const b of nearbyBuildings({x0:v.x-27,x1:v.x+27,z0:v.z-27,z1:v.z+27}))if(!seen.has(b)&&b.x+b.z<v.x+v.z&&Math.abs(b.x-v.x)<22&&Math.abs(b.z-v.z)<22){seen.add(b);district.building({...b,x:b.x-b.w/2,z:b.z-b.d/2,name:''},b.seed||0)}
+   for(const v of [...frame.region.vehicles,...frame.region.pedestrians])if(visible(v.x,v.z,30)){
+    for(const b of nearbyBuildings({x0:v.x-27,x1:v.x+27,z0:v.z-27,z1:v.z+27}))if(!seen.has(b)&&b.x+b.z<v.x+v.z&&Math.abs(b.x-v.x)<22&&Math.abs(b.z-v.z)<22){seen.add(b);region.house(b,zoom,true)}
    }
   }
   if(showLabels&&zoom>.17&&baseInfo.campus&&!closed){
@@ -421,6 +421,7 @@ export function createIntegratedArt(canvas){
    if(sub){ctx.font='600 9px system-ui';ctx.fillStyle='#d4dfce';ctx.fillText(sub,Math.round(xx),Math.round(yy+8));}hits.push({id,x:xx,y:yy,w,h:height});
   };
   if(showLabels){
+   if(resident)tag(resident.name,project(resident.x,resident.z,2.15),resident.task,'#f6da89',resident.id);
    if(zoom<.045)for(const [n,p] of Object.entries(GEO_TOWNS))tag(n.toUpperCase(),project(...p,35),'','#d7e8c7',n.toLowerCase());
    if(!closed&&zoom>=.055){tag('RESERVA',project(107,13,3),frame.region.reserve+' volumes','#d9ebc9');tag('ARMAZENAGEM',project(-3,95,9),'','#d9ebc9');tag('EXPEDIÇÃO',project(40,-24,3),'','#e9dbba');}
    if(zoom<.16||closed)tag('CD HORIZONTE',project(0,70.5,14),'40.000 m²','#f2d287','cd');
