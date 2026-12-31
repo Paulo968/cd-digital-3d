@@ -2,7 +2,7 @@ import {bounds,towns,plot,access,roads,river,parks,halfRiver,visibleRoads,widthO
 import {terrainChunk,treeCandidates,createTreeAtlas} from './terrain.js';
 const land=document.querySelector('#land'),water=document.querySelector('#water'),g=land.getContext('2d',{alpha:false}),wg=water.getContext('2d'),labels=document.querySelector('#labels'),root=document.querySelector('#world');
 const atlas=createTreeAtlas(), tiles=new Map(), vegetation=new Map();let cam,w=0,h=0,queued=false,animate=true,draws=0,lastRender=0,activeView='region',lastRect;
-const LIMIT=512,VLIMIT=768,PIXEL=1.40;
+const LIMIT=768,VLIMIT=768,PIXEL=1.40;
 function cache(map,k,make,max){if(map.has(k)){let v=map.get(k);map.delete(k);map.set(k,v);return v}let v=make();map.set(k,v);if(map.size>max)map.delete(map.keys().next().value);return v}
 const screen=(x,y)=>{const [u,v]=project(x,y);return [(u-cam.u)*cam.scale+w/2,(v-cam.v)*cam.scale+h/2]};
 function path(points,close=false){g.beginPath();for(let i=0;i<points.length;i++){const [x,y]=points[i];i?g.lineTo(x,y):g.moveTo(x,y)}if(close)g.closePath()}
@@ -44,8 +44,8 @@ function render(){queued=false;const start=performance.now();g.setTransform(1,0,
  for(const {t,sx,sy} of trees){const dw=t.size*cam.scale,dh=dw*38/32;g.globalAlpha=Math.min(1,dw*dw*.55);g.drawImage(atlas[t.variant],Math.round(sx-dw*.5),Math.round(sy-dh*32/38),Math.max(1,Math.round(dw)),Math.max(1,Math.round(dh)))}g.globalAlpha=1;
  drawLabels();drawWater(performance.now());draws++;lastRender=performance.now()-start;
 }
-function label(text,x,y,kind=''){const [a,b]=screen(x,y);if(a<20||a>w-20||b<77||b>h-42)return;const node=document.createElement('span');node.className='place '+kind;node.textContent=text;node.style.left=(a/w*100)+'%';node.style.top=(b/h*100)+'%';labels.append(node)}
-function drawLabels(){labels.replaceChildren();if(cam.scale<.42){label('CERES',...towns.Ceres);label('RIALMA',...towns.Rialma);label('RIO DAS ALMAS',460,170,'river')}label('CD HORIZONTE · 40.000 m²',plot.x,plot.y,'cd');const m=cam.scale>.8?20:cam.scale>.3?50:cam.scale>.1?100:500;document.querySelector('#scale').textContent=m+' m · '+(cam.scale*PIXEL).toFixed(2)+' px/m'}
+function label(text,x,y,kind=''){const [a,b]=screen(x,y);if(a<20||a>w-20||b<77||b>h-42)return;const node=document.createElement('span');node.className='place '+kind;node.textContent=text;node.style.top=(b/h*100)+'%';labels.append(node);const half=(node.offsetWidth+10)/(2*PIXEL);node.style.left=(clamp(a,half,w-half)/w*100)+'%'}
+function drawLabels(){labels.replaceChildren();if(cam.scale<.42){label('CERES',...towns.Ceres);label('RIALMA',...towns.Rialma);label('RIO DAS ALMAS',460,170,'river')}label('CD HORIZONTE · 40.000 m²',plot.x,plot.y,'cd');const m=[5,10,20,50,100,200,500,1000,2000].find(v=>v*cam.scale*PIXEL>=35)||2000;const el=document.querySelector('#scale');el.textContent=m+' m';el.style.setProperty('--bar',Math.round(m*cam.scale*PIXEL)+'px')}
 function drawWater(t){wg.clearRect(0,0,w,h);if(!animate||cam.scale<.055)return;wg.fillStyle='#bce0c7';for(const a of glints){const phase=(t/3600+a.phase)%1;if(phase>.55)continue;const [x,y]=screen(a.x,a.y);if(x<0||x>w||y<0||y>h)continue;wg.globalAlpha=Math.sin(phase/.55*Math.PI)*.48;wg.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(a.size*cam.scale)),1)}wg.globalAlpha=1}
 function request(){if(!queued){queued=true;requestAnimationFrame(render)}}
 function cameraClamp(){const maxSpan=Math.max(w,h)/16000;cam.scale=clamp(cam.scale,Math.max(.022,maxSpan),3);const [x,y]=unproject(cam.u,cam.v);[cam.u,cam.v]=project(clamp(x,bounds[0]-2300,bounds[2]+2300),clamp(y,bounds[1]-2300,bounds[3]+2300))}
