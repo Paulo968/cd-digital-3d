@@ -3,14 +3,16 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {warehouse} from './warehouse.js';
 import {buildDistrict} from './district.js';
+import {buildCampus} from './campus.js';
+import {CAMPUS_SECTORS,CAMPUS_BOUNDS} from './campus-layout.js';
 import {collider,contacts as detectContacts,spatialIndex,permitted,intersects,settleOn} from './physics.js';
 import {articulate,act,grip,handPosition} from './actors.js';
 import {STAGE,FORK,track,loading,slotWorld,ease,walkTrack,turn} from './motion.js';
 import {createState,step,snapshot,activeOrder,activeVolume,volumeAt,markDivergence,recheck,LABELS} from './network.js';
 import {SKUS} from './engine.js';
 import {inboundAt,MANIFEST} from './inbound.js';
-const $=id=>document.getElementById(id),mobile=matchMedia('(max-width:640px)').matches;let state=createState(),running=false,speed=1,ready=false,follow=false,last=0,frame=0,lastUI=0,world,district,renderer,cam,controls,fork,truck,crew={},wheels=[],truckWheels=[],stockCart,forkCarriage,truckCargo=[],truckDoors,tripVehicles=[],stockPackage,lastPhase='',cameraTarget=new T.Vector3(),cameraPosition=new T.Vector3(),transition=false,previousFork=null,collisionHit=null,wheelAngle=0,physicalIndex,physicalBodies=[],physicalHits=[],carrier=null;
-const scene=new T.Scene();scene.background=new T.Color('#b7c9c3');scene.fog=new T.Fog('#b7c9c3',170,330);
+const $=id=>document.getElementById(id),mobile=matchMedia('(max-width:640px)').matches;let state=createState(),running=false,speed=1,ready=false,follow=false,last=0,frame=0,lastUI=0,world,district,campus,renderer,cam,controls,fork,truck,crew={},wheels=[],truckWheels=[],stockCart,forkCarriage,truckCargo=[],truckDoors,tripVehicles=[],stockPackage,lastPhase='',cameraTarget=new T.Vector3(),cameraPosition=new T.Vector3(),transition=false,previousFork=null,collisionHit=null,wheelAngle=0,physicalIndex,physicalBodies=[],physicalHits=[],carrier=null;
+const scene=new T.Scene();scene.background=new T.Color('#b7c9c3');scene.fog=new T.Fog('#b7c9c3',550,1080);
 const set=(id,v)=>{if($(id).textContent!==String(v))$(id).textContent=v;};
 const clock=t=>[Math.floor(t/3600+6)%24,Math.floor(t/60)%60,Math.floor(t)%60].map(x=>String(x).padStart(2,'0')).join(':');
 function worker(name,x,z,yaw){const source=crew[name];if(!source)return;source.base.set(x,0,z);source.yaw=yaw;act(source,[x,z],yaw,'idle',0)}
@@ -185,12 +187,32 @@ function updateUI(){
  const sig=JSON.stringify([state.reserve,state.pick]);if($('stockRows').dataset.sig!==sig){$('stockRows').dataset.sig=sig;$('stockRows').replaceChildren(...SKUS.map(k=>{const tr=document.createElement('tr');for(const x of [k,state.reserve[k],state.pick[k]]){const td=document.createElement('td');td.textContent=x;tr.append(td);}return tr;}))}
  const ev=state.events.map(e=>e.t+e.text).join('|');if($('events').dataset.sig!==ev){$('events').dataset.sig=ev;$('events').replaceChildren(...state.events.map(e=>{const li=document.createElement('li');li.textContent=clock(e.t)+' · '+e.text;return li}))}
 }
-const sectorPoints={industrial:[-20,0,-75],shops:[20,0,-75],neighborhood:[-20,0,-102],park:[13.5,0,-110],road:[11,0,-34],receiving:[-25,0,-5],reserve:[-25,1,2],picking:[-3,1,-4.5],shipping:[11,0,-4],returns:[25,0,-3],packing:[25,0,2],staging:[17,0,18],supplies:[-25,1,19],maintenance:[-13,0,19],office:[-2,0,18]};
+const sectorPoints={...CAMPUS_SECTORS,industrial:[-20,0,-75],shops:[20,0,-75],neighborhood:[-20,0,-102],park:[13.5,0,-110],road:[11,0,-34],receiving:[-25,0,-5],reserve:[-25,1,2],picking:[-3,1,-4.5],shipping:[11,0,-4],returns:[25,0,-3],packing:[25,0,2],staging:[17,0,18],supplies:[-25,1,19],maintenance:[-13,0,19],office:[-2,0,18]};
 const focusPoints={road:[11,0,-34],queue:[0,0,0],replenish:[-5.5,.7,-1],pick:[-1.2,1,-4.8],belt:[1.4,.7,-1],feed:[-1.6,.7,-1],transport:[1.4,.7,-1],receive:[4.4,1,-1],wait:[3.5,1,-.52],conference:[4.4,1,-3.3],blocked:[4.4,1,-3.3],consolidate:[8.3,.6,1],staging:[8.5,.5,-1.8],load:[11,.8,-4.7],depart:[11,.5,-9],arrive:[11,.5,-9],done:[0,0,0]};
-function view(point,wide=false,instant=false){cameraTarget.set(...point);const offset=wide?(mobile?[124,100,25]:[36,46,55]):(mobile?[7,11,15]:[9,8,11]);cameraPosition.copy(cameraTarget).add(new T.Vector3(...offset));transition=!instant;if(instant){cam.position.copy(cameraPosition);controls.target.copy(cameraTarget);controls.update();}}
-const districtCentre=new T.Vector3(0,0,-95);let districtMode=false;
-function viewDistrict(){districtMode=true;$('cityToggle').textContent='CD';$('cityToggle').setAttribute('aria-label','Voltar ao CD');cameraTarget.set(0,0,-95);cameraPosition.copy(cameraTarget).add(new T.Vector3(...(mobile?[165,135,18]:[54,67,65])));transition=true;}
-function goCD(){districtMode=false;$('cityToggle').textContent='Cidade';$('cityToggle').setAttribute('aria-label','Explorar cidade');view([0,0,6],true);}
+const districtCentre=new T.Vector3(0,0,-95);let districtMode=false,mode='inside';
+function setMode(next){
+ mode=next;districtMode=next==='city';campus?.setExterior(next!=='inside');
+ for(const [id,v] of [['cityToggle','city'],['exterior','yard'],['inside','inside']])$(id).setAttribute('aria-pressed',String(next===v));
+}
+function finishView(instant){transition=!instant;if(instant){cam.position.copy(cameraPosition);controls.target.copy(cameraTarget);controls.update();}}
+function overview(exterior=false,instant=false){
+ const b=CAMPUS_BOUNDS,aspect=cam.aspect;cameraTarget.set(0,2,(b.z0+b.z1)/2);
+ const dir=new T.Vector3(...(aspect<.8?[.99,1.40,exterior?-.37:.32]:[.55,1.0,exterior?-.82:.82])).normalize();
+ const right=new T.Vector3(0,1,0).cross(dir).normalize(),up=dir.clone().cross(right);
+ const tanY=Math.tan(T.MathUtils.degToRad(cam.fov/2))*.82,tanX=tanY*aspect;
+ let distance=0;for(const x of [b.x0,b.x1])for(const y of [b.y0,b.y1])for(const z of [b.z0,b.z1]){
+  const v=new T.Vector3(x,y,z).sub(cameraTarget),depth=v.dot(dir);
+  distance=Math.max(distance,depth+Math.abs(v.dot(right))/tanX,depth+Math.abs(v.dot(up))/tanY);
+ }
+ cameraPosition.copy(cameraTarget).addScaledVector(dir,distance+5);finishView(instant);
+}
+function view(point,wide=false,instant=false){if(wide){setMode('inside');overview(false,instant);return}
+ cameraTarget.set(...point);const offset=mobile?[9,12,17]:[12,10,15];cameraPosition.copy(cameraTarget).add(new T.Vector3(...offset));finishView(instant);
+}
+function viewDistrict(){setMode('city');cameraTarget.set(0,0,-95);cameraPosition.copy(cameraTarget).add(new T.Vector3(...(mobile?[165,135,18]:[54,67,65])));transition=true;}
+function goCD(){setMode('inside');overview();}
+function goYard(){setMode('yard');overview(true);}
+function stopFollow(){follow=false;$('focus').setAttribute('aria-pressed','false');}
 function resize(){if(!renderer)return;renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 // Validate intermediate positions, not just rendered frames. No ledger transition
 // is committed if a collider would penetrate an unrelated solid.
@@ -206,16 +228,16 @@ function advancePhysics(dt){
  }
 }
 function loop(now){frame=requestAnimationFrame(loop);const dt=Math.min(.085,Math.max(0,(now-(last||now))/1000));last=now;if(running)advancePhysics(dt*speed);
- if(state.phase!==lastPhase){if(follow)view(focusPoints[state.phase],state.phase==='done');lastPhase=state.phase;updateUI()}
+ if(state.phase!==lastPhase){if(follow){setMode('inside');view(focusPoints[state.phase],state.phase==='done')};lastPhase=state.phase;updateUI()}
  if(now-lastUI>150){updateUI();lastUI=now}
- if(transition){const blend=1-Math.exp(-dt*5);cam.position.lerp(cameraPosition,blend);controls.target.lerp(cameraTarget,blend);if(cam.position.distanceTo(cameraPosition)<.07)transition=false;}controls.update();district.root.visible=Math.min(cam.position.distanceTo(districtCentre),controls.target.distanceTo(districtCentre))<100;renderer.render(scene,cam)}
+ if(transition){const blend=1-Math.exp(-dt*5);cam.position.lerp(cameraPosition,blend);controls.target.lerp(cameraTarget,blend);if(cam.position.distanceTo(cameraPosition)<.07)transition=false;}controls.update();district.root.visible=districtMode||controls.target.distanceTo(districtCentre)<60;campus.setDetail(cam.position.distanceTo(controls.target));renderer.render(scene,cam)}
 
 function err(message){cancelAnimationFrame(frame);ready=false;running=false;const l=$('loading');l.hidden=false;l.replaceChildren();const h=document.createElement('strong');h.textContent='Não foi possível abrir o CD 3D';const p=document.createElement('small');p.textContent=message;const b=document.createElement('button');b.textContent='Tentar novamente';b.onclick=()=>location.reload();l.append(h,p,b)}
 async function init(){try{
  renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.6:1.8));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.13;renderer.shadowMap.enabled=!mobile;renderer.shadowMap.type=T.PCFSoftShadowMap;$('scene').append(renderer.domElement);renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();err('A aceleração gráfica foi interrompida.');});
- cam=new T.PerspectiveCamera(43,innerWidth/innerHeight,.1,370);controls=new OrbitControls(cam,renderer.domElement);controls.enableDamping=true;controls.minDistance=2.3;controls.maxDistance=240;controls.maxPolarAngle=Math.PI*.483;controls.addEventListener('start',()=>{transition=false;follow=false;$('focus').setAttribute('aria-pressed','false')});resize();view([0,0,6],true,true);window.addEventListener('resize',resize);
+ cam=new T.PerspectiveCamera(43,innerWidth/innerHeight,.1,1200);controls=new OrbitControls(cam,renderer.domElement);controls.enableDamping=true;controls.minDistance=2.3;controls.maxDistance=950;controls.maxPolarAngle=Math.PI*.483;controls.addEventListener('start',()=>{transition=false;follow=false;$('focus').setAttribute('aria-pressed','false')});resize();overview(false,true);window.addEventListener('resize',resize);
  scene.add(new T.HemisphereLight(0xf7fbff,0x8a9c86,2.2));const sun=new T.DirectionalLight(0xffecd2,2.5);sun.position.set(16,22,15);sun.castShadow=!mobile;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:90});sun.shadow.normalBias=.025;sun.shadow.bias=-.0004;scene.add(sun);const fill=new T.DirectionalLight(0xa8d5e7,.5);fill.position.set(-12,8,-5);scene.add(fill);
- world=warehouse(scene,renderer);world.parcels={picking:world.active,inbound:world.inboundCarton};for(const key of ['conveyor','conference','replenishment']){const parcel=world.active.clone(true);world.g.add(parcel);world.parcels[key]=parcel;}district=buildDistrict(scene,world.surfaces);physicalIndex=spatialIndex([...world.solids,...district.solids]);
+ world=warehouse(scene,renderer);campus=buildCampus(scene,world.surfaces);world.parcels={picking:world.active,inbound:world.inboundCarton};for(const key of ['conveyor','conference','replenishment']){const parcel=world.active.clone(true);world.g.add(parcel);world.parcels[key]=parcel;}district=buildDistrict(scene,world.surfaces);physicalIndex=spatialIndex([...world.solids,...campus.solids,...district.solids]);
  const res=await fetch('./assets/equipamentos.glb.gz');if(!res.ok||!res.body)throw Error('Falha ao carregar equipamentos.');const data=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const gltf=await new GLTFLoader().parseAsync(data,'');scene.add(gltf.scene);const find=prefix=>gltf.scene.children.find(o=>o.name.startsWith(prefix));
  fork=find('Empilhadeira');truck=find('Caminhão')||find('Caminho');if(!fork||!truck)throw Error('Equipamentos indisponíveis.');
  const source=find('Separador');const extra=source.clone(true);scene.add(extra);crew.replen=articulate(extra);
@@ -243,8 +265,8 @@ async function init(){try{
  for(const x of [-.32,0,.32])for(const z of [-.30,.30])part(.09,.13,.11,x,.065,z,wood);for(let i=0;i<5;i++)part(.76,.08,.12,0,.175,-.32+i*.16,wood);
  const pkg=world.active.clone(true);pkg.scale.setScalar(.93);pkg.position.set(0,.215,0);stockCart.add(pkg);stockPackage=pkg;
 
- scene.traverse(o=>{if(o.isMesh){o.castShadow=!mobile;o.receiveShadow=!mobile}});district.root.traverse(o=>{if(o.isMesh)o.castShadow=false});
- district.root.visible=false;ready=true;$('loading').hidden=true;updateScene();updateUI();renderer.render(scene,cam);window.cdDiagnostics={snapshot:()=>({...snapshot(state),ready,running,speed,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,actors:Object.keys(crew),follow,collisionHit,physicalHits,physicsBodies:physicalBodies.length,fork:fork.position.toArray(),pallet:world.stage.position.toArray(),carriage:forkCarriage.position.y}),layout:world.expansion,district:district.stats,inbound:()=>inboundAt(state.t)};frame=requestAnimationFrame(loop);
+ scene.traverse(o=>{if(o.isMesh){o.castShadow=!mobile;o.receiveShadow=!mobile}});district.root.traverse(o=>{if(o.isMesh)o.castShadow=false});campus.root.traverse(o=>{if(o.isMesh)o.castShadow=false});
+ district.root.visible=false;campus.setDetail(cam.position.distanceTo(controls.target));ready=true;$('loading').hidden=true;updateScene();updateUI();renderer.render(scene,cam);window.cdDiagnostics={snapshot:()=>({...snapshot(state),ready,running,speed,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,actors:Object.keys(crew),follow,collisionHit,physicalHits,physicsBodies:physicalBodies.length,fork:fork.position.toArray(),pallet:world.stage.position.toArray(),carriage:forkCarriage.position.y}),layout:campus.stats,core:world.expansion,viewMode:()=>mode,district:district.stats,inbound:()=>inboundAt(state.t)};frame=requestAnimationFrame(loop);
  }catch(e){console.error(e);err(e.message)}}
-$('sector').onchange=()=>{const value=$('sector').value,target=sectorPoints[value];if(!ready||(!target&&value!=='district'))return;follow=false;$('focus').setAttribute('aria-pressed','false');if(value==='district')viewDistrict();else{districtMode=target[2]<-50;$('cityToggle').textContent=districtMode?'CD':'Cidade';$('cityToggle').setAttribute('aria-label',districtMode?'Voltar ao CD':'Explorar cidade');view(target);}$('drawer').hidden=true;$('summary').setAttribute('aria-expanded','false');$('sector').value='';};
-$('summary').onclick=()=>{$('drawer').hidden=!$('drawer').hidden;$('summary').setAttribute('aria-expanded',String(!$('drawer').hidden))};$('close').onclick=()=>{$('drawer').hidden=true;$('summary').setAttribute('aria-expanded','false')};$('play').onclick=()=>{running=!running;updateUI()};$('speed').onclick=()=>{speed=speed===4?1:speed*2;set('speed',speed+'×')};$('reset').onclick=()=>{state=createState();running=false;lastPhase='';previousFork=null;wheelAngle=0;collisionHit=null;updateScene();updateUI()};$('home').onclick=()=>{if(!ready)return;follow=false;$('focus').setAttribute('aria-pressed','false');goCD()};$('cityToggle').onclick=()=>{if(!ready)return;follow=false;$('focus').setAttribute('aria-pressed','false');districtMode?goCD():viewDistrict()};$('focus').onclick=()=>{if(!ready)return;follow=!follow;$('focus').setAttribute('aria-pressed',String(follow));if(follow)view(focusPoints[state.phase],state.phase==='done')};$('divergence').onclick=()=>{markDivergence(state);updateScene();updateUI()};$('recheck').onclick=()=>{if(recheck(state)){running=true;updateScene();updateUI()}};$('fullscreen').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.()};document.addEventListener('visibilitychange',()=>{if(document.hidden)running=false;last=0});init();
+$('sector').onchange=()=>{const value=$('sector').value,target=sectorPoints[value];if(!ready||(!target&&value!=='district'))return;follow=false;$('focus').setAttribute('aria-pressed','false');if(value==='district')viewDistrict();else if(value==='aerial')goCD();else if(value==='yard')goYard();else{setMode(target[2]<-50?'city':'inside');view(target);}$('drawer').hidden=true;$('summary').setAttribute('aria-expanded','false');$('sector').value='';};
+$('summary').onclick=()=>{$('drawer').hidden=!$('drawer').hidden;$('summary').setAttribute('aria-expanded',String(!$('drawer').hidden))};$('close').onclick=()=>{$('drawer').hidden=true;$('summary').setAttribute('aria-expanded','false')};$('play').onclick=()=>{running=!running;updateUI()};$('speed').onclick=()=>{speed=speed===4?1:speed*2;set('speed',speed+'×')};$('reset').onclick=()=>{state=createState();running=false;lastPhase='';previousFork=null;wheelAngle=0;collisionHit=null;updateScene();updateUI()};$('home').onclick=()=>{if(!ready)return;follow=false;$('focus').setAttribute('aria-pressed','false');goCD()};$('cityToggle').onclick=()=>{if(!ready)return;stopFollow();viewDistrict()};$('exterior').onclick=()=>{if(!ready)return;stopFollow();goYard()};$('inside').onclick=()=>{if(!ready)return;stopFollow();goCD()};$('focus').onclick=()=>{if(!ready)return;follow=!follow;$('focus').setAttribute('aria-pressed',String(follow));if(follow){setMode('inside');view(focusPoints[state.phase],state.phase==='done')}};$('divergence').onclick=()=>{markDivergence(state);updateScene();updateUI()};$('recheck').onclick=()=>{if(recheck(state)){running=true;updateScene();updateUI()}};$('fullscreen').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.()};document.addEventListener('visibilitychange',()=>{if(document.hidden)running=false;last=0});init();

@@ -71,7 +71,8 @@ export function warehouse(scene,renderer){
   sign(label,x,3.68,-9.02,2.4,.44);
  }
  for(const [x,w] of [[-33.1,1.8],[-28,2.5],[-22,2.5],[-16.9,1.8],[17.1,1.8],[23.5,3.4],[30.7,6.2]])box('#d6dfdb',x,2.7,-9.35,w,5.4,.22,'wall');
- for(const x of [-33.85,33.85]){box('#d6dfdb',x,2.7,7.5,.24,5.4,33.7,'wall');box('#386073',x+(x<0?.15:-.15),.45,7.5,.12,.9,33.5);for(let z=-7;z<=21;z+=7)box('#5b7480',x+(x<0?.20:-.20),2.7,z,.35,5.4,.35,'metal');}
+ // Old exterior wings become open interior partitions.
+ for(const x of [-33.85,33.85]){for(let z=-7;z<=21;z+=7)box('#5b7480',x+(x<0?.20:-.20),2.7,z,.35,5.4,.35,'metal');}
  // Grid and safety lanes (paint only).
  for(let x=-32;x<=32;x+=4){box('#aeb4ad',x,.004,17,.016,.009,14.8);if(Math.abs(x)>16)box('#aeb4ad',x,.004,0,.016,.009,18.7);}
  for(let z=11;z<25;z+=4)box('#aeb4ad',0,.005,z,67.6,.009,.016);
