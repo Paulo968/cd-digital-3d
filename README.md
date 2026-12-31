@@ -183,3 +183,9 @@ Efeito miniatura alternável com centro nítido e periferia suavizada, níveis d
 [Explorar cenário](https://paulo968.github.io/cd-digital-3d/horizonte/?v=7) · [WMS e validação](docs/horizonte-v7.md) · [Checklist V7–V10](docs/horizonte-roadmap.md)
 
 Onda de 30 ordens simultâneas em seis células, 6 SKUs e 18 lotes (6 bloqueados), alocação FEFO/urgência, conferência independente, reabastecimento da reserva local e painel WMS. Resultado de teste: 90 caixas liberadas no buffer, 36 no picking e 18 em quarentena, total 144; 30 reposições; 81 testes aprovados. Entregas multiordem e integração com reserva aérea ainda pendentes.
+
+## Horizonte — V8 a V10: supervisor, rede logística e cidade viva
+
+[Explorar Horizonte V10](https://paulo968.github.io/cd-digital-3d/horizonte/?v=10) · [Documentação técnica](docs/horizonte-v8-v10.md) · [Checklist](docs/horizonte-roadmap.md)
+
+Gestão da operação com prioridades, pausas por célula, divergência/recontagem e comparação teórica Flow Rack 2.0. Seis mercados recebem pedidos conferidos pela mesma rede viária, com vendas, retorno do caminhão e reposição por estoque baixo. 36 moradores com residência e rota comercial, ciclo de dia/noite, luzes e ambiente sonoro opcional. 86 testes automatizados.

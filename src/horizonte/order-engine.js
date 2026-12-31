@@ -34,14 +34,14 @@ export function createWave(){
   const id='HZ-'+String(100+n++).padStart(3,'0');
   orders.push({id,sku:t.sku,qty:batch,arrival:round*14+t.i*1.8,priority:round===1||round===3?'urgente':'normal',status:'fila',lot:null,cell:null,assignedAt:null,checkedAt:null,checkedQty:0,stagedAt:null});
  }
- return {time:0,cells,orders,events:[],finished:false};
+ return {time:0,cells,orders,events:[],finished:false,supervisor:{pausedCells:[],holds:[],audit:[],threshold:3,auto:true}};
 }
 const log=(s,type,cell,order,lot)=>{s.events.push({time:s.time,type,cell:cell.id,order:order?.id??null,lot:lot?.id??null});if(s.events.length>200)s.events.shift()};
 const compareLot=(a,b)=>a.expiry.localeCompare(b.expiry)||a.id.localeCompare(b.id);
 export function availableLot(cell,location,day=date(0)){return cell.lots.filter(l=>l.quality==='livre'&&l.expiry>=day&&l[location]>=batch).sort(compareLot)[0]??null}
 const chooseOrder=(s,c)=>s.orders.filter(o=>o.sku===c.sku&&o.status==='fila'&&o.arrival<=s.time+eps).sort((a,b)=>Number(b.priority==='urgente')-Number(a.priority==='urgente')||a.arrival-b.arrival||a.id.localeCompare(b.id))[0];
 function assign(s,c,t){
- if(c.active||c.completed.length>=MAX_STAGE)return;
+ if(c.active||c.completed.length>=MAX_STAGE||!s.supervisor.auto||s.supervisor.pausedCells.includes(c.id))return;
  const order=chooseOrder(s,c);if(!order)return;
  const lot=availableLot(c,'pick');if(!lot)return;
  lot.pick-=batch;lot.reserved+=batch;order.lot=lot.id;order.cell=c.id;order.status='reservado';order.assignedAt=s.time;
@@ -54,11 +54,11 @@ function process(s,c,t,dt){
  a.elapsed=Math.min(t.job.duration,a.elapsed+dt);
  if(a.phase===0&&a.elapsed+eps>=t.pickAt){l.reserved-=batch;l.picking+=batch;o.status='separando';a.phase=1;log(s,'Retirada física',c,o,l)}
  if(t.flow&&a.phase===1&&a.elapsed+eps>=t.checkAt){o.status='conferindo';a.phase=2;log(s,'Conferência independente',c,o,l)}
- if(a.phase<3&&a.elapsed+eps>=t.outAt){l.picking-=batch;l.staged+=batch;o.status=t.flow?'liberado':'conferindo caixas';o.checkedAt=t.flow?s.time:null;o.checkedQty=t.flow?t.job.cargo.qty:0;o.stagedAt=s.time;c.completed.push(o.id);a.phase=3;log(s,t.flow?'Liberado no buffer':'Separado no buffer · conferir',c,o,l);
+ if(a.phase<3&&a.elapsed+eps>=t.outAt){l.picking-=batch;l.staged+=batch;o.status=t.flow?(s.supervisor.holds.includes(o.id)?'divergência':'liberado'):'conferindo caixas';o.checkedAt=t.flow?s.time:null;o.checkedQty=t.flow?(s.supervisor.holds.includes(o.id)?t.job.cargo.qty-1:t.job.cargo.qty):0;o.stagedAt=s.time;c.completed.push(o.id);a.phase=3;log(s,t.flow?(o.status==='divergência'?'Divergência de conferência':'Liberado no buffer'):'Separado no buffer · conferir',c,o,l);
   // Trigger only after a real removal. Keep stock finite and quarantine unavailable.
-  if(c.lots.reduce((n,x)=>n+x.pick,0)<=3){const r=availableLot(c,'reserve');if(r){a.refill=r.id;log(s,'Reabastecimento solicitado',c,o,r)}}
+  if(c.lots.reduce((n,x)=>n+x.pick,0)<=s.supervisor.threshold){const r=availableLot(c,'reserve');if(r){a.refill=r.id;log(s,'Reabastecimento solicitado',c,o,r)}}
  }
- if(!t.flow&&a.phase===3&&a.elapsed+eps>=t.outAt+3){o.checkedQty=t.job.cargo.qty;o.checkedAt=s.time;o.status='liberado';a.phase=4;log(s,'Conferência de caixas · liberado',c,o,l)}
+ if(!t.flow&&a.phase===3&&a.elapsed+eps>=t.outAt+3){o.checkedQty=s.supervisor.holds.includes(o.id)?t.job.cargo.qty-1:t.job.cargo.qty;o.checkedAt=s.time;o.status=o.checkedQty===o.qty?'liberado':'divergência';a.phase=4;log(s,o.status==='liberado'?'Conferência de caixas · liberado':'Divergência de conferência',c,o,l)}
  if(a.refill&&!a.refillStarted&&a.elapsed+eps>=t.refillFrom){const r=c.lots.find(x=>x.id===a.refill);r.reserve-=batch;r.replenishing+=batch;a.refillStarted=true;log(s,'Coleta da reserva local',c,o,r)}
  if(a.refillStarted&&!a.refillFinished&&a.elapsed+eps>=t.refillTo){const r=c.lots.find(x=>x.id===a.refill);r.replenishing-=batch;r.pick+=batch;a.refillFinished=true;c.replenishments++;log(s,'Reposição confirmada',c,o,r)}
  if(a.elapsed+eps>=t.job.duration)c.active=null;
@@ -73,13 +73,13 @@ export function advanceWave(s,dt){
  return s;
 }
 export function waveSnapshot(s){
- const stock={pick:0,reserve:0,reserved:0,picking:0,staged:0,replenishing:0,quarantine:0,total:0};
- for(const c of s.cells)for(const l of c.lots){stock.total+=l.initial;if(l.quality!=='livre'){stock.quarantine+=l.reserve;continue}for(const p of ['pick','reserve','reserved','picking','staged','replenishing'])stock[p]+=l[p]}
- return {time:s.time,finished:s.finished,stock,queued:s.orders.filter(o=>o.status==='fila'&&o.arrival<=s.time).length,planned:s.orders.filter(o=>o.status==='fila'&&o.arrival>s.time).length,active:s.orders.filter(o=>['reservado','separando','conferindo','conferindo caixas'].includes(o.status)).length,checked:s.orders.filter(o=>o.status==='liberado').length,waiting:s.orders.filter(o=>o.status==='conferindo caixas').length,replenishments:s.cells.reduce((n,c)=>n+c.replenishments,0),orders:s.orders.map(o=>({...o})),cells:s.cells.map(c=>({id:c.id,sku:c.sku,lots:copy(c.lots),active:c.active?.order??null,output:c.completed.length})),events:s.events.slice(-10)};
+ const stock={pick:0,reserve:0,reserved:0,picking:0,staged:0,replenishing:0,quarantine:0,total:0,cart:0,truck:0,market:0,sold:0};
+ for(const c of s.cells)for(const l of c.lots){stock.total+=l.initial;if(l.quality!=='livre'){stock.quarantine+=l.reserve;continue}for(const p of ['pick','reserve','reserved','picking','staged','replenishing','cart','truck','market','sold'])stock[p]+=l[p]||0}
+ return {time:s.time,finished:s.finished,stock,queued:s.orders.filter(o=>o.status==='fila'&&o.arrival<=s.time).length,planned:s.orders.filter(o=>o.status==='fila'&&o.arrival>s.time).length,active:s.orders.filter(o=>['reservado','separando','conferindo','conferindo caixas'].includes(o.status)).length,checked:s.orders.filter(o=>['liberado','carregando','carregado','em trânsito','entregue'].includes(o.status)).length,waiting:s.orders.filter(o=>o.status==='conferindo caixas').length,replenishments:s.cells.reduce((n,c)=>n+c.replenishments,0),orders:s.orders.map(o=>({...o})),cells:s.cells.map(c=>({id:c.id,sku:c.sku,lots:copy(c.lots),active:c.active?.order??null,output:c.completed.length})),events:s.events.slice(-10)};
 }
 const hand=a=>({x:a.x+Math.cos(a.a)*.46,y:a.y+Math.sin(a.a)*.46,z:1.03,a:a.a});
 const resolve=(p,actors)=>p.type==='hand'?hand(actors[p.id]):p.p;
-const outputPose=(t,i)=>({...t.output,x:t.output.x+(i%2-.5)*.44,y:t.output.y+Math.floor(i%4/2)*.40,z:t.output.z+Math.floor(i/4)*.56});
+export const outputPose=(t,i)=>({...t.output,x:t.output.x+(i%2-.5)*.44,y:t.output.y+Math.floor(i%4/2)*.40,z:t.output.z+Math.floor(i/4)*.56});
 function physicalCell(t,c,s){
  const a=c.active,time=a?.elapsed??0,actors=copy(t.job.initial),objects=[];let active=null,f=0,support=t.job.cargo.initial;
  for(const step of t.job.steps){if(step.start>time||!a)break;const p=Math.min(1,(time-step.start)/(step.end-step.start));
@@ -91,7 +91,7 @@ function physicalCell(t,c,s){
  for(const actor of Object.values(actors)){actor.time=active?.id===actor.id&&active.action==='move'?s.time:0;actor.working=active?.id===actor.id&&active.action==='work';objects.push(actor)}
  // Finished order cartons remain at their physical output stack, never return to the shelf.
  if(c.completed.length)objects.push({...t.output,z:0,kind:'pallet',layer:'cargo',indoor:true,id:c.id+'-output-pallet'});
- for(let i=0;i<c.completed.length;i++)objects.push({...outputPose(t,i),kind:'cartons',layer:'cargo',indoor:true,id:c.completed[i],checked:s.orders.find(o=>o.id===c.completed[i]).status==='liberado'});
+ for(let i=0;i<c.completed.length;i++)if(!['carregando','carregado','em trânsito','entregue'].includes(s.orders.find(o=>o.id===c.completed[i]).status))objects.push({...outputPose(t,i),kind:'cartons',layer:'cargo',indoor:true,id:c.completed[i],checked:s.orders.find(o=>o.id===c.completed[i]).status==='liberado'});
  const cargo=(p,id,checked=false)=>objects.push({...p,id,kind:'cartons',layer:'cargo',indoor:true,checked});
  // Display the accessible reserve only while a replacement is available.
  if(availableLot(c,'reserve')&&!(a?.refill&&time>=t.returnStart&&time<t.refillFrom))cargo(t.reserve,c.id+'-reserve');
