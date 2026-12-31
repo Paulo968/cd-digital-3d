@@ -1,26 +1,26 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#142d31"><title>Horizonte Pixel · Laboratório logístico</title><link rel="stylesheet" href="./pixel.css?v=1"></head>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#142d31"><title>Horizonte Pixel · Laboratório logístico</title><link rel="stylesheet" href="./pixel.css?v=2"></head>
 <body>
 <div class="app">
  <header class="top">
- <div class="identity"><div class="mark">H</div><div><h1>Horizonte <span>Pixel</span></h1><div class="sub">CENTRO DE DISTRIBUIÇÃO · PILOTO ISOMÉTRICO</div></div></div>
+ <div class="identity"><div class="mark">H</div><div><h1>Horizonte <span>Pixel</span></h1><div class="sub">CD + CIDADE · SIMULAÇÃO ISOMÉTRICA</div></div></div>
  <div class="topstats"><div><span>Paletes armazenados</span><strong id="stored">0/3</strong></div><div><span>Volumes conferidos</span><strong id="checked">0/12</strong></div><div><span>Turno simulado</span><strong id="clock">06:00:00</strong></div></div>
  <a class="old" href="../">Versão 3D ↗</a><button id="panelToggle" aria-expanded="true">Operação</button>
  </header>
  <main class="main">
  <section class="world" id="world">
   <canvas id="canvas" aria-label="Centro de distribuição isométrico animado"></canvas>
-  <div class="worldtop"><div class="indicator"><span id="lamp"></span><span id="status">Turno ativo</span></div><div class="sectors" aria-label="Explorar setores"><button data-view="overview" class="active">Visão geral</button><button data-view="receiving">Recebimento</button><button data-view="storage">Rua O-01</button><button data-view="picking">Separação</button></div></div>
-  <div class="worldbottom"><div class="nav"><button id="zoomOut" aria-label="Diminuir zoom">−</button><button id="zoomIn" aria-label="Aumentar zoom">+</button><button id="center" aria-label="Centralizar visão geral">⌂</button><button id="labels" aria-pressed="true" aria-label="Mostrar etiquetas">ABC</button></div><div class="turn"><button id="play">Ⅱ Pausar</button><button id="speed" aria-label="Alterar velocidade">4×</button><button id="reset" aria-label="Reiniciar turno">↻</button></div><div class="hint">Arraste para explorar · role para ampliar</div></div>
+  <div class="worldtop"><div class="indicator"><span id="lamp"></span><span id="status">Turno ativo</span></div><div class="sectors" aria-label="Explorar setores"><button data-view="overview" class="active">CD</button><button data-view="city">Ceres–Rialma</button><button data-view="receiving">Recebimento</button><button data-view="storage">Rua O-01</button><button data-view="picking">Separação</button></div></div>
+  <div id="geoCredit" class="geo-credit" hidden>Geografia: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · ODbL · CD e edifícios ilustrativos</div><div class="worldbottom"><div class="nav"><button id="zoomOut" aria-label="Diminuir zoom">−</button><button id="zoomIn" aria-label="Aumentar zoom">+</button><button id="center" aria-label="Centralizar visão geral">⌂</button><button id="labels" aria-pressed="true" aria-label="Mostrar etiquetas">ABC</button></div><div class="turn"><button id="play">Ⅱ Pausar</button><button id="speed" aria-label="Alterar velocidade">4×</button><button id="reset" aria-label="Reiniciar turno">↻</button></div><div class="hint">Arraste para explorar · role para ampliar</div></div>
   <div id="error" hidden></div>
  </section>
  <aside id="panel">
   <div class="panelheading"><div><h2>Operação ao vivo</h2><p>Recebimento e expedição em paralelo</p></div><span class="dot"></span></div>
   <section class="pallets"><h3>ARMAZENAGEM <span id="progress">0/3</span></h3><div class="progress"><i id="progressBar"></i></div><div id="palletRows"></div></section>
-  <section class="team"><h3>EQUIPE <span>5 colaboradores</span></h3><div id="teamRows"></div></section>
+  <section class="physics"><h3>MOVIMENTAÇÃO <span id="physicsStatus">Rota livre</span></h3><div class="stockgrid"><div><span>Encaixes dos garfos</span><b id="attachments">0</b></div><div><span>Depósitos validados</span><b id="placements">0</b></div><div><span>Rotas planejadas</span><b id="routesCount">0</b></div><div><span>Paradas por colisão</span><b id="stops">0</b></div></div><div class="physics-actions"><button id="routes" aria-pressed="true">Rotas</button><button id="barrier" aria-pressed="false">Interditar área</button></div><small id="physicsNote">As rotas desviam dos obstáculos e os paletes acompanham os garfos.</small></section><section class="team"><h3>EQUIPE <span>5 colaboradores</span></h3><div id="teamRows"></div></section>
   <section class="detail" id="detail" hidden><h3>ACOMPANHAMENTO</h3><div id="workerDetails"></div><button id="follow">Acompanhar na câmera</button></section>
   <section class="stock"><h3>ESTOQUE E PEDIDOS</h3><div class="stockgrid"><div><span>Separados</span><b id="picked">0/12</b></div><div><span>Carregados</span><b id="shipped">0/12</b></div></div><small>Manifesto de paletes independente do picking.</small></section>
-  <footer>Piloto demonstrativo · rotas programadas</footer>
+  <footer>Piloto demonstrativo · rotas A* e encaixe físico de paletes</footer>
  </aside>
  </main>
-</div><script src="./pixel.js?v=1" defer></script></body></html>
+</div><script src="./pixel.js?v=2" defer></script></body></html>

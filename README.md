@@ -70,3 +70,15 @@ A estética é procedural original, rasterizada em Canvas: racks, paletes, veíc
 ![Retrátil elevando um palete na rua O-01](docs/pixel-piloto-storage.webp)
 
 [Registro em tela de celular](docs/pixel-piloto-mobile.webp).
+
+### Horizonte Pixel — 0.2: operação física e Ceres–Rialma
+
+O piloto passa a ter seu próprio motor de recebimento e armazenagem (`pixel-operations.js`): ordens dependem de conferência, disponibilidade da área de transferência e posição física da carga. A transpaleteira e a retrátil executam rotas A* com envelopes e checagem orientada de colisões, incluindo os garfos e a carga; movimentos são subdivididos em incrementos de no máximo 3,5 cm equivalentes. A coleta só acontece com garfos e palete alinhados; o palete acompanha a transformação da máquina e só é depositado quando o piso ou endereço designado está alinhado. São três paletes distintos e seis coletas/seis depósitos (transferência e armazenagem). Uma barreira interativa permite testar o desvio de rota. A separação e a conferência conservam o motor paralelo já validado, com caixas visualmente vinculadas às mãos, bancadas e esteira. Ainda não há corpo rígido universal, colisão anatômica de mãos ou física individual de todas as caixas.
+
+A vista **Ceres–Rialma** é baseada em geografia aberta real, com ruas, Rio das Almas, travessias e BR-153. Casas, vegetação e o CD são arte original procedural, não um levantamento de todos os imóveis. Dez veículos circulam por uma rota geográfica com duas faixas e retornos contínuos. O acesso do CD é fictício, clicável para retornar à operação. A camada urbana possui cache de rasterização e movimento separado da geometria estática. A rota urbana é de ambientação; não está ainda vinculada à entrega real de cada DT. Consulte [fonte, limites e licença](docs/geo-source.md). O piloto continua na área operacional de 2.714 m²; a versão 3D de 40.000 m² permanece intacta.
+
+**Registro da versão executada:**
+
+![Ceres e Rialma com o Rio das Almas](docs/pixel-02-city.webp)
+
+![Recebimento físico e armazenagem](docs/pixel-02-physics.webp)
