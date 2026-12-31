@@ -108,3 +108,23 @@ A expansão é cenográfica e ficcional: não representa o cadastro completo das
 ![O CD integrado à paisagem](docs/pixel-04-distrito.webp)
 
 [Terreno após deslocar a câmera](docs/pixel-04-pan.webp).
+
+### Horizonte Pixel — 0.5: cidade logística integrada
+
+A antiga vista regional independente foi substituída por uma única cena geográfica navegável. **Cidade**, **CD 40.000 m²**, **Ceres**, **Rialma**, **Recebimento**, **Armazenagem**, **Separação**, as etiquetas de comércio e **Seguir carga** são posições de câmera no mesmo mundo, com projeção isométrica única, coordenadas em metros e um relógio comum. O CD fictício de 250 × 160 m (40.000 m²) ocupa o terreno ilustrativo já identificado na camada OSM. O piloto físico de 2.714 m² permanece no interior. A cobertura pode ser fechada ou aberta; a expansão contém 661 módulos de racks cenográficos, 49 docas desenhadas, áreas de reserva, picking, transferência, expedição e corredores. A reserva regional usa posições de piso derivadas do seu estoque efetivo (convenção ilustrativa de 12 volumes/palete), e as cargas adicionais usam doca própria. A malha estrutural e as posições de rack não são um projeto de engenharia para construção.
+
+A arte procedural original usa 10.060 edificações ilustrativas, 3.509 árvores, cobertura vegetal de ruído suave sem um retângulo de recorte visível, 52 circuitos de deslocamento viário local, 216 pedestres em caminhos demarcados (36 nos mercados e 180 nas calçadas); 1.130 trechos de via provêm da extração OSM e 3.642 nós são alcançáveis a partir do acesso fictício do CD. Os objetos são redesenhados em níveis de detalhe conforme a escala; o buffer de cenário tem margem para o deslocamento da câmera sem recriar a cena em todos os quadros. Não se trata da reprodução exata de cada imóvel, nome de comércio ou localização comercial real. O cenário continua além dos limites dos dados como paisagem, não como vias reais inventadas.
+
+**Rede logística persistente:** seis mercados fictícios com saldos, venda simulada, demanda não atendida, pedidos de reposição e recebimento independente. As DTs 071 e 072 são originadas no motor de picking existente; novas DTs consomem reserva regional. A frota percorre rotas calculadas no grafo OSM (Dijkstra), com acesso/estacionamento fictícios, carregamento, chegada, descarga antes da entrada no estoque, espera e retorno. Fornecedores trazem volume de reposição à reserva. Viagens em ondas de até quatro cargas evitam conflito entre fluxos nos acessos e carros locais seguem corredores separados. A lógica conserva volumes: reserva + estoque em loja + vendas + carga em trânsito + manifestos em fila = estoque inicial + entradas de fornecedores + manifestos do piloto. Não há automação de SAP ou dados operacionais reais da Coty. O tempo é acelerado para demonstração.
+
+O tráfego viário utiliza testes de envelopes orientados a cada incremento de até 1,1 m, com distância entre veículos e espera; não implementa sinalização real, restrições de vias, simulação completa de cruzamentos ou física rígida de veículos. A física original de encaixe de garfos, colisões e rotas A* continua validada no piloto, enquanto os operadores da expansão, carregamento adicional e descarga são animações representativas vinculadas às fases dos pedidos. A arquitetura de rotas, agentes e demanda foi pesquisada na documentação pública do [Eclipse SUMO](https://sumo.dlr.de/docs/SUMO_at_a_Glance.html), sem incorporar o simulador nem copiar jogos ou assets externos.
+
+**Validação do cenário padrão:** 44 testes automatizados, incluindo uma hora simulada com 18 entregas concluídas, 540 volumes recebidos de fornecedores, 845 vendidos, os seis mercados abastecidos, balanço conciliado e amostragem de envelopes de veículos sem sobreposição. O fluxo foi exercitado em Chromium desktop e dispositivo móvel emulado, com cobertura, deslocamento, zoom, seleção do mercado, acompanhamento de cargas e detalhes de armazenagem. Os resultados não representam desempenho de hardware real ou capacidade de uma instalação.
+
+![Cidade e rota logística na mesma cena](docs/pixel-05-cidade.webp)
+
+![CD de 40.000 metros quadrados em corte aberto](docs/pixel-05-cd.webp)
+
+![DT 071 chegando ao mercado e descarregando](docs/pixel-05-mercado.webp)
+
+[CD com cobertura fechada](docs/pixel-05-telhado.webp) · [Piloto físico de armazenagem](docs/pixel-05-piloto.webp).

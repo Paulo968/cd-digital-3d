@@ -3,6 +3,8 @@
 import {PUTAWAY_MANIFEST as MANIFEST} from './putaway-layout.js';
 import {createWorldArt} from './pixel-world.js';
 import {createDistrictArt} from './pixel-district.js';
+import {createRegionalArt} from './regional-art.js';
+import {MARKETS,GEO_TOWNS,nearbyBuildings,nearbySegments,RIVER} from './regional-layout.js';
 import {LIVE_RACKS,FLOOR_STACKS,RECEIVING_STACKS,POSTS} from './pixel-layout.js';
 export const ISO=15, RISE=16;
 const CENTER_X=-42,CENTER_Z=12;
@@ -329,4 +331,106 @@ export function createPixelArt(canvas){
   ctx.setTransform(1,0,0,1,0,0);
  }
  return{render,stats:terrain.stats};
+}
+
+// V0.5: one regional camera, one projection, one operating warehouse inside the cities.
+export function createIntegratedArt(canvas){
+ const main=canvas.getContext('2d',{alpha:false}),base=document.createElement('canvas'),cache=new Map();
+ const region=createRegionalArt({project,unproject,ground,mark,box,at,poly,line,tree,label,color,ctx:()=>ctx,building:district.building,car:district.parkedCar,person:district.person,truck,carton,pallet});
+ const pilotEntries=staticEntries.filter(e=>e.x>=-65&&e.x<=-19&&e.z>=-10&&e.z<=50.2);
+ let key='',baseInfo=null,lastRender=0,lastX=0,lastY=0,lastZoom=0,lastClosed=null;const PAD=92;
+ function render(frame,camera,selected,showLabels=true){
+  const W=canvas.width,H=canvas.height,{x,y,zoom}=camera,viewport={left:(-W/2-x)/zoom,top:(-H/2-y)/zoom,right:(W/2-x)/zoom,bottom:(H/2-y)/zoom},closed=frame.roof||zoom<.027;
+  const k=[W,H,x.toFixed(1),y.toFixed(1),zoom.toFixed(5),closed].join('|');
+  if(!baseInfo||base.width!==W+PAD*2||base.height!==H+PAD*2||Math.abs(lastZoom-zoom)>1e-8||lastClosed!==closed||Math.abs(lastX-x)>PAD-2||Math.abs(lastY-y)>PAD-2){
+   if(base.width!==W+PAD*2||base.height!==H+PAD*2){base.width=W+PAD*2;base.height=H+PAD*2;}ctx=base.getContext('2d',{alpha:false});ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#78975f';ctx.fillRect(0,0,base.width,base.height);ctx.imageSmoothingEnabled=false;
+   ctx.setTransform(zoom,0,0,zoom,W/2+PAD+x,H/2+PAD+y);
+   baseInfo=region.renderStatic({left:viewport.left-PAD/zoom,top:viewport.top-PAD/zoom,right:viewport.right+PAD/zoom,bottom:viewport.bottom+PAD/zoom},zoom,closed);
+   if(baseInfo.campus){if(!closed)floor();region.campusObjects(baseInfo.rect,zoom,closed);}
+   lastX=x;lastY=y;lastZoom=zoom;lastClosed=closed;key=k;
+  }
+  ctx=main;ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(base,-PAD+x-lastX,-PAD+y-lastY);ctx.setTransform(zoom,0,0,zoom,W/2+x,H/2+y);
+  const rect=baseInfo.rect,visible=(xx,zz,pad=12)=>region.inside([xx,zz],rect,pad);
+  region.water(frame,rect,zoom);
+  const currentTrip=frame.region.trucks.find(v=>v.id===frame.followId)||frame.region.trucks.find(v=>v.phase==='outbound');
+  if(currentTrip&&frame.showRoutes&&zoom<.085&&currentTrip.routePoints?.length>1){ctx.save();ctx.beginPath();for(const [i,p] of currentTrip.routePoints.entries()){const [u,v]=project(...p,.07);i?ctx.lineTo(u,v):ctx.moveTo(u,v)}ctx.strokeStyle='#eab34bb3';ctx.lineWidth=1.5/zoom;ctx.setLineDash([4/zoom,4/zoom]);ctx.stroke();ctx.restore();}
+  const dynamic=[];
+
+  for(const v of frame.region.vehicles)if(visible(v.x,v.z,15))dynamic.push(entry(v.x,v.z,()=>region.vehicle(v,zoom)));
+  if(zoom>.08)for(const [i,v] of frame.region.pedestrians.entries())if(visible(v.x,v.z,5))dynamic.push(entry(v.x,v.z,()=>district.person({...v,seed:i},frame.t)));
+  // Bulk loading and market unloading are tied to the inventory job phase.
+  // These are illustrative handlers; the original pilot keeps the validated physical solver.
+  for(const job of frame.region.trucks){
+   if(zoom<.11||!job.pose||!visible(job.pose.x,job.pose.z,25))continue;
+   if(job.phase==='loading'||job.phase==='supply-unload'){
+    const outbound=job.phase==='loading',duration=outbound?10:18,p=Math.max(0,Math.min(1,1-(job.until-frame.t)/duration));
+    const x=outbound?35:-60,z=outbound?-12-p*10:-22+p*10,yaw=outbound?Math.PI:0,v={x,z,yaw,lift:.12,offset:1.30,carrying:true};
+    dynamic.push(entry(x,z,()=>{machine(v,frame.t,false);const [px,pz]=local(v,0,v.offset);pallet(px,pz,.12,true,2)}));
+   }
+   if(job.phase==='unloading'){
+    const m=MARKETS.find(q=>q.id===job.market);if(m){const dx=m.x-m.front[0],dz=m.z-m.front[1],len=Math.hypot(dx,dz)||1,f=1-(job.until-frame.t)/14,t=Math.max(0,Math.min(1,f)),u=2.3+6*t,x=m.front[0]+dx/len*u,z=m.front[1]+dz/len*u,yaw=Math.atan2(dx,dz);
+     dynamic.push(entry(x,z,()=>{worker({x,z,yaw,walking:true,carrying:true},frame.t,0,'#d6a45b');const [px,pz]=local({x,z,yaw},0,.43);carton(px,pz,.87,.46,.42,.42,2)}));}
+   }
+  }
+  if(!closed&&baseInfo.campus&&zoom>.065){
+   // The bulk reserve has actual volume-backed floor positions (12 volumes per illustrative pallet).
+   const units=Math.ceil(frame.region.reserve/12);for(let i=0;i<Math.min(30,units);i++){const x=94+(i%6)*4.8,z=2+Math.floor(i/6)*4.5,qty=Math.min(12,Math.max(0,frame.region.reserve-i*12));if(!visible(x,z,5))continue;dynamic.push(entry(x,z,()=>{if(zoom>.30)pallet(x,z,0,qty>5,i);else{box(x-.56,z-.55,0,1.12,1.1,.14,C.wood);box(x-.55,z-.55,.14,1.10,1.1,.25+qty*.075,C.card)}}))}
+  }
+  if(!closed&&baseInfo.campus&&zoom>.11){
+   // Non-cargo support crew walk only along dedicated cross-aisles of the expanded plan.
+   for(let i=0;i<12;i++){const z=i<6?58.3:104.4,lo=-111+(i%6)*36,phase=(frame.t*.72+i*3)%24,x=lo+(phase<12?phase:24-phase);if(visible(x,z,5))dynamic.push(entry(x,z,()=>worker({x,z,yaw:phase<12?Math.PI/2:-Math.PI/2,walking:true},frame.t,0,i%3?'#508d88':'#bf8753')));}
+  }
+  // Active operation, actual pallet attachment and rack slots, in the SAME coordinates as the campus.
+  if(!closed&&baseInfo.campus){
+   if(frame.showRoutes&&frame.inbound.routes){for(const route of frame.inbound.routes){if(route.points.length<2)continue;ctx.setLineDash([5,5]);for(let i=1;i<route.points.length;i++)line(project(...route.points[i-1],.035),project(...route.points[i],.035),route.id==='rider'?'#df9237':'#327eae',2.4);ctx.setLineDash([]);}}
+   if(frame.inbound.obstacle){const {x,z}=frame.inbound.obstacle;dynamic.push(entry(x,z,()=>{for(const dx of [-.53,.53]){box(x+dx-.18,z-.18,0,.36,.36,.12,C.dark);box(x+dx-.09,z-.09,.12,.18,.18,1.05,C.orange);}box(x-.64,z-.09,.7,1.28,.18,.23,C.yellow);label('INTERDITADO',x,z,1.48,10);}));}
+   for(const p of frame.inbound.pallets)if(!p.stored){const [x,y,z]=p.position;dynamic.push(entry(x,z,()=>pallet(x,z,y,true,0)));}
+   const stagedCount=Math.min(12,frame.n.checked-frame.n.loaded);
+   for(let i=0;i<stagedCount;i++){const x=-32+Math.floor(i/3)*3,z=-4.2;dynamic.push(entry(x,z,()=>carton(x+(i%3-1)*.32,z,.14,.3,.48,.44,i%3)));}
+   for(const a of frame.actors)dynamic.push(entry(a.x,a.z,()=>{if(a.id==='rider'||a.id==='reach')machine(a,frame.pilotTime,a.id==='reach');else{shadow(a.x-.24,a.z-.21,.48,.43);worker(a,frame.pilotTime,0,a.color);}},a.x+a.z-.03));
+   for(const p of [frame.parcelA,frame.parcelB])if(p){const [x,y,z]=p.position;dynamic.push(entry(x,z,()=>carton(x,z,y,.5,.46,.42,1)));}
+   if(frame.truck.visible&&frame.region.legacy<2)dynamic.push(entry(frame.truck.x,frame.truck.z,()=>truck(frame.truck,C.blue)));
+   for(const [i,e] of pilotEntries.entries())if(visible(e.x,e.z,16))dynamic.push({...e,cacheId:i});
+  }
+  for(const e of dynamic.filter(e=>visible(e.x,e.z,16)).sort((a,b)=>b.depth-a.depth)){
+   if(e.rack){const has=e.live&&frame.inbound.pallets.find(p=>p.id===e.live.id)?.stored,k=e.cacheId+':'+!!has;
+    if(!cache.has(k))cache.set(k,cacheEntry(e,frame));const sp=cache.get(k);ctx.drawImage(sp.canvas,sp.x,sp.y);
+   }else e.draw(frame);
+  }
+  // Street-side foreground buildings occlude vehicles at close range.
+  if(zoom>=.12){
+   const seen=new Set();
+   for(const v of frame.region.vehicles)if(visible(v.x,v.z,30)){
+    for(const b of nearbyBuildings({x0:v.x-27,x1:v.x+27,z0:v.z-27,z1:v.z+27}))if(!seen.has(b)&&b.x+b.z<v.x+v.z&&Math.abs(b.x-v.x)<22&&Math.abs(b.z-v.z)<22){seen.add(b);district.building({...b,x:b.x-b.w/2,z:b.z-b.d/2,name:''},b.seed||0)}
+   }
+  }
+  if(showLabels&&zoom>.17&&baseInfo.campus&&!closed){
+   label('RECEBIMENTO',-53,-.4,0,11);label('PULMÃO O-01',-47.5,18.5,0,10);label('SEPARAÇÃO',-31.7,11.5,0,11);label('CONFERÊNCIA',-24,11.5,0,11);label('EXPEDIÇÃO',-27.7,-.2,0,11);
+   for(const a of frame.actors)if(visible(a.x,a.z)){const h=a.id==='reach'?Math.max(2.5,a.lift+1.2):a.id==='rider'?2.2:1.9;pill(a.name,a.x,a.z,h+.55,selected===a.id);}
+   for(const p of frame.inbound.pallets)if(!p.stored){const [x,y,z]=p.position;if(visible(x,z))pill(p.id,x,z,y+1.58);}
+  }
+  ctx.setTransform(1,0,0,1,0,0);
+  // Screen-sized placenames are legible on mobile at every zoom. No second map.
+  const hits=[];const tag=(text,p,sub='',ink='#d9ecd3',id=null)=>{
+   const u=W/2+x+p[0]*zoom,v=H/2+y+p[1]*zoom;if(u<0||v<64||u>W||v>H-60)return;
+   ctx.font='700 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';const w=Math.max(ctx.measureText(text).width+(sub?12:12),id==='cd'?102:40),height=sub?32:19;
+   let xx=Math.max(w/2+3,Math.min(W-w/2-3,u)),yy=v-13;
+   if(hits.some(b=>Math.abs(b.x-xx)<(b.w+w)/2+4&&Math.abs(b.y-yy)<(b.h+height)/2+3)){if(id!=='cd')return;yy-=30;}
+   ctx.fillStyle='#17373eea';ctx.fillRect(Math.round(xx-w/2),Math.round(yy-height/2),Math.ceil(w),height);
+   ctx.fillStyle=ink;ctx.fillText(text,Math.round(xx),Math.round(yy-(sub?6:0)));
+   if(sub){ctx.font='600 9px system-ui';ctx.fillStyle='#d4dfce';ctx.fillText(sub,Math.round(xx),Math.round(yy+8));}hits.push({id,x:xx,y:yy,w,h:height});
+  };
+  if(showLabels){
+   if(zoom<.045)for(const [n,p] of Object.entries(GEO_TOWNS))tag(n.toUpperCase(),project(...p,35),'','#d7e8c7',n.toLowerCase());
+   if(!closed&&zoom>=.055){tag('RESERVA',project(107,13,3),frame.region.reserve+' volumes','#d9ebc9');tag('ARMAZENAGEM',project(-3,95,9),'','#d9ebc9');tag('EXPEDIÇÃO',project(40,-24,3),'','#e9dbba');}
+   if(zoom<.16||closed)tag('CD HORIZONTE',project(0,70.5,14),'40.000 m²','#f2d287','cd');
+   for(const m of MARKETS){const stock=frame.region.markets.find(q=>q.id===m.id)?.stock??0;
+    if(zoom>.014)tag(m.name,project(m.x,m.z,9),zoom>.045?stock+' volumes':'','#d5efd2',m.id);
+    else{const p=project(m.x,m.z,5),u=W/2+x+p[0]*zoom,v=H/2+y+p[1]*zoom;if(u>0&&u<W&&v>65&&v<H-60){ctx.fillStyle='#203b3f';ctx.fillRect(u-4,v-4,8,8);ctx.fillStyle=stock<=12?'#eab36d':'#d3ebba';ctx.fillRect(u-2,v-2,4,4);hits.push({id:m.id,x:u,y:v,w:12,h:12})}}}
+   for(const v of frame.region.vehicles.filter(v=>v.type==='truck')){if(zoom>.025||v.id===currentTrip?.id)tag(v.id,project(v.x,v.z,4.5),'','#f7d291',v.id);
+    else{const p=project(v.x,v.z,3),u=W/2+x+p[0]*zoom,vv=H/2+y+p[1]*zoom;if(u>0&&u<W&&vv>65&&vv<H-60){ctx.fillStyle='#274349';ctx.fillRect(u-4,vv-3,8,6);ctx.fillStyle='#f5d080';ctx.fillRect(u-2,vv-1,4,2)}}}
+  }
+  lastRender++;return hits;
+ }
+ return {render,stats:()=>({...region.stats,drawn:baseInfo?.count||0,rendered:lastRender}),region};
 }

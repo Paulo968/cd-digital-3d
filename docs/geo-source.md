@@ -17,3 +17,7 @@ python scripts/extract-ceres-rialma.py /caminho/map.xml
 npm test
 npm run build
 ```
+
+## Uso na versão 0.5
+
+A mesma base OSM e projeção local foram conservadas; a vista regional agora é a única cena principal. O CD fictício de 250 × 160 m é instalado no ponto ilustrativo já documentado, com acesso próprio desenhado até o nó viário existente. Os seis mercados digitais são fictícios, localizados em lotes ilustrativos fora da via, com entrada própria, e não correspondem a empresas ou endereços reais. O grafo conserva os segmentos e travessias disponíveis na extração e usa vias bidirecionais simplificadas; não é um roteador para dirigir. Não há imagens do Google Earth, e a malha geográfica não foi ampliada além da extração anterior. A paisagem procedural não pretende indicar ocupação real fora da área mapeada.

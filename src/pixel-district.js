@@ -322,5 +322,5 @@ export function createDistrictArt(api){
   for(let i=0;i<100;i++){const x=-77+rnd(i,9)*142,z=-52.6+rnd(i,11)*13.8; if(RIVER.bridges.some(([a,b])=>x>a-.4&&x<b+.4))continue;rect(x+Math.sin(t*.28+i)*.34,z,.28+rnd(i,20)*1.05,.045,'rgba(183,233,221,'+(.2+.23*(1+Math.sin(t*.8+i))/2)+')',.02);}
  }
  function labels(outer=false){label('BAIRRO · RIALMA',30,19,15,18);label('BAIRRO · CERES',-23,-75,9.5,18);label('RIO DAS ALMAS',-13,-46,0,14);if(outer)for(const p of WORLD_NEIGHBORHOODS)label(p.name,p.x,p.z,6,18);}
- return {base,overlay,staticObjects,moving,ripples,labels};
+ return {base,overlay,staticObjects,moving,ripples,labels,building,parkedCar,person};
 }
