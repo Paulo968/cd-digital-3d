@@ -1,11 +1,13 @@
 // Original procedural 2D isometric artwork. All positions and palettes are original.
 // Pixelated canvas sprites, no WebGL and no remote asset requests.
 import {PUTAWAY_MANIFEST as MANIFEST} from './putaway-layout.js';
+import {createWorldArt} from './pixel-world.js';
 import {createDistrictArt} from './pixel-district.js';
 import {LIVE_RACKS,FLOOR_STACKS,RECEIVING_STACKS,POSTS} from './pixel-layout.js';
 export const ISO=15, RISE=16;
 const CENTER_X=-42,CENTER_Z=12;
 export function project(x,z,y=0){return [(x-CENTER_X-z+CENTER_Z)*ISO,-(x-CENTER_X+z-CENTER_Z)*ISO/2-y*RISE];}
+export function unproject(u,v){const d=u/ISO+ CENTER_X-CENTER_Z,s=-2*v/ISO+ CENTER_X+CENTER_Z;return[(s+d)/2,(s-d)/2];}
 const color=(top,left,right)=>({top,left,right});
 const C={
  concrete:color('#b2b9b3','#838e88','#949f99'), foundation:color('#aeb8ae','#6d8180','#82928e'),
@@ -139,15 +141,15 @@ function truck(v,accent=C.blue){
  p(-1.22,-4.9,1.86,.06,1.03,.58,C.glass);p(1.22,-4.9,1.86,.06,1.03,.58,C.glass);p(0,-5.95,.89,2.42,.15,.28,C.steel);
  for(const a of [-.85,.85])p(a,-6.04,1.13,.46,.08,.19,C.yellow);
 }
-function tree(x,z,seed){
- shadow(x-1.1,z-1.0,2.5,2.4,.22);box(x-.15,z-.15,0,.30,.3,2.0,C.wood);
- const [u,v]=project(x,z,2.65),colors=['#294d37','#395f3c','#4c7a40','#649347','#7aab51','#96b861'];
+function tree(x,z,seed,scale=1){
+ shadow(x-1.1*scale,z-1.0*scale,2.5*scale,2.4*scale,.22);box(x-.15*scale,z-.15*scale,0,.30*scale,.3*scale,2.0*scale,C.wood);
+ const [u,v]=project(x,z,2.65*scale),colors=['#294d37','#395f3c','#4c7a40','#649347','#7aab51','#96b861'];
  // Rasterized foliage: overlapping irregular pixel crowns, dappled from the upper right.
  for(const [dx,dy,rx,ry] of [[-11,5,15,15],[11,4,15,14],[-7,-10,16,16],[7,-12,15,16],[1,11,17,13]]){
   for(let yy=-ry;yy<=ry;yy+=3)for(let xx=-rx;xx<=rx;xx+=3){
    const r=(xx/rx)**2+(yy/ry)**2;if(r>1+rand(seed+xx,yy)*.12)continue;
    const l=Math.min(5,Math.max(0,Math.floor(2.7-yy*.12+xx*.035+rand(seed+xx*11,yy*7)*1.6-(r>.82?1:0))));
-   ctx.fillStyle=colors[l];ctx.fillRect(Math.round(u+dx+xx),Math.round(v+dy+yy),3,3);
+   ctx.fillStyle=colors[l];ctx.fillRect(Math.round(u+(dx+xx)*scale),Math.round(v+(dy+yy)*scale),Math.ceil(3*scale),Math.ceil(3*scale));
   }
  }
 }
@@ -174,8 +176,7 @@ function frontDock(x){box(x-1.80,-9.15,0,3.6,.27,3.5,C.dark,true);box(x-1.58,-9.
 }
 const bounds={x:-75,z:-45,w:69,d:103};
 function floor(){
- ground(bounds.x,bounds.z,bounds.w,bounds.d,'#71915b');
- for(let i=0;i<630;i++){const xx=bounds.x+rand(i,41)*bounds.w,zz=bounds.z+rand(i,42)*bounds.d;if(xx>-66&&xx<-18&&zz>-10&&zz<51)continue;const f=rand(i,43);ground(xx,zz,.14+f*.36,.15+f*.27,i%3?'#76965d':'#60814f');}
+ // Terrain layer continues under the property. Only actual built surfaces are painted.
  ground(-18,9,9.7,32,'#7c8981');ground(-17.5,9.6,.42,30,'#9eaea0');
  for(let z=10;z<38;z+=3.8){mark(-13.0,z,4.1,.075,'#d2dabe');}
  ground(-75,50.9,69,2.4,'#738478');
@@ -259,12 +260,13 @@ function warehouseShell(){
 }
 const MAP_W=4700,MAP_H=2900,OX=1450,OY=1560;
 const district=createDistrictArt({project,ground,mark,box,at,poly,line,shadow,tree,label,entry,color,truck,ctx:()=>ctx});
+const terrain=createWorldArt({project,unproject,ground,poly,line,tree,entry,box,color,ctx:()=>ctx});
 function spriteBounds(bounds){
  const [x,z,w,d,h]=bounds,p=[[x,z],[x+w,z],[x+w,z+d],[x,z+d]].flatMap(([a,b])=>[project(a,b),project(a,b,h)]);
  return {left:Math.floor(Math.min(...p.map(q=>q[0])))-18,right:Math.ceil(Math.max(...p.map(q=>q[0])))+18,top:Math.floor(Math.min(...p.map(q=>q[1])))-35,bottom:Math.ceil(Math.max(...p.map(q=>q[1])))+15};
 }
 function urbanSprite(e){const b=spriteBounds(e.bounds),c=document.createElement('canvas');c.width=b.right-b.left;c.height=b.bottom-b.top;const old=ctx;ctx=c.getContext('2d');ctx.translate(-b.left,-b.top);e.draw();ctx=old;return {canvas:c,x:b.left,y:b.top,...b};}
-const urbanEntries=district.staticObjects.map((e,i)=>({...e,urbanId:i,screen:spriteBounds(e.bounds)}));
+const urbanEntries=[...district.staticObjects,...terrain.groundEntries].map((e,i)=>({...e,urbanId:i,screen:spriteBounds(e.bounds)}));
 function cacheCanvas(paint){const c=document.createElement('canvas');c.width=MAP_W;c.height=MAP_H;const prev=ctx;ctx=c.getContext('2d');ctx.translate(OX,OY);paint();ctx=prev;return c;}
 function cacheEntry(e,frame){
  // Crop around an object rather than allocating a map-sized sprite per rack.
@@ -275,14 +277,21 @@ function cacheEntry(e,frame){
 export function createPixelArt(canvas){
  const main=canvas.getContext('2d',{alpha:false});main.imageSmoothingEnabled=false;
  const shellEntry={...entry(-42,20.5,warehouseShell),bounds:[-65.5,-9.5,47,60,12],urbanId:'shell'};shellEntry.screen=spriteBounds(shellEntry.bounds);
- const map=cacheCanvas(()=>{district.base();floor();district.overlay();}),cache=new Map(),urbanCache=new Map();ctx=main;
+ const map=cacheCanvas(()=>{district.base();floor();district.overlay();}),cache=new Map(),urbanCache=new Map(),groundBuffer=document.createElement('canvas');let groundKey='';ctx=main;
  function render(frame,camera,selected,showLabels=true){
   ctx=main;const W=canvas.width,H=canvas.height;
-  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#648558';ctx.fillRect(0,0,W,H);ctx.imageSmoothingEnabled=false;
-  const {x,y,zoom}=camera;ctx.setTransform(zoom,0,0,zoom,W/2+x,H/2+y);ctx.drawImage(map,-OX,-OY);
-  // Animate the continuous river shared by the town and warehouse.
-  district.ripples(frame.cityTime??frame.t);
-  const viewport={left:(-W/2-x)/zoom,top:(-H/2-y)/zoom,right:(W/2-x)/zoom,bottom:(H/2-y)/zoom};
+  const {x,y,zoom}=camera,viewport={left:(-W/2-x)/zoom,top:(-H/2-y)/zoom,right:(W/2-x)/zoom,bottom:(H/2-y)/zoom};
+  // The terrain and paved ground are rasterized only when the camera changes.
+  // Trucks, workers, water ripples and labels remain live every frame.
+  const key=[W,H,x.toFixed(1),y.toFixed(1),zoom.toFixed(4)].join('|');
+  if(key!==groundKey){
+   if(groundBuffer.width!==W||groundBuffer.height!==H){groundBuffer.width=W;groundBuffer.height=H;}
+   ctx=groundBuffer.getContext('2d',{alpha:false});ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#77995c';ctx.fillRect(0,0,W,H);ctx.imageSmoothingEnabled=false;
+   ctx.setTransform(zoom,0,0,zoom,W/2+x,H/2+y);terrain.render(viewport,zoom,0);ctx.drawImage(map,-OX,-OY);groundKey=key;
+  }
+  ctx=main;ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(groundBuffer,0,0);
+  ctx.setTransform(zoom,0,0,zoom,W/2+x,H/2+y);
+  terrain.ripples(viewport,frame.cityTime??frame.t);district.ripples(frame.cityTime??frame.t);
   const visible=b=>!b||(b.right>=viewport.left&&b.left<=viewport.right&&b.bottom>=viewport.top&&b.top<=viewport.bottom);
   // True depth sorting in ground coordinates; stored pallets become part of their specific rack.
   if(frame.showRoutes&&frame.inbound.routes){for(const route of frame.inbound.routes){if(route.points.length<2)continue;ctx.setLineDash([5,5]);for(let i=1;i<route.points.length;i++)line(project(...route.points[i-1],.035),project(...route.points[i],.035),route.id==='rider'?'#df9237':'#327eae',2.4);ctx.setLineDash([]);}}
@@ -298,9 +307,9 @@ export function createPixelArt(canvas){
   // City cars, pedestrians and DT deliveries share the SAME depth sort.
   for(const e of district.moving(frame))if(visible(spriteBounds(e.bounds)))dynamic.push(e);
   const insideCd=e=>e.x>=-65.5&&e.x<=-18.5&&e.z>=-9.5&&e.z<=50.6;
-  const all=[...staticEntries.map((e,i)=>({...e,cacheId:i})).filter(e=>!frame.roof||!insideCd(e)),...urbanEntries.filter(e=>visible(e.screen)),...(frame.roof&&visible(shellEntry.screen)?[shellEntry]:[]),...dynamic.filter(e=>!frame.roof||!insideCd(e))].sort((a,b)=>b.depth-a.depth);
+  const all=[...staticEntries.map((e,i)=>({...e,cacheId:i})).filter(e=>!frame.roof||!insideCd(e)),...urbanEntries.filter(e=>visible(e.screen)&&(!e.fringeTree||zoom>=.25)),...(frame.roof&&visible(shellEntry.screen)?[shellEntry]:[]),...dynamic.filter(e=>!frame.roof||!insideCd(e))].sort((a,b)=>b.depth-a.depth);
   for(const e of all){
-   if(e.urbanId!==undefined){if(!urbanCache.has(e.urbanId))urbanCache.set(e.urbanId,urbanSprite(e));const sp=urbanCache.get(e.urbanId);ctx.drawImage(sp.canvas,sp.x,sp.y);}
+   if(e.urbanId!==undefined){if(!urbanCache.has(e.urbanId)){urbanCache.set(e.urbanId,urbanSprite(e));while(urbanCache.size>300)urbanCache.delete(urbanCache.keys().next().value);}const sp=urbanCache.get(e.urbanId);urbanCache.delete(e.urbanId);urbanCache.set(e.urbanId,sp);ctx.drawImage(sp.canvas,sp.x,sp.y);}
    else if(e.cacheId!==undefined){
     // Trees, trucks and long walls use direct drawing: their dimensions vary too much for a tiny sprite.
     if(!e.rack){e.draw(frame);continue;}
@@ -309,7 +318,7 @@ export function createPixelArt(canvas){
    }else e.draw(frame);
   }
   if(showLabels){
-   if(frame.districtLabels){district.labels();label('CD HORIZONTE',-43,43,11.5,19);}
+   if(frame.districtLabels){district.labels(frame.worldLabels);label('CD HORIZONTE',-43,43,11.5,19);}
    if(!frame.roof){label('RECEBIMENTO',-53,-.4,0,11);label('PULMÃO O-01',-47.5,18.5,0,10);
    label('SEPARAÇÃO',-31.7,11.5,0,11);label('CONFERÊNCIA',-24,11.5,0,11);
    label('EXPEDIÇÃO',-27.7,-.2,0,11);
@@ -319,5 +328,5 @@ export function createPixelArt(canvas){
   }
   ctx.setTransform(1,0,0,1,0,0);
  }
- return{render};
+ return{render,stats:terrain.stats};
 }

@@ -96,3 +96,15 @@ A arte original é procedural em Canvas: 20 edificações com diferentes usos, f
 ![Centro comercial de Rialma, maquete estilizada](docs/pixel-03-rialma.webp)
 
 [Margem de Ceres](docs/pixel-03-ceres.webp) · [Detalhe do CD](docs/pixel-03-cd.webp).
+
+### Horizonte Pixel — 0.4: mundo contínuo
+
+O CD e os bairros iniciais são um recorte de um mundo navegável, não os limites de Ceres e Rialma. O botão **Entorno** afasta a câmera; arrastar e usar o zoom mantém a continuidade do cenário sem um tabuleiro retangular aparente. O piso é gerado deterministicamente em blocos de 64 × 64 metros, conforme a área visível; o cache LRU de até 128 blocos limita a retenção de terreno. A paisagem utiliza variações coerentes de vegetação e solo. O rio curvo e as vias de ligação continuam além do recorte inicial, com 91 moradias adicionais e 509 árvores detalhadas na faixa de expansão. À distância, a vegetação passa a uma representação mais leve no próprio terreno.
+
+A expansão é cenográfica e ficcional: não representa o cadastro completo das duas cidades, nem todos os bairros novos têm tráfego ou lógica operacional. O mapa regional **Mapa** conserva sua fonte OSM e seus limites documentados. O CD piloto de 2.714 m², o motor de movimentação de paletes, as colisões, o despacho e as viagens locais continuam funcionando no mesmo distrito. Não houve remoção do projeto 3D de 40.000 m².
+
+![Vista geral do entorno, rio e bairros](docs/pixel-04-entorno.webp)
+
+![O CD integrado à paisagem](docs/pixel-04-distrito.webp)
+
+[Terreno após deslocar a câmera](docs/pixel-04-pan.webp).

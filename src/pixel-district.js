@@ -1,5 +1,6 @@
 // Original fictional riverfront district, in the CD's SAME metre coordinate system.
 // Inspired by the two banks of Ceres and Rialma; not a surveyed city block.
+import {OUTER_HOMES,WORLD_NEIGHBORHOODS} from './pixel-world.js';
 export const DISTRICT_BOUNDS={x:-78,z:-83,w:144,d:144};
 export const DISTRICT_BUILDINGS=[
  // Rialma: mixed-use commercial street, medical centre, market, apartments, civic plaza.
@@ -220,8 +221,7 @@ export function createDistrictArt(api){
  }
  function base(){
   // Entire district has one ground plane. The existing CD floor is painted over this.
-  rect(DISTRICT_BOUNDS.x,DISTRICT_BOUNDS.z,DISTRICT_BOUNDS.w,DISTRICT_BOUNDS.d,'#78975f');
-  for(let i=0;i<900;i++){const x=-77+rnd(i,41)*142,z=-82+rnd(i,42)*141;rect(x,z,.18+rnd(i,43)*.65,.2+rnd(i,44)*.55,i%3?'#829e65':'#688a57');}
+  // The open-world terrain already occupies the ground; no rectangular backdrop.
   // Sidewalks are shared between plot fronts; no buildings on vehicle lanes.
   for(const [x,z,w,d] of [[-6,-30,20,40],[23,-30,25,40],[56,-30,10,40],[-6,17,20,24],[23,17,25,24],[56,17,10,24],[-6,48,20,13],[23,48,25,13],[56,48,10,13],[-78,-83,144,18],[-78,-58,144,5]])pathTiles(x,z,w,d);
   for(const [x,z,w,d] of roadRect)road(x,z,w,d,d>w);
@@ -295,6 +295,10 @@ export function createDistrictArt(api){
  }
  const staticObjects=[];
  for(const [i,b] of DISTRICT_BUILDINGS.entries())staticObjects.push({...entry(b.x+b.w/2,b.z+b.d/2,()=>building(b,i)),urban:true,bounds:[b.x-1.5,b.z-1.5,b.w+3,b.d+3,b.h+3]});
+ for(const [i,b] of OUTER_HOMES.entries()){
+   const {x,z,w,d,h}=b;
+   staticObjects.push({...entry(x+w/2,z+d/2,()=>{rect(x-1.1,z-1.2,w+2.2,d+2.4,'#a0ae76');rect(x-.6,z-.8,w+1.2,.65,'#c1b897');building(b,80+i);}),urban:true,bounds:[x-1.5,z-1.5,w+3,d+3,h+3]});
+ }
  const trees=[];
  for(const x of [-4,11,25,46,58])for(const z of [-29,7,18,39,50,59])if(!(x===25&&z===18))trees.push([x,z]);
  for(const x of [-74,-65,-43,-31,-19,-7,4,29,38,46,59])trees.push([x,-54.0]);
@@ -317,6 +321,6 @@ export function createDistrictArt(api){
  function ripples(t){
   for(let i=0;i<100;i++){const x=-77+rnd(i,9)*142,z=-52.6+rnd(i,11)*13.8; if(RIVER.bridges.some(([a,b])=>x>a-.4&&x<b+.4))continue;rect(x+Math.sin(t*.28+i)*.34,z,.28+rnd(i,20)*1.05,.045,'rgba(183,233,221,'+(.2+.23*(1+Math.sin(t*.8+i))/2)+')',.02);}
  }
- function labels(){label('RIALMA',30,19,15,18);label('CERES',-23,-75,9.5,18);label('RIO DAS ALMAS',-13,-46,0,14);}
+ function labels(outer=false){label('BAIRRO · RIALMA',30,19,15,18);label('BAIRRO · CERES',-23,-75,9.5,18);label('RIO DAS ALMAS',-13,-46,0,14);if(outer)for(const p of WORLD_NEIGHBORHOODS)label(p.name,p.x,p.z,6,18);}
  return {base,overlay,staticObjects,moving,ripples,labels};
 }
