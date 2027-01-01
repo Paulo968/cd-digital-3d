@@ -48,7 +48,7 @@ export function advanceTech(s,dt){if(!Number.isFinite(dt)||dt<0)throw Error('Inv
 
  truckStep(s,dt);return s}
 const lerp=(a,b,t)=>a+(b-a)*t;
-export function techPose(c){const idle={phase:c.charge>0?'Recarga': 'Aguardando',amrX:-105,amrY:c.y,amrA:0,liftZ:.85,armT:0,box:null,worker:{x:100,y:c.y+1.08,a:-Math.PI/2},assembly:{x:104,y:c.y,z:.67,count:c.stack.length}};if(!c.job)return idle;let t=c.age;let p=0;while(p<phases.length-1&&t>=phases[p][1])t-=phases[p++][1];const u=Math.min(1,t/phases[p][1]),y=c.y,h=c.job.level*2.2+.85;let x=-105,z=.85,amrX=-105,liftZ=.85,armT=0,by=y;
+export function techPose(c){const idle={phase:c.charge>0?'Recarga': 'Aguardando',amrX:-105,amrY:c.y,amrA:0,liftZ:.85,armT:0,box:null,worker:{x:100,y:c.y-1.5,a:Math.PI/2},assembly:{x:104,y:c.y,z:.67,count:c.stack.length}};if(!c.job)return idle;let t=c.age;let p=0;while(p<phases.length-1&&t>=phases[p][1])t-=phases[p++][1];const u=Math.min(1,t/phases[p][1]),y=c.y,h=c.job.level*2.2+.85;let x=-105,z=.85,amrX=-105,liftZ=.85,armT=0,by=y;
  if(p===1){x=amrX=lerp(-105,-65,u)}
  if(p===2){x=amrX=-65;z=liftZ=lerp(.85,h,u)}
  if(p===3){x=-65;z=h;liftZ=h;amrX=-65}
@@ -58,9 +58,9 @@ export function techPose(c){const idle={phase:c.charge>0?'Recarga': 'Aguardando'
  if(p===7){armT=u;amrX=-105;x=lerp(56,72,u);z=.85+Math.sin(u*Math.PI)*3.2}
  if(p===8){x=lerp(72,100,u);armT=1-Math.min(1,u*2)}
  const [ox,oy]=cartonOffset(c.stack.length),tx=104+ox,ty=y+oy;
- let worker={x:100,y:y+1.08,a:-Math.PI/2,carrying:false},assembly={x:104,y,z:.67,count:c.stack.length};
- if(p===9){const travel=Math.max(0,Math.min(1,(u-.14)/.68));x=lerp(100,tx,travel);by=lerp(y,ty,travel);z=.85+Math.sin(travel*Math.PI)*.32;worker={x:x,y:by+1.02,a:-Math.PI/2,carrying:u>.10&&u<.92,boxZ:z};}
- if(p===10){const full=c.stack.length===cartonsPerPallet-1;assembly.count++;if(full&&c.job.slot!==undefined){const [bx,by2]=bufferPoint(c.id,c.job.slot);const t=Math.min(1,u);assembly.x=t<.4?lerp(104,110,t/.4):t<.75?110:lerp(110,bx,(t-.75)/.25);assembly.y=t<.4?y:t<.75?lerp(y,by2,(t-.4)/.35):by2;assembly.z=.67;}worker.x=lerp(tx,100,u);worker.y=lerp(ty+1.02,y+1.08,u);}
+ let worker={x:100,y:y-1.5,a:Math.PI/2,carrying:false},assembly={x:104,y,z:.67,count:c.stack.length};
+ if(p===9){const travel=Math.max(0,Math.min(1,(u-.14)/.68));x=lerp(100,tx,travel);by=lerp(y,ty,travel);z=.85+Math.sin(travel*Math.PI)*.32;worker={x:x,y:by-1.13,a:Math.PI/2,carrying:u>.10&&u<.92,boxZ:z};}
+ if(p===10){const full=c.stack.length===cartonsPerPallet-1;assembly.count++;if(full&&c.job.slot!==undefined){const [bx,by2]=bufferPoint(c.id,c.job.slot);const t=Math.min(1,u);assembly.x=t<.4?lerp(104,110,t/.4):t<.75?110:lerp(110,bx,(t-.75)/.25);assembly.y=t<.4?y:t<.75?lerp(y,by2,(t-.4)/.35):by2;assembly.z=.67;}worker.x=lerp(tx,100,u);worker.y=lerp(ty-1.13,y-1.5,u);}
  const support=['amr','amr','lift','lift','lift','amr','conveyor','robot','conveyor','worker','pallet'][p];
  return {phase:p===10&&c.stack.length===cartonsPerPallet-1&&c.job.slot===undefined?'Aguardando vaga na expedição':phases[p][0],p,u,amrX,amrY:p===6?y-3*Math.min(1,u/.08,(1-u)/.15):y,amrA:p===6?Math.PI:0,liftZ,armT,box:p===10?null:{id:c.job.id,x,y:by,z,support},worker,assembly,battery:100-(c.done%5)*18-Math.round(c.age/cycle*18)}}
 
