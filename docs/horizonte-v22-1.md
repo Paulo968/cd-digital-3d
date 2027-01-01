@@ -5,3 +5,5 @@
 - Barco com casco pintado, tábuas, bancos, motor, pescador (membros separados), vara, boia, cachorro, reflexo estilizado, ondulação e esteira; câmera próxima em Locais → Pescaria.
 - Locais → Acompanhar avião acompanha a aeronave até o usuário mover a câmera. Simulação ilustrativa, não física aeronáutica nem PBR.
 - Textura da água perto do barco é procedural e só é desenhada se o barco estiver na área visível.
+
+V22.2: câmera de detalhe até 28 unidades de zoom apenas para avião e pescaria, com acompanhamento do barco e interrupção ao arrastar ou aproximar manualmente.
