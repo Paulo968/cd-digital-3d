@@ -3,7 +3,7 @@ Uma etapa por vez. Não iniciar a próxima sem validação da anterior com Paulo
 | Etapa | Estado |
 |---|---|
 | 1. Iluminação atmosférica | Concluída · V40 publicada e aprovada por Paulo em 01/01/2027 |
-| 2. Vida e comportamento dos moradores | V43 — refinamento da limusine e nome Saulo; aguarda validação e aprovação de Paulo |
+| 2. Vida e comportamento dos moradores | V43 publicada e verificada no navegador; aguarda aprovação de Paulo |
 | 3. Identidade arquitetônica | Pendente |
 | 4. Segredos e easter eggs | Pendente |
 | 5. Realismo operacional dos CDs | Pendente |
@@ -43,4 +43,5 @@ A limusine é um veículo cenográfico com espera por tráfego próximo, não um
 ### V43 — refinamento da etapa 2
 - [x] Limusine branca com teto solar aberto e personagem fictício original com cabelo arredondado, jaqueta colorida e gesto animado; teto fechado na chuva.
 - [x] Legenda genérica, câmera mais próxima sem cobrir o passageiro; nome Saulo corrigido em casa, rotina e gestão, com link antigo preservado.
-- [ ] Validação publicada e aprovação de Paulo.
+- [x] Oito testes locais, CI completo e publicação aprovados; navegador verificou personagem, teto solar, legenda genérica e Casa do Saulo.
+- [ ] Aprovação de Paulo e teste no celular.
