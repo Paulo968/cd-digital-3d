@@ -6,7 +6,7 @@ import {city} from '../src/horizonte/city-art.js';
 test('V41 scenes are anchored in Ceres and Rialma, with original mapped plaza, court and yards',()=>{
  assert.ok(neighborhoodScenes.some(s=>s.id==='ceres-praca'));assert.ok(neighborhoodScenes.some(s=>s.id==='ceres-quadra'));
  assert.ok(neighborhoodScenes.some(s=>s.id==='rialma-praca'));assert.ok(neighborhoodScenes.some(s=>s.town==='Rialma'&&s.type==='yard'));
- for(const s of neighborhoodScenes)for(const a of s.actors){assert.ok(a.route.len>0);for(let d=0;d<=a.route.len;d+=.35){const p=routePose(a.route,d);assert.ok(roadDistance(p.x,p.y)>0);assert.ok(riverDistance(p.x,p.y,100)>halfRiver);if(s.type!=='yard')assert.equal(city.at(p.x,p.y,.3),undefined);else assert.equal(city.at(p.x,p.y)?.id,s.lot)}}
+ for(const s of neighborhoodScenes)for(const a of s.actors){assert.ok(a.route.len>0);for(let d=0;d<=a.route.len;d+=.35){const p=routePose(a.route,d);if(s.type==='visitor')assert.ok(roadDistance(p.x,p.y)<-1);else assert.ok(roadDistance(p.x,p.y)>0);assert.ok(riverDistance(p.x,p.y,100)>halfRiver);if(s.type!=='yard')assert.equal(city.at(p.x,p.y,.3),undefined);else assert.equal(city.at(p.x,p.y)?.id,s.lot)}}
 });
 test('V41 schedules produce distinct morning, noon, evening and quiet night scenes',()=>{
  const a=seedNeighborhood(createNeighborhood(),6.15),b=seedNeighborhood(createNeighborhood(),12),c=seedNeighborhood(createNeighborhood(),18.15),d=seedNeighborhood(createNeighborhood(),22);
