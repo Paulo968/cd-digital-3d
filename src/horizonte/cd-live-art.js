@@ -1,3 +1,5 @@
+import {mesh} from './scenic-art.js';
+import {personMesh,chair} from './tech-detail.js';
 // Original articulated pixel-dimetric machinery. All mesh parts use world metres.
 import {building,inside,world} from './cd-layout.js';
 import {palletPose,bundlePose} from './cd-operation.js';
@@ -41,9 +43,15 @@ export function drawOperationObject(g,screen,scale,o,vw,vh){
   const base=.7,tip=2.08+o.reach;for(const y of [-.31,.31])b((base+tip)/2,y,o.lift+.015,tip-base,.13,.075,colors.fork);b(.85+o.reach,0,o.lift+.03,.15,.9,.3,colors.metal);
   b(-.34,.02,reach?2.75:1.14,.17,.19,.11,colors.yellow);
  }else if(o.kind==='human'){
-  shadow(g,P,o,.5,.4,scale);if(o.seated){b(-.19,0,.02,.45,.48,.40,'#40565c');b(-.28,0,.42,.13,.48,.65,'#56747b')}person(b,0,0,0,o.color||(o.id==='checker'?'#677fa0':o.id==='driver'?'#587c69':'#5585a3'),o.time*7,!o.civilian,!!o.seated,o.civilian,o.carrying);if(o.tool==='broom'){const sweep=Math.sin(o.time*6)*.18;b(.48,sweep,.05,.38,.25,.12,'#b9aa68');b(.38,sweep,.15,.065,.065,1.04,'#a48d64')}else if(o.tool==='scanner'){b(.30,.22,1.00,.14,.11,.18,'#384e52')}else if(o.tool==='tablet'){b(.43,0,.98,.26,.37,.08,'#364d55');b(.43,0,1.065,.19,.29,.025,'#8bc4c5')}
+  shadow(g,P,o,.56,.43,scale);
+  if(scale<1.8){person(b,0,0,0,o.color||'#5585a3',o.time*7,!o.civilian,!!o.seated,o.civilian,o.carrying);m.draw();return}
+  const human=mesh(g,screen,scale,{x:world(o.x,o.y)[0],y:world(o.x,o.y)[1],z:o.z||0,a:o.a||0});
+  if(o.seated)chair(human);
+  personMesh(human,{seated:!!o.seated,moving:!o.seated&&!!o.time&&!['scanner','broom'].includes(o.tool),phase:o.time*7,gesture:o.gesture??o.time*3,color:o.color||'#5585a3',helmet:!o.civilian&&!o.manager});
+  if(o.tool==='broom'){const sweep=Math.sin(o.time*6)*.18;human.box(.36,sweep,.03,.38,.25,.12,'#b9aa68');human.limb([.48,sweep,.12],[.2,.22,1.07],.065,'#aa936c')}else if(o.tool==='scanner')human.box(.18,.24,1.02,.14,.11,.18,'#384e52');else if(o.tool==='tablet'){human.box(.18,-.18,1.04,.28,.36,.07,'#354f60');human.box(.20,-.16,1.11,.24,.30,.02,'#83c3cf')}human.flush();return;
+
  }else if(o.kind==='manager-desk'){
-  for(const x of [-1,1])for(const y of [-.45,.45])b(x,y,0,.09,.09,.85,'#49635f');b(0,0,.82,2.4,1.2,.12,'#c5b58e');b(.42,0,.94,.12,.15,.18,'#3b515a');b(.42,0,1.12,.13,.64,.40,'#3b515a');b(.34,0,1.17,.025,.54,.28,'#83b7ae');b(-.18,0,.96,.21,.43,.04,'#4a5a5e');b(-.80,.28,.94,.22,.19,.11,'#e2d7b9');
+  for(const x of [-1,1])for(const y of [-.45,.45])b(x,y,0,.09,.09,.85,'#49635f');b(0,0,.82,2.4,1.2,.12,'#c5b58e');b(.42,0,.94,.12,.15,.18,'#3b515a');b(.42,0,1.12,.13,.64,.40,'#3b515a');b(.34,0,1.17,.025,.54,.28,'#83b7ae');b(-.18,0,.96,.21,.43,.04,'#4a5a5e');b(-.80,.28,.94,.22,.19,.11,'#e2d7b9');b(-.95,.15,.94,.46,.25,.045,'#577786');b(.81,-.28,.94,.25,.25,.18,'#dbd4b5');b(-.96,0,.1,.52,.95,.68,'#778d91');
  }else if(o.kind==='meeting-table'){for(const x of [-2,2])for(const y of [-.85,.85])b(x,y,0,.13,.13,.82,'#50666b');b(0,0,.82,5,2.2,.14,'#bdac83');for(const x of [-1.6,0,1.6]){b(x,.25,.97,.48,.34,.05,'#dbdec9');b(x,-.30,.98,.22,.18,.12,'#506369')}}else if(o.kind==='manager-board'){
   for(const x of [-1.10,1.10])b(x,0,0,.12,.20,1.95,'#445e5a');b(0,0,.8,2.5,.3,1.2,'#354c56');b(0,-.16,.9,2.26,.04,1.0,'#577d79');b(-.95,-.19,1.65,.28,.04,.14,o.alert?'#f29968':'#b9d899');b(0,-.19,1.35,2.0,.05,.12,'#34494b');if(o.ratio>0)b(-1+o.ratio,-.22,1.35,2*o.ratio,.05,.12,'#b4d782');for(const x of [-.65,0,.65])b(x,-.19,1.08,.4,.04,.11,'#a1b8aa');
  }else if(o.kind==='cart'){
