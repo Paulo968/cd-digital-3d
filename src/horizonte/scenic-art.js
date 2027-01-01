@@ -7,7 +7,7 @@ const tint=(c,k)=>'rgb('+rgb(c).map(v=>Math.round(clamp(v*k,0,255))).join(',')+'
 const mix=(a,b,t)=>a+(b-a)*t;
 function polygon(g,pts,color){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=color;g.fill()}
 function line(g,pts,color,width=1){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=color;g.lineWidth=width;g.stroke()}
-function mesh(g,screen,s,p){
+export function mesh(g,screen,s,p){
  const c=Math.cos(p.a||0),n=Math.sin(p.a||0),faces=[];
  const world=([x,y,z=0])=>{const r=p.roll||0,yy=y*Math.cos(r)-z*Math.sin(r),zz=y*Math.sin(r)+z*Math.cos(r);return [p.x+x*c-yy*n,p.y+x*n+yy*c,zz+(p.z||0)]};
  const point=v=>{const [x,y,z]=world(v),q=screen(x,y);return [q[0],q[1]-z*s*.866]};

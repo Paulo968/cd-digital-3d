@@ -7,22 +7,25 @@ import {box} from './cd-layout.js';
 export const managerName='Paulo Zaqueu';
 export const managerDesk=box('manager-desk','desk',11.5,-56.75,2.4,1.2);
 export const managerBoard=box('manager-board','board',11.5,-54,2.5,.3);
+export const meetingTable=box('manager-meeting','meeting-table',-8,-66,5,2.2);
 const stations=[
- {name:'Central de gestão',point:[9,-60],face:Math.PI/2,hold:7},
- {name:'Acompanhamento da operação',point:[14.5,-60],face:Math.PI/2,hold:5},
- {name:'Painel de indicadores',point:[14.5,-52.2],face:Math.PI,hold:7},
- {name:'Ronda de apoio',point:[9,-52.2],face:-Math.PI/2,hold:4}
+ {name:'Chegada ao CD',point:[0,-52],face:-Math.PI/2,hold:5,path:[[0,-61],[-8,-61]]},
+ {name:'Reunião com líderes',point:[-8,-63.8],face:-Math.PI/2,hold:29,seated:true,path:[[-8,-61],[0,-61],[11.5,-61]]},
+ {name:'Mesa · planejamento e indicadores',point:[11.5,-58.15],face:Math.PI/2,hold:43,seated:true,path:[[14,-58.15],[14,-52.2]]},
+ {name:'Painel de indicadores',point:[11.5,-52.2],face:-Math.PI/2,hold:16,path:[[14,-52.2],[14,-47]]},
+ {name:'Ronda · corredor operacional',point:[28,-47],face:0,hold:14,path:[[46,-47],[46,-16]]},
+ {name:'Verificação da conferência',point:[46,9],face:0,hold:20,path:[[46,-47],[0,-47]]},
 ];
-export const managerRounds=stations.map((s,i)=>{const next=stations[(i+1)%stations.length];return {...s,plan:motionPlan([s.point,next.point],{speed:1.25,startAngle:s.face,endAngle:next.face})}});
+export const managerRounds=stations.map((s,i)=>{const next=stations[(i+1)%stations.length];return {...s,plan:motionPlan([s.point,...s.path,next.point],{speed:1.4,startAngle:s.face,endAngle:next.face})}});
 const patrolDuration=managerRounds.reduce((n,s)=>n+s.hold+s.plan.duration,0);
 const released=o=>o.checkedQty===o.qty&&o.checkedAt!==null&&o.status!=='divergência';
 const skuName=sku=>skuCatalog.find(s=>s.sku===sku)?.name??sku;
 const title=c=>c.id.startsWith('order-')?'Flow Rack '+(Number(c.id.split('-')[1])+1):'Picking de caixas '+(Number(c.id.split('-')[1])+1);
 export function createManager(){return {time:0,sla:240,releaseTimes:{},arrivalTimes:{},audit:[],challenge:null,incidents:0,closed:0,seen:[],resolved:[],patrol:0}}
-export function managerPose(s){let t=s.patrol%patrolDuration;for(const station of managerRounds){if(t<station.hold)return {x:station.point[0],y:station.point[1],z:0,a:station.face,moving:false,activity:station.name};t-=station.hold;if(t<station.plan.duration)return {...sampleMotion(station.plan,t),activity:'Ronda de apoio'};t-=station.plan.duration}return {x:9,y:-60,z:0,a:Math.PI/2,moving:false,activity:'Central de gestão'}}
+export function managerPose(s){let t=s.patrol%patrolDuration;for(const station of managerRounds){if(t<station.hold)return {x:station.point[0],y:station.point[1],z:0,a:station.face,moving:false,seated:!!station.seated,activity:station.name};t-=station.hold;if(t<station.plan.duration)return {...sampleMotion(station.plan,t),activity:'Deslocamento pelo CD'};t-=station.plan.duration}return {x:9,y:-60,z:0,a:Math.PI/2,moving:false,activity:'Central de gestão'}}
 export function managerObjects(s,wave){
  const p=managerPose(s),ratio=wave.orders.filter(o=>!o.id.startsWith("HZ-R")&&released(o)).length/30,alert=wave.supervisor.pausedCells.length>0||wave.orders.some(o=>o.status==="divergência");
- return [{...p,id:'manager-paulo',name:managerName,role:'Gerente de operações',kind:'human',layer:'actor',indoor:true,color:'#28576b',manager:true,time:p.moving?s.patrol:0,tool:'tablet',carrying:true}, {...managerDesk,kind:'manager-desk',layer:'fixture',indoor:true,z:0,a:0},{...managerBoard,kind:'manager-board',layer:'fixture',indoor:true,z:0,a:0,ratio,alert}];
+ return [{...p,id:'manager-paulo',name:managerName,role:'Gerente de operações',kind:'human',layer:'actor',indoor:true,color:'#28576b',manager:true,time:p.moving?s.patrol:0,tool:p.seated?null:'tablet',carrying:!p.seated}, {...managerDesk,kind:'manager-desk',layer:'fixture',indoor:true,z:0,a:0},{...managerBoard,kind:'manager-board',layer:'fixture',indoor:true,z:0,a:0,ratio,alert},{...meetingTable,kind:'meeting-table',layer:'fixture',indoor:true,z:0,a:0},...[-9.6,-6.4].map((x,i)=>({id:'meeting-leader-'+i,x,y:-68.1,z:0,a:Math.PI/2,kind:'human',layer:'actor',indoor:true,seated:true,carrying:false,time:0,color:i?'#617c82':'#708b91'}))];
 }
 function track(s,w){
  for(const o of w.orders){
