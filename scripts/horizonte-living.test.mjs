@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createCityLife,advanceCityWeather,population} from '../src/horizonte/city-life.js';
 import {createWave,advanceWave} from '../src/horizonte/order-engine.js';
 import {createDistribution,advanceDistribution} from '../src/horizonte/distribution.js';
-import {createRoutine,advanceRoutine,driverAvailable,commuteObjects,commutes,airport,airportContains,boatPose,flightPose,economyLedger} from '../src/horizonte/living-world.js';
+import {createRoutine,advanceRoutine,driverAvailable,commuteObjects,commutes,airport,airportContains,boatPose,flightPose,flightLegs,economyLedger} from '../src/horizonte/living-world.js';
 import {roadDistance,riverDistance,halfRiver,inLot} from '../src/horizonte/geography.js';
 import {city} from '../src/horizonte/city-art.js';
 const clear={rain:0,storm:0},rain={rain:.8,storm:.5};
@@ -40,4 +40,11 @@ test('Financial estimates use actual completed receipts and sales, not invented 
  const d=createDistribution(),w=createWave();let k=economyLedger(d,w);assert.equal(k.revenue,0);assert.equal(k.net,0);assert.equal(k.fillRate,0);
  d.stores[0].sold=2;d.stores[0].received=3;d.stores[0].demand.X=1;k=economyLedger(d,w);
  assert.equal(k.revenue,70);assert.ok(Math.abs(k.handling-3.6)<1e-9);assert.equal(k.fillRate,2/3);
+});
+
+test('Aircraft returns to the same parking spot with continuous flight and ground phases',()=>{
+ const s=createRoutine();const first=flightPose(s);
+ for(let t=0;t<380;t+=.25){s.flightTime=t;const a=flightPose(s);s.flightTime=t+.25;const b=flightPose(s);assert.ok(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)<15);assert.ok(a.z>=0);if(a.z===0){assert.ok(Math.abs(a.x-airport.x)<=180);assert.ok(Math.abs(a.y-airport.y)<=90)}}
+ s.flightTime=380;assert.deepEqual(flightPose(s),first);
+ assert.ok(flightLegs.some(k=>k[5]==='Pousando'));assert.ok(flightLegs.some(k=>k[5]==='Decolando'));
 });
