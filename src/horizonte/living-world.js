@@ -4,6 +4,7 @@ import {city} from './city-art.js';
 import {projection,shortest} from './cd-route.js';
 import {ipeDrive,ipeHouse} from './ipe-house.js';
 import {routePose,stores} from './distribution.js';
+import {techAccess,techPlot} from './tech-cd.js';
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),length=p=>p.slice(1).reduce((s,b,i)=>s+dist(b,p[i]),0);
 const edges=roads.filter(r=>r.kind>=1).flatMap(r=>r.points.slice(1).map((b,i)=>[r.points[i],b]));
 const snap=p=>edges.map(e=>projection(p,...e).p).reduce((a,b)=>dist(a,p)<dist(b,p)?a:b);
@@ -11,10 +12,18 @@ const start=snap(access[0]),driverLot=city.lots.find(l=>l.id===6842);
 const homeRoad=snap(ipeDrive[1]),driverRoad=snap([driverLot.roadX,driverLot.roadY]);
 const carPark=[plot.x-66.6,plot.y-119];
 export const commutes=[
- {id:'paulo',name:'Paulo',color:'#be6988',path:[[ipeHouse.x+6,ipeHouse.y-9],[ipeHouse.x+6,ipeHouse.y-12],[ipeHouse.x-8,ipeHouse.y-12],ipeDrive[0],homeRoad,...shortest(edges,homeRoad,start).slice(1),access[1],carPark]},
+ {id:'paulo',name:'Saulo',color:'#be6988',path:[[ipeHouse.x+6,ipeHouse.y-9],[ipeHouse.x+6,ipeHouse.y-12],[ipeHouse.x-8,ipeHouse.y-12],ipeDrive[0],homeRoad,...shortest(edges,homeRoad,start).slice(1),access[1],carPark]},
  {id:'leandro',name:'Leandro',color:'#5f9ca8',path:[[driverLot.roadX,driverLot.roadY],driverRoad,...shortest(edges,driverRoad,start).slice(1),access[1],[carPark[0]+5,carPark[1]+3]]}
 ].map(c=>({...c,len:length(c.path)}));
-export function createRoutine(){return {people:commutes.map(c=>({id:c.id,distance:0,target:0,status:'Em casa'})),flightTime:0,boatTime:0,fishingTime:0}}
+// A separate commute for the Tech manager; keeps the original driver/manager contract.
+export const camilaLot=city.lots.find(l=>l.id===853);
+const camilaRoad=snap([camilaLot.roadX,camilaLot.roadY]),techRoad=snap(techAccess[0]);
+const camilaMapped=shortest(edges,camilaRoad,techRoad);
+export const camilaPath=camilaMapped?[ [camilaLot.hx,camilaLot.hy], [camilaLot.roadX,camilaLot.roadY], ...camilaMapped, techAccess[1], [techPlot.x-45,techPlot.y-103]]:null;
+export const camilaLength=camilaPath?length(camilaPath):0;
+export function camilaAt(x,y,pad=0){return Math.abs(x-camilaLot.hx)<camilaLot.houseW/2+pad&&Math.abs(y-camilaLot.hy)<camilaLot.houseD/2+pad}
+export function camilaCommuteObjects(s){const c=s.camila;if(!c||!camilaPath||c.status==='No CD'||c.status==='Em casa')return [];const p=routePose(camilaPath,c.distance);return [{...p,x:p.x-plot.x,y:p.y-plot.y,a:p.a+(c.target<c.distance?Math.PI:0),id:'commute-camila',name:'Camila',kind:'car',color:'#7c98b6',layer:'actor',indoor:false}]}
+export function createRoutine(){return {people:commutes.map(c=>({id:c.id,distance:0,target:0,status:'Em casa'})),camila:{distance:0,target:0,status:'Em casa'},flightTime:0,boatTime:0,fishingTime:0}}
 export function advanceRoutine(s,dt,hour,dispatch,weather){
  const work=hour>=6.3&&hour<18;
  for(const st of s.people){const c=commutes.find(c=>c.id===st.id),busy=st.id==='leandro'&&dispatch.phase!=='aguardando'&&!dispatch.finished;
@@ -22,6 +31,7 @@ export function advanceRoutine(s,dt,hour,dispatch,weather){
   const target=work||busy?c.len:0;st.target=target;const delta=target-st.distance;st.distance+=Math.sign(delta)*Math.min(Math.abs(delta),dt*7.5);
   st.status=st.distance<=.001?'Em casa':st.distance>=c.len-.001?'No CD':delta>0?'Indo ao CD':'Voltando para casa';
  }
+ const c=s.camila;if(c&&camilaPath){c.target=work?camilaLength:0;const delta=c.target-c.distance;c.distance+=Math.sign(delta)*Math.min(Math.abs(delta),dt*7.5);c.status=c.distance<=.001?'Em casa':c.distance>=camilaLength-.001?'No CD':delta>0?'Indo ao CD':'Voltando para casa'}
  if(weather.storm<.5)s.flightTime+=dt;
  if(hour>=6&&hour<19&&weather.rain<.45)s.boatTime+=dt;
  return s;
