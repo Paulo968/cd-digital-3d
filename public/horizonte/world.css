@@ -93,3 +93,15 @@
 #fishing-controls button{white-space:nowrap}
 @media(max-width:760px){#fishing-controls{bottom:105px;max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center;gap:5px;padding:6px 8px}#fishing-controls div{flex-basis:100%;text-align:center}#fishing-controls strong{min-width:0}}
 #tech-controls{position:absolute;z-index:13;left:12px;bottom:65px;max-width:min(420px,calc(100% - 24px));padding:10px 12px;border:1px solid #84b4b0;background:#142d35ec;color:#eaf3e9;border-radius:12px;display:grid;gap:5px;font-size:12px;box-shadow:0 4px 16px #0004}#tech-controls[hidden]{display:none}#tech-controls strong{font-size:14px;color:#bfe6d6}#tech-controls .tech-buttons{display:flex;flex-wrap:wrap;gap:4px}#tech-controls button{padding:5px 8px;font-size:11px;min-height:28px}#tech-comparison{margin:0;line-height:1.4;color:#c8e2d8}@media(min-width:760px){#tech-controls{bottom:22px;left:16px}}
+
+/* V30: contextual navigation; only one expanded panel, no fixed tech action wall. */
+#world-dock>button[hidden]{display:none}
+#dock-panels nav{display:block}
+.dock-category{display:grid;grid-template-columns:1fr;gap:5px;margin:0 0 12px}
+.dock-category:last-child{margin-bottom:0}
+.dock-category h3{margin:5px 0 2px;color:#b5cbbd;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+#dock-panels nav button,.dock-category button{min-height:40px;text-align:left;width:100%;padding:8px 11px}
+#tech-metrics{font-size:13px;line-height:1.5}#tech-metrics p{color:#d2e1d9;margin:8px 0}
+#tech-controls{pointer-events:none;max-width:280px;bottom:28px;left:12px;gap:3px;padding:8px 10px;font-size:11px;box-shadow:none;background:#142d35df}#tech-controls strong{font-size:12px}
+@media(max-width:760px){#tech-controls{bottom:calc(88px + env(safe-area-inset-bottom));max-width:calc(100% - 24px);font-size:10px}#world-dock>button{font-size:9px;min-height:49px}.dock-icon{font-size:20px}.dock-category{grid-template-columns:1fr 1fr}.dock-category h3{grid-column:1/-1}}
+.tech-play{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.tech-play button{flex:1;min-height:38px}
