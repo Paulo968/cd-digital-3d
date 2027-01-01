@@ -7,7 +7,8 @@ import {emptyRacks,emptyFlows,emptyBenches} from './workforce.js';
 import {integratedRackIds} from './putaway-integrated.js';
 import {receivingClearDocks,receivingLanes} from './receiving.js';
 import {drawOperationObject} from './cd-live-art.js';
-const colors={concrete:'#bfc8bd',yard:'#747c76',wall:'#6f8b89',line:'#f1d38a',roof:'#a6b7b2',green:'#6e8b58'};
+import {warehouseLights} from './lighting.js';
+const colors={concrete:'#d6d8cf',yard:'#777e7d',wall:'#6f8b89',line:'#f1d38a',roof:'#a6b7b2',green:'#6e8b58'};
 const south=-80, north=80, west=-125,east=125;
 export const parkedTrucks=docks.filter((d,i)=>[1,5,9,14,19,22].includes(i)).map((d,i)=>box('TR'+(i+1),'truck',d.x,-89.3,2.6,16.4,{frame:10+i%3,dock:d.id}));
 const yardCabin=box('gate','cabin',-77,-122,5.4,3.6,{frame:13});
@@ -47,7 +48,9 @@ export function paintCDGround(g,scale,open,showRoutes){
  gr(g,west+.9,south+.9,east-.9,north-.9,colors.concrete);
  if(open){
    // Concrete slab and marked operational zones, all derived from layout geometry.
-   for(const s of sectors){gr(g,s.x0,s.y0,s.x1,s.y1,s.color,'#e3e4d4')}
+   for(const s of sectors){gr(g,s.x0,s.y0,s.x1,s.y1,s.color,'#e3e4d4');gr(g,s.x0,s.y0,s.x1,s.y1,'#f7f3df38')}
+   // Overhead industrial light pools are cached beneath the racks and workers.
+   g.save();g.beginPath();g.rect(west+.9,south+.9,east-west-1.8,north-south-1.8);g.clip();for(const l of warehouseLights){const r=l.radius;const glow=g.createRadialGradient(l.x,l.y,0,l.x,l.y,r);glow.addColorStop(0,'#fffdf08a');glow.addColorStop(.45,'#fffdf036');glow.addColorStop(1,'#fffdf000');g.fillStyle=glow;g.fillRect(l.x-r,l.y-r,r*2,r*2)}g.restore();
    for(const y of [-50,-42,5,13,71,78])line(g,[[-123,y],[123,y]],'#ece5c9',.25);
    for(const x of [-123,-112,43,53,113,123])line(g,[[x,-42],[x,78]],'#f4d58b',.30);
    // Building contraction joints subtly visible at close zoom.
@@ -145,6 +148,8 @@ export function drawCD(g,screen,scale,open,img,vw,vh,live=[],focus=null){
  }
  // Trucks are stationary scenery, independently anchored and parked outside the shed.
  for(const o of [...parkedTrucks,yardCabin].sort((a,b)=>P(a.x,a.y)[1]-P(b.x,b.y)[1]))drawModule(g,img,P,scale,o,vw,vh);
+ // Real exterior light-pole geometry, aligned with the night light emitters.
+ if(scale>.35)for(const x of [-155,-80,0,80,155])for(const y of [-119,107]){prism(g,P,x-.28,y-.28,x+.28,y+.28,0,.20,['#929a92','#727e77','#c1c7b7']);prism(g,P,x-.09,y-.09,x+.09,y+.09,.2,4.9,['#758481','#526561','#b9c3bc']);prism(g,P,x-.44,y-.16,x+.44,y+.16,4.8,5.04,['#a5b4ab','#6e8178','#e9e5cc'])}
  // Entrance barrier and perimeter fencing, shown at useful scales.
  if(scale>.35){
   prism(g,P,-72.2,-126.4,-71.8,-126,0,1.32,['#d0ac66','#9b7b43','#f6ce80']);

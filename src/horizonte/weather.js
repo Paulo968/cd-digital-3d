@@ -1,6 +1,7 @@
 // Original procedural weather. Independent from the logistics clock.
 // Smooth, bounded changes and rare single lightning events; no external assets.
 import {hash,clamp,project,plot,towns} from './geography.js';
+import {lightingProfile,cutawayPolygon,paintAmbient,paintStreetLights,tracePolygon} from './lighting.js';
 export const modes=['auto','clear','rain','storm'];
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 export function targets(seconds,mode='auto'){
@@ -25,10 +26,9 @@ const birds=[];
 for(const center of [towns.Ceres,towns.Rialma,[plot.x,plot.y]])for(let i=0;i<9;i++)birds.push({center,i,phase:hash(i,center[0],48)*Math.PI*2,rad:55+i*13});
 export function drawWeather(g,w,h,s,cam,screen,roofOpen,visible,focus,day=1,lights=[]){
  g.clearRect(0,0,w,h);if(w<1||h<1)return;
- // Low-opacity cool overcast across the scene; indoor cutaway stays legible.
- g.fillStyle='rgba(40,65,85,'+(s.cloud*.29)+')';g.fillRect(0,0,w,h);
- const night=1-day;
- if(night>.01){g.fillStyle='rgba(12,23,52,'+(night*.70)+')';g.fillRect(0,0,w,h);if(cam.scale>.32){g.save();for(const l of lights){const [x,y]=screen(l.x,l.y),r=Math.min(25,Math.max(3,cam.scale*(l.radius||4)));if(x<-r||x>w+r||y<-r||y>h+r)continue;const yy=y-(l.z||0)*cam.scale*.866,grad=g.createRadialGradient(x,yy,0,x,yy,r);grad.addColorStop(0,'rgba(255,211,126,'+(night*.56)+')');grad.addColorStop(1,'rgba(255,189,90,0)');g.fillStyle=grad;g.fillRect(x-r,yy-r,r*2,r*2);g.fillStyle='rgba(255,231,174,'+(night*.8)+')';g.fillRect(x-1,yy-1,2,2)}g.restore()}}
+ const profile=lightingProfile(day,s.cloud),mask=roofOpen&&visible?cutawayPolygon(screen,cam.scale):null;
+ paintAmbient(g,w,h,profile,mask);
+ paintStreetLights(g,w,h,profile,lights,screen,cam.scale,mask);
  if(day>.25&&cam.scale>.3&&s.rain<.65){
   g.save();g.globalAlpha=(1-s.rain/.65)*.86;
   for(const b of birds){
@@ -40,7 +40,7 @@ export function drawWeather(g,w,h,s,cam,screen,roofOpen,visible,focus,day=1,ligh
  if(s.rain>.012){
   g.save();g.beginPath();g.rect(0,0,w,h);
   // Cutaway is a visualization of a roofed building: keep falling rain out of its floor.
-  if(roofOpen&&visible){const p=[[-125,-80],[125,-80],[125,80],[-125,80]].map(([x,y])=>screen(plot.x+x,plot.y+y));g.moveTo(...p[0]);for(const q of p.slice(1))g.lineTo(...q);g.closePath()}
+  if(mask)tracePolygon(g,mask)
   g.clip('evenodd');
   const count=Math.min(650,Math.floor(w*h/1550*s.rain)+30);g.beginPath();g.strokeStyle='rgba(209,230,236,'+(.13+s.rain*.29)+')';g.lineWidth=.8;
   for(let i=0;i<count;i++){const v=180+hash(i,21,3)*210,t=s.time,span=w+100,x=((hash(i,4,3)*span+t*v*s.wind*.23)%span+span)%span-50,y=(hash(i,6,3)*(h+55)+t*v)%(h+55)-20,len=5+hash(i,8,3)*9+s.rain*8;g.moveTo(x,y);g.lineTo(x+len*s.wind*.23,y+len)}
