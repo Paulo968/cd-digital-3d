@@ -1,3 +1,4 @@
+import {createSoundPreference,soundLabel} from './sound-preference.js';
 import {createPress,startPress,advancePress,pressPhase,drawPress,visitor,speechAt,speechEnd,pressDuration} from './station-press.js';
 import {legendPoint,createLegend,playLegend,advanceLegend,drawLegend,legendDuration} from './river-legend.js';
 import {secret,secretContains,secretVisible,paintSecret,drawSecret} from './secret-station.js';
@@ -161,10 +162,21 @@ opEl('quality-mode').onchange=e=>{requestedQuality=e.target.value;quality=reques
 opEl('workforce-toggle').onclick=()=>{const list=opEl('workforce-list');list.hidden=!list.hidden;opEl('workforce-toggle').setAttribute('aria-expanded',String(!list.hidden));lastRoster=0};
 let wavePointer=false;document.querySelector('#wave-content').addEventListener('pointerdown',()=>{wavePointer=true});window.addEventListener('pointerup',()=>{wavePointer=false});window.addEventListener('pointercancel',()=>{wavePointer=false});let waveTab='orders';const tabs=['receiving','putaway','orders','stock','events','manager','supervisor','network','study','closeout'];
 opEl('day-mode').onchange=e=>{dayMode=e.target.value;request()};
-function syncSound(){for(const id of ['audio-toggle','fishing-sound','legend-sound','press-sound']){opEl(id).textContent=ambience.enabled?'Som ligado':'Ativar som';opEl(id).setAttribute('aria-pressed',String(ambience.enabled))}}
-opEl('audio-toggle').onclick=opEl('fishing-sound').onclick=opEl('legend-sound').onclick=()=>{if(ambience.enabled)ambience.stop();else ambience.start();syncSound()};
-opEl('press-sound').onclick=()=>{if(ambience.enabled)ambience.stop();else {ambience.start();startPress(pressScene)}syncSound();request()};
-opEl('press-replay').onclick=()=>{startPress(pressScene);request()};
+// Browser autoplay policies require a trusted gesture, never an extra sound-menu click.
+let soundStorage;try{soundStorage=window.localStorage}catch{}
+const soundPreference=createSoundPreference(soundStorage),soundIds=['audio-toggle','fishing-sound','legend-sound','press-sound'];
+let soundUnlocked=false;
+function syncSound(){for(const id of soundIds){const button=opEl(id);button.textContent=soundLabel(soundPreference.wanted,ambience.audible);button.setAttribute('aria-pressed',String(soundPreference.wanted));button.title=!soundPreference.wanted?'Ativar som':ambience.audible?'Desligar som':'O som inicia ao interagir com o mapa'}}
+function unlockSound(){if(!soundPreference.wanted||ambience.audible)return;
+ try{if(!ambience.start())return}catch{return}
+ if(!soundUnlocked){soundUnlocked=true;if(activeView==='mystery-station'){startPress(pressScene);request()}else if(activeView==='mystery-river'){playLegend(legend);ambience.legendCue();request()}}
+ syncSound();
+}
+function gestureSound(e){if(!e.isTrusted||e.target.closest?.(soundIds.map(id=>'#'+id).join(',')))return;unlockSound()}
+for(const event of ['pointerup','click','keydown'])document.addEventListener(event,gestureSound,{capture:true,passive:true});
+for(const id of soundIds)opEl(id).onclick=()=>{if(!soundPreference.wanted){soundPreference.set(true);soundUnlocked=false;unlockSound()}else if(!ambience.audible){unlockSound()}else{soundPreference.set(false);ambience.stop();soundUnlocked=false}syncSound();request()};
+syncSound();
+opEl('press-replay').onclick=()=>{ambience.silencePress();startPress(pressScene);request()};
 opEl('legend-replay').onclick=()=>{playLegend(legend);ambience.legendCue();request()};
 opEl('fishing-replay').onclick=()=>{routine.fishingTime=0;scenicFollow=true;request()};
 const dayLight=()=>dayMode==='night'?0:dayMode==='day'?1:daylight(life.hour);
@@ -325,11 +337,11 @@ function tickEnvironment(){
   ambience.update(weather,dayLight(),near);
   opEl('fishing-controls').hidden=activeView!=='river';if(activeView==='river')opEl('fishing-status').textContent=ready?fishingPose(routine.fishingTime).phase:'Pescaria pausada pelo clima';
  }
- else if(ambience.enabled){ambience.stop();syncSound()}
+ // Pausing visuals does not change the persistent user audio preference.
  const [legendX,legendY]=unproject(cam.u,cam.v);if(advanceLegend(legend,dt,{x:legendX,y:legendY,scale:cam.scale,enabled:animate})){ambience.legendCue();syncMysteryMarkers()}if(activeView==='mystery-river')opEl('legend-status').textContent=legend.age<legendDuration?'Lenda do Rio das Almas · aparição':'Lenda do Rio das Almas · silêncio';
- if(advancePress(pressScene,dt,{x:legendX,y:legendY,scale:cam.scale,enabled:animate||activeView==='mystery-station'}))ambience.pressCue();if(activeView==='mystery-station'){opEl('press-status').textContent=pressPhase(pressScene);if(pressScene.age<pressDuration&&now-lastWorldFrame>Math.max(60,lastRender*2.2))request()}
+ const wasPressNear=pressScene.inside;if(advancePress(pressScene,dt,{x:legendX,y:legendY,scale:cam.scale,enabled:animate||activeView==='mystery-station'}))ambience.pressCue();if(wasPressNear&&!pressScene.inside)ambience.silencePress();if(activeView==='mystery-station'){opEl('press-status').textContent=pressPhase(pressScene);if(pressScene.age<pressDuration&&now-lastWorldFrame>Math.max(60,lastRender*2.2))request()}
  drawWeather(weatherG,w,h,weather,cam,screen,roofOpen,lastRect&&visibleCD(lastRect),focusEnabled,dayLight(),lights,techOpen&&lastRect&&techVisible(lastRect)?techPlot:null);if(animate&&flightPose(routine).z>=4)drawFlight(weatherG,w,h,screen,cam.scale,routine,weather,dayLight());if(animate&&legend.age<legendDuration)drawLegend(weatherG,screen,cam.scale,legend.age,dayLight());
- if(now-lastRoster>500){lastRoster=now;syncTech();syncOperation();const sky=opEl('sky-clock');sky.textContent=(dayLight()>.4?'☀':'☾')+' '+clock();sky.title=dayLight()>.4?'Sol · período diurno':'Lua · período noturno';opEl('routine-status').textContent=routine.people.map(p=>(p.id==='paulo'?'Paulo':'Leandro')+': '+p.status).join(' · ');if(requestedQuality==='auto'){const slow=quality==='auto'&&renderMean>52,fast=quality==='economy'&&renderMean<22;qualityStreak=slow||fast?qualityStreak+1:0;if(qualityStreak>= (slow?8:24)){quality=slow?'economy':'auto';qualityStreak=0;groundCache=null;request()}}opEl('render-status').textContent='Quadro '+lastRender.toFixed(0)+' ms · '+(quality==='economy'?'econômico':'auto');if(!opEl('wave-panel').hidden&&!wavePointer)syncWave();opEl('weather-status').textContent=animate?weatherName(weather):'Ambiente pausado';opEl('city-clock').textContent='Dia '+(life.day+1)+' · '+clock();opEl('workforce-status').textContent=(workforce.workers+7+(putaway.jobs.length?2:0))+' colaboradores · '+workforce.tasks.length+' células · '+waveSnapshot(wave).checked+'/'+wave.orders.length+' liberados';const list=opEl('workforce-list');if(!list.hidden){list.replaceChildren(...workforce.tasks.map(t=>{const d=document.createElement('button');d.type='button';d.textContent=t.names.join(' e ')+' · '+t.role+' — '+t.activity;d.onclick=()=>{const a=workforce.objects.find(o=>o.layer==='actor'&&o.name===t.names[0]);if(!a)return;setView('cd');const [u,v]=project(...cdWorld(a.x,a.y));cam.u=u;cam.v=v;cam.scale=12;cameraClamp();request()};return d}))}}
+ if(now-lastRoster>500){lastRoster=now;syncSound();syncTech();syncOperation();const sky=opEl('sky-clock');sky.textContent=(dayLight()>.4?'☀':'☾')+' '+clock();sky.title=dayLight()>.4?'Sol · período diurno':'Lua · período noturno';opEl('routine-status').textContent=routine.people.map(p=>(p.id==='paulo'?'Paulo':'Leandro')+': '+p.status).join(' · ');if(requestedQuality==='auto'){const slow=quality==='auto'&&renderMean>52,fast=quality==='economy'&&renderMean<22;qualityStreak=slow||fast?qualityStreak+1:0;if(qualityStreak>= (slow?8:24)){quality=slow?'economy':'auto';qualityStreak=0;groundCache=null;request()}}opEl('render-status').textContent='Quadro '+lastRender.toFixed(0)+' ms · '+(quality==='economy'?'econômico':'auto');if(!opEl('wave-panel').hidden&&!wavePointer)syncWave();opEl('weather-status').textContent=animate?weatherName(weather):'Ambiente pausado';opEl('city-clock').textContent='Dia '+(life.day+1)+' · '+clock();opEl('workforce-status').textContent=(workforce.workers+7+(putaway.jobs.length?2:0))+' colaboradores · '+workforce.tasks.length+' células · '+waveSnapshot(wave).checked+'/'+wave.orders.length+' liberados';const list=opEl('workforce-list');if(!list.hidden){list.replaceChildren(...workforce.tasks.map(t=>{const d=document.createElement('button');d.type='button';d.textContent=t.names.join(' e ')+' · '+t.role+' — '+t.activity;d.onclick=()=>{const a=workforce.objects.find(o=>o.layer==='actor'&&o.name===t.names[0]);if(!a)return;setView('cd');const [u,v]=project(...cdWorld(a.x,a.y));cam.u=u;cam.v=v;cam.scale=12;cameraClamp();request()};return d}))}}
  // Bounded world redraw rate, lower on expensive/crowded views.
  frameBudget=Math.max(cam.scale>.55?(quality==='economy'?125:55):cam.scale>.17?180:550,lastRender*2.2);if((cam.scale>.55&&(animate||running)||running&&cam.scale>.055&&(!distribution.finished||life.people.some(p=>p.pos)))&&now-lastWorldFrame>frameBudget)request()
 }
