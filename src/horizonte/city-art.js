@@ -29,10 +29,10 @@ export function paintLot(g,l,scale){
    if(scale>.5&&type==='mercado'){for(let x=-w+1;x<w-1;x+=2.5)polygon(g,rect(l,x,-d+.5,x+.08,front+.05),'#ebe3cd')}
  }
 }
-export function paintLotShadow(g,l,scale){
+export function paintLotShadow(g,l,scale,light=null){
  if(scale<.18)return;const s=styles[l.style],bw=s.w/2,front=-l.rear/2-s.d/2,back=-l.rear/2+s.d/2,base=rect(l,-bw-.15,front-.15,bw+.15,back+.15);
- const shift=[s.h*.55,-s.h*.27],q=[...base,...base.map(([x,y])=>[x+shift[0],y+shift[1]])].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
- const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),half=[];for(const p of q){while(half.length>1&&cross(half.at(-2),half.at(-1),p)<=0)half.pop();half.push(p)}const upper=[];for(const p of q.reverse()){while(upper.length>1&&cross(upper.at(-2),upper.at(-1),p)<=0)upper.pop();upper.push(p)}polygon(g,[...half.slice(0,-1),...upper.slice(0,-1)],'#2d45384b');
+ const shift=light?[s.h*light.x,s.h*light.y]:[s.h*.55,-s.h*.27],q=[...base,...base.map(([x,y])=>[x+shift[0],y+shift[1]])].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),half=[];for(const p of q){while(half.length>1&&cross(half.at(-2),half.at(-1),p)<=0)half.pop();half.push(p)}const upper=[];for(const p of q.reverse()){while(upper.length>1&&cross(upper.at(-2),upper.at(-1),p)<=0)upper.pop();upper.push(p)}polygon(g,[...half.slice(0,-1),...upper.slice(0,-1)],light?'rgba(25,38,50,'+light.opacity+')':'#2d45384b');
  if(scale>.65)polygon(g,base.map(([x,y])=>[x+.46,y-.22]),'#283b324a')
 }
 export function yardTree(l){if(l.kind!=='residencial'||l.rear<5||hash(l.id,22,14)>.72)return null;
