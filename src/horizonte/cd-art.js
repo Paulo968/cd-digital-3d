@@ -4,6 +4,7 @@ import {building,parcel,sectors,docks,racks,flows,benches,staging,corridors,worl
 import {cdAtlas as A} from './cd-atlas.js';
 import {pilot} from './cd-operation.js';
 import {emptyRacks,emptyFlows,emptyBenches} from './workforce.js';
+import {integratedRackIds} from './putaway-integrated.js';
 import {receivingClearDocks,receivingLanes} from './receiving.js';
 import {drawOperationObject} from './cd-live-art.js';
 const colors={concrete:'#bfc8bd',yard:'#747c76',wall:'#6f8b89',line:'#f1d38a',roof:'#a6b7b2',green:'#6e8b58'};
@@ -11,7 +12,7 @@ const south=-80, north=80, west=-125,east=125;
 export const parkedTrucks=docks.filter((d,i)=>[1,5,9,14,19,22].includes(i)).map((d,i)=>box('TR'+(i+1),'truck',d.x,-89.3,2.6,16.4,{frame:10+i%3,dock:d.id}));
 const yardCabin=box('gate','cabin',-77,-122,5.4,3.6,{frame:13});
 const paintedPallets=staging.filter(p=>!receivingClearDocks.has(p.dock)&&hash(p.x*10,p.y*10,78)<.27).map(p=>({...p,frame:7+Math.floor(hash(p.x,p.y,31)*3)}));
-const rackObjects=racks.map(a=>({...a,frame:a.id===pilot.slot.rackId||emptyRacks.has(a.id)?0:hash(a.x*10,a.y*10,13)<.08?0:1+Math.floor(hash(a.x*10,a.y*10,38)*3)}));
+const rackObjects=racks.map(a=>({...a,frame:a.id===pilot.slot.rackId||emptyRacks.has(a.id)||integratedRackIds.has(a.id)?0:hash(a.x*10,a.y*10,13)<.08?0:1+Math.floor(hash(a.x*10,a.y*10,38)*3)}));
 const flowObjects=flows.map(a=>({...a,frame:a.id===pilot.flow.id||emptyFlows.has(a.id)?15:4+(hash(a.x*10,a.y*10,12)>.45?1:0)}));
 const benchObjects=benches.map(a=>({...a,frame:a.id===pilot.bench.id||emptyBenches.has(a.id)?14:6}));
 const interiorObjects=[...rackObjects,...flowObjects,...benchObjects,...paintedPallets];

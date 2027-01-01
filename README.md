@@ -207,3 +207,9 @@ Paulo Zaqueu assume a gerência do CD, com central física, avatar em ronda, pai
 [Explorar V13](https://paulo968.github.io/cd-digital-3d/horizonte/?v=13) · [Documentação](docs/horizonte-v13.md)
 
 Três docas de entrada independentes (R01, R03 e R11), seis manifestos de entrada, seis colaboradores dedicados, janelas de chegada, fila, transpaleteiras, conferência e inspeção simuladas. Os paletes saem dos veículos sobre garfos e permanecem nos endereços de entrada. Gerência controla novas admissões por doca. O estoque de treinamento de entrada ainda é segregado do WMS de saída.
+
+## Horizonte — V14: ciclo integrado e fechamento
+
+[Explorar V14](https://paulo968.github.io/cd-digital-3d/horizonte/?v=14) · [Documentação](docs/horizonte-v14.md)
+
+Os quatro paletes aprovados do recebimento chegam aos endereços aéreos, passam por reabastecimento físico e entram no mesmo WMS das ondas de picking. Painel de OTs, lote rastreável, bloqueio de quarentena, novas ondas de reposição e fechamento com conciliação. O estudo Flow Rack 2.0 continua disponível como comparação teórica.
