@@ -28,5 +28,7 @@ export function makeAmbience(){
   else if(id==='swim'||id==='climb'){burst(t,.38,1050,.37*level);burst(t+.2,.24,650,.16*level)}
   else if(id==='cast'){burst(t,.32,1500,.21*level);tone(t+.21,.12,450,180,.08*level)}
  }
- return {start,stop,update,fishingCue,get enabled(){return enabled}};
+ // A quiet supernatural breath, not music or a jumpscare. Only after user enables sound.
+ function legendCue(){if(!enabled||!ctx)return;const t=ctx.currentTime+.02;burst(t,1,560,.24,'bandpass');tone(t,.85,220,142,.09,'sine');for(let i=0;i<5;i++){burst(t+.7+i*.29,.65,780+i*75,.10,'bandpass');tone(t+.74+i*.29,.48,420+i*18,300+i*12,.035,'sine')}}
+ return {start,stop,update,fishingCue,legendCue,get enabled(){return enabled}};
 }
