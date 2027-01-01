@@ -56,9 +56,10 @@ export function liveProcessMetrics(w){
  const cells=w.cells.map(c=>{
   const orders=w.orders.filter(o=>o.sku===c.sku),queued=orders.filter(o=>o.status==='fila'&&o.arrival<=w.time),released=orders.filter(o=>o.checkedAt!==null&&o.checkedQty===o.qty),holds=orders.filter(o=>o.status==='divergência');
   const buffer=orders.filter(o=>o.status==='liberado').length,active=!!c.active,paused=w.supervisor.pausedCells.includes(c.id),pick=c.lots.filter(l=>l.quality==='livre').reduce((n,l)=>n+l.pick,0);
+  const reserve=c.lots.filter(l=>l.quality==='livre').reduce((n,l)=>n+l.reserve,0),quarantine=c.lots.filter(l=>l.quality!=='livre').reduce((n,l)=>n+l.reserve,0);
   const oldest=queued.length?Math.max(...queued.map(o=>Math.max(0,w.time-o.arrival))):0;
   const cycles=released.map(o=>Math.max(0,o.checkedAt-o.arrival));
-  return {id:c.id,sku:c.sku,queued:queued.length,oldest,buffer,holds:holds.length,active,paused,pick,released:released.length,p90:cycles.length?percentile(cycles,.9):null,reason:holds.length?'Divergência':paused?'Célula suspensa':queued.length&&pick<3&&!active?'Picking sem saldo':queued.length&&buffer>=5?'Buffer cheio':queued.length&&!w.supervisor.auto?'Alocação suspensa':queued.length?'Fila de pedidos':buffer?'Aguardando coleta':active?'Em operação':'Sem espera'};
+  return {id:c.id,sku:c.sku,queued:queued.length,oldest,buffer,holds:holds.length,active,paused,pick,reserve,quarantine,released:released.length,p90:cycles.length?percentile(cycles,.9):null,reason:holds.length?'Divergência':paused?'Célula suspensa':queued.length&&pick<3&&!active?'Picking sem saldo':queued.length&&buffer>=5?'Buffer cheio':queued.length&&!w.supervisor.auto?'Alocação suspensa':queued.length?'Fila de pedidos':buffer?'Aguardando coleta':active?'Em operação':'Sem espera'};
  });
  const priority=c=>c.holds?5:c.paused&&c.queued?4:c.queued&&c.pick<3&&!c.active?3:c.queued?2:c.buffer?1:0;
  cells.sort((a,b)=>priority(b)-priority(a)||b.oldest-a.oldest||b.buffer-a.buffer);

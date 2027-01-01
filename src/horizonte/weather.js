@@ -1,7 +1,7 @@
 // Original procedural weather. Independent from the logistics clock.
 // Smooth, bounded changes and rare single lightning events; no external assets.
 import {hash,clamp,project,plot,towns} from './geography.js';
-import {lightingProfile,cutawayPolygon,paintAmbient,paintStreetLights,tracePolygon} from './lighting.js';
+import {lightingProfile,cutawayPolygon,paintAmbient,paintStreetLights,paintIndoorLights,tracePolygon} from './lighting.js';
 export const modes=['auto','clear','rain','storm'];
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 export function targets(seconds,mode='auto'){
@@ -28,7 +28,8 @@ export function drawWeather(g,w,h,s,cam,screen,roofOpen,visible,focus,day=1,ligh
  g.clearRect(0,0,w,h);if(w<1||h<1)return;
  const profile=lightingProfile(day,s.cloud),mask=[...(roofOpen&&visible?[cutawayPolygon(screen,cam.scale)]:[]),...(extraIndoor?[cutawayPolygon(screen,cam.scale,extraIndoor,12)]:[])];
  paintAmbient(g,w,h,profile,mask);
- paintStreetLights(g,w,h,profile,lights,screen,cam.scale,mask);
+ paintStreetLights(g,w,h,profile,lights,screen,cam.scale,mask,s.rain);
+ paintIndoorLights(g,w,h,profile,screen,cam.scale,[...(roofOpen&&visible?[plot]:[]),...(extraIndoor?[extraIndoor]:[])]);
  if(day>.25&&cam.scale>.3&&s.rain<.65){
   g.save();g.globalAlpha=(1-s.rain/.65)*.86;
   for(const b of birds){
