@@ -4,7 +4,7 @@ import {command} from './supervisor.js';
 import {orderTemplates,skuCatalog} from './order-engine.js';
 import {motionPlan,sampleMotion} from './motion-plan.js';
 import {box} from './cd-layout.js';
-export const managerName='Paulo Zaqueu';
+export const managerName='Saulov';
 export const managerDesk=box('manager-desk','desk',11.5,-56.75,2.4,1.2);
 export const managerBoard=box('manager-board','board',11.5,-54,2.5,.3);
 export const meetingTable=box('manager-meeting','meeting-table',-8,-66,5,2.2);
