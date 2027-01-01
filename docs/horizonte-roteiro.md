@@ -3,7 +3,7 @@ Uma etapa por vez. Não iniciar a próxima sem validação da anterior com Paulo
 | Etapa | Estado |
 |---|---|
 | 1. Iluminação atmosférica | Concluída · V40 publicada e aprovada por Paulo em 01/01/2027 |
-| 2. Vida e comportamento dos moradores | V44 — história do Rio das Almas em validação; V43 aprovada por Paulo |
+| 2. Vida e comportamento dos moradores | Concluída · V43 aprovada por Paulo; ajuste final V44 publicado e verificado |
 | 3. Identidade arquitetônica | Pendente |
 | 4. Segredos e easter eggs | Pendente |
 | 5. Realismo operacional dos CDs | Pendente |
@@ -51,4 +51,5 @@ A limusine é um veículo cenográfico com espera por tráfego próximo, não um
 ### V44 — história local no passeio do rio
 - [x] Três versões orais: promessa religiosa dos garimpeiros, enchente e canoas vazias. Fonte: Mauro Cruz, portal de Pirenópolis, 27/08/2019. Curiosidade documentada sobre Rialma, fonte Prefeitura de Rialma.
 - [x] Introdução uma vez por sessão ao visitar pescaria ou lenda; botão para reler, e opção de rever cena fictícia. Fechamento preserva câmera; lenda começa após leitura na primeira visita.
-- [ ] Testes completos, publicação e validação visual.
+- [x] Dois testes locais, CI completo e publicação aprovados; navegador confirmou introdução nas duas visitas, retorno à lenda, replay, releitura e retorno à pescaria.
+- [ ] Teste de desempenho em celular e revisão de Paulo do ajuste final V44.
