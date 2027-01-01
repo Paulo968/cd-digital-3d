@@ -82,7 +82,7 @@ export function advancePutaway(s,r,w,dt,ready=true){
  }
  return s;
 }
-export function putawayCommand(s){s.paused=!s.paused;s.audit.push({time:s.time,receipt:'Gerência',msg:s.paused?'Paulo suspendeu novas OTs':'Paulo retomou novas OTs'});return true}
+export function putawayCommand(s){s.paused=!s.paused;s.audit.push({time:s.time,receipt:'Gerência',msg:s.paused?'Saulo suspendeu novas OTs':'Saulo retomou novas OTs'});return true}
 export function putawayObjects(s,r){
  const j=s.active;if(!j)return s.jobs.length?[{...pose(...home,0,E),lift:0,reach:0,id:'putaway-reach',name:'Gabriel · retrátil',kind:'reach',layer:'actor',indoor:true,color:'#638b9b',time:0}]:[];
  const p=putawayPrograms.find(p=>p.n===j.n),o=r.appointments.find(x=>x.id===j.receipt);
