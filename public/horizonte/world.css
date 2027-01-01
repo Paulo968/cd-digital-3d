@@ -134,3 +134,9 @@
 #dem-credit{max-width:min(540px,90vw);border:1px solid #d8c99a77;background:#20372e;color:#f3eee0;border-radius:12px;padding:20px;font-size:13px}
 #dem-credit::backdrop{background:#0009}
 @media(max-width:600px){#terrain-status{top:62px;max-width:calc(100% - 24px)}#terrain-toggle{padding:5px 7px;min-width:34px;font-size:12px}}
+
+/* Residential scenes: explicit actions, no accidental camera jumps. */
+#scene-exit{display:flex;align-items:center;gap:5px;max-width:calc(100vw - 24px);padding:5px;white-space:normal;box-shadow:0 4px 14px #13272d66}
+#scene-exit>button{pointer-events:auto;padding:8px 10px;min-height:38px;font-size:11px;white-space:nowrap}
+#scene-exit>button[hidden],#scene-exit>span[hidden]{display:none!important}
+@media(max-width:600px){#scene-exit>button{padding:7px 8px;min-height:40px;font-size:10px}}
