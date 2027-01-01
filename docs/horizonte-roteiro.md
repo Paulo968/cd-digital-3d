@@ -3,7 +3,7 @@ Uma etapa por vez. Não iniciar a próxima sem validação da anterior com Paulo
 | Etapa | Estado |
 |---|---|
 | 1. Iluminação atmosférica | Concluída · V40 publicada e aprovada por Paulo em 01/01/2027 |
-| 2. Vida e comportamento dos moradores | V41 publicada; 149 testes aprovados, cenas verificadas em desktop; aprovação de Paulo pendente |
+| 2. Vida e comportamento dos moradores | V42 — população ampliada e homenagem musical em validação; etapa permanece aberta a pedido de Paulo |
 | 3. Identidade arquitetônica | Pendente |
 | 4. Segredos e easter eggs | Pendente |
 | 5. Realismo operacional dos CDs | Pendente |
@@ -29,3 +29,11 @@ Limites: sombras são aproximações 2D e não sombras geométricas de cada telh
 - [x] Verificação ao vivo no navegador: menu Vida, praça de Ceres às 06:09, passeio de Rafael com Tico, acompanhamento opt-in e quadra às 18:09 com dois jogadores. Sete locais, treze moradores novos; testes locais também cobrem chuva, noite e trajetórias.
 - [ ] Aprovação de Paulo e teste de desempenho no celular.
 As cenas locais são uma simulação ilustrativa, não itinerários completos de casa a praça. O horário visual escolhido controla as cenas sociais; a economia usa seu relógio próprio. O cão e a bola são modelos procedurais no modo pixel e formas simplificadas no modo 3D experimental.
+
+### V42 — ampliação da etapa 2, por solicitação de Paulo
+- [x] Circuitos de pedestres nas ruas de Ceres e Rialma, validados contra ruas, lotes e rio; mais visitantes nas praças.
+- [x] População de 281 personagens locais, em 60 pontos, incluindo 52 circuitos de calçada; horários diferentes e saída gradual pela chuva.
+- [x] Menu Vida com contador de ativos/total e acesso a todos os pontos sem sobrecarregar a navegação.
+- [x] Visita fictícia de Oliver: limusine branca original em percurso sobre ruas existentes, acompanhável pelo menu Vida; trilha instrumental original `Estrada de Domingo`, tocada apenas com som habilitado e câmera próxima. Sem áudio, melodia, figurino ou assets de clipe de Oliver Tree.
+- [ ] Publicação, verificação em navegador e aprovação de Paulo.
+A limusine é um veículo cenográfico com espera por tráfego próximo, não um simulador completo de trânsito; circuitos de calçada são percursos locais, não deslocamentos completos de origem/destino.
