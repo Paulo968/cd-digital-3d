@@ -134,3 +134,8 @@
 #dem-credit{max-width:min(540px,90vw);border:1px solid #d8c99a77;background:#20372e;color:#f3eee0;border-radius:12px;padding:20px;font-size:13px}
 #dem-credit::backdrop{background:#0009}
 @media(max-width:600px){#terrain-status{top:62px;max-width:calc(100% - 24px)}#terrain-toggle{padding:5px 7px;min-width:34px;font-size:12px}}
+
+/* Prevent legacy controls from flashing prior to the responsive dock mounting. */
+#world:not(.dock-ready)>nav,#world:not(.dock-ready)>#operation,#world:not(.dock-ready)>.environment,#world:not(.dock-ready)>.bottom,#world:not(.dock-ready)>#panel,#world:not(.dock-ready)>#home-tools,#world:not(.dock-ready)>#cd-tools,#world:not(.dock-ready)>#tech-tools,#world:not(.dock-ready)>#tech-metrics{visibility:hidden}
+#home-radio-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;background:#33403d;border-radius:8px;font-size:12px}#home-radio-tools[hidden]{display:none}#home-radio-file{max-width:100%;font:inherit}
+.home-foot{flex-wrap:wrap;gap:8px}.home-foot #home-status{flex:1 1 200px;font-size:12px;color:#efddae}
