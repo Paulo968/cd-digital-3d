@@ -73,7 +73,7 @@ export function advanceReceiving(s,dt){
  return s;
 }
 export function receivingCommand(s,action,dock){
- const i=receivingDocks.indexOf(dock);if(action!=='pause'||i<0)return false;s.paused[i]=!s.paused[i];s.audit.push({time:s.time,actor:'Paulo Zaqueu',msg:(s.paused[i]?'Novos veículos suspensos · ':'Doca retomada · ')+dock});return true;
+ const i=receivingDocks.indexOf(dock);if(action!=='pause'||i<0)return false;s.paused[i]=!s.paused[i];s.audit.push({time:s.time,actor:'Saulo',msg:(s.paused[i]?'Novos veículos suspensos · ':'Doca retomada · ')+dock});return true;
 }
 function activePose(lane,o){
  const {x}=lane,p=plans[lane.index][o.round];let trans=point(x,-75.2,0,-PI/2),truck=point(x,truckHome,0,-PI/2),worker=point(x+3.05,-60.8,0,-PI/2),lift=0;
