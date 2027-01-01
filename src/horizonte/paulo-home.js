@@ -1,6 +1,6 @@
 // Original cutaway residence, rendered only while the home dialog is open.
-export function drawPauloHome(canvas,lit=true){
- const g=canvas.getContext('2d');canvas.width=720;canvas.height=530;g.imageSmoothingEnabled=false;
+export function drawPauloHome(canvas,lit=true,time=0){
+ const g=canvas.getContext('2d');if(canvas.width!==720)canvas.width=720;if(canvas.height!==530)canvas.height=530;g.imageSmoothingEnabled=false;
  const p=(x,y,z=0)=>[Math.round(352+(x-y)*25),Math.round(110+(x+y)*13-z*29)];
  const poly=(v,c,stroke)=>{g.beginPath();v.forEach((a,i)=>{const q=p(...a);if(i)g.lineTo(...q);else g.moveTo(...q)});g.closePath();g.fillStyle=c;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1;g.stroke()}};
  const line=(v,c,w=1)=>{g.beginPath();v.forEach((a,i)=>{const q=p(...a);if(i)g.lineTo(...q);else g.moveTo(...q)});g.strokeStyle=c;g.lineWidth=w;g.stroke()};
@@ -58,12 +58,66 @@ export function drawPauloHome(canvas,lit=true){
  // Warm lamps, controlled independently of the city.
  const glow=(x,y,z)=>{const [sx,sy]=p(x,y,z);const grad=g.createRadialGradient(sx,sy,2,sx,sy,54);grad.addColorStop(0,'#ffcf7270');grad.addColorStop(1,'#ffcf7200');g.fillStyle=grad;g.fillRect(sx-55,sy-55,110,110)};
  box(2.02,7.25,.42,.42,0,.12,wood);box(2.18,7.41,.08,.08,.12,1.64,wood);box(1.95,7.18,.54,.54,1.68,.43,['#edce8b','#d3a45e','#bb8450']);
- if(!lit){g.fillStyle='#13273f65';g.fillRect(0,0,720,530);glow(2.2,7.4,1.9);glow(9.5,6.4,2.4);glow(8.7,.75,1.5)}
+ // Fireplace is built into the living room behind the family.
+ const stone=['#b39a80','#756858','#5f5349'];
+ box(3.85,.12,2.1,.65,0,2.35,stone);box(3.55,.62,2.65,.85,0,.16,stone);
+ box(3.68,.13,2.44,.73,2.26,.18,wood);
+ poly([[4.2,.79,.2],[5.55,.79,.2],[5.55,.79,1.52],[4.2,.79,1.52]],'#211c1e');
+ const fire=(o,h,c)=>poly([[4.25+o,.83,.24],[4.43+o,.83,.36+h],[4.64+o,.83,.18],[4.8+o,.83,.23]],c);
+ if(!lit){fire(.05,.74+.12*Math.sin(time*8),'#f17a35');fire(.42,.9+.16*Math.sin(time*11),'#fda943');fire(.3,.46+.09*Math.cos(time*9),'#ffe184')}
+ function person(x,y,z,h,shirt,skin,hair,player=false){
+  const k=h/1.7;box(x-.18*k,y-.15*k,.36*k,.3*k,z,.55*k,['#49525c','#303c45','#28323b']);
+  box(x-.25*k,y-.17*k,.5*k,.34*k,z+.55*k,.64*k,[shirt,shirt,'#334448']);
+  box(x-.20*k,y-.16*k,.4*k,.32*k,z+1.19*k,.36*k,[skin,skin,'#a46b4b']);
+  box(x-.23*k,y-.18*k,.46*k,.36*k,z+1.51*k,.16*k,[hair,hair,hair]);
+  if(player){const bow=Math.sin(time*3.4)*.38;line([[x-.44,y+.15,z+1.12],[x+.44,y+.15,z+1.35]],'#b87c40',8);line([[x-.42,y+.20,z+1.15],[x+.62,y+.20,z+1.34]],'#f9c27e',2);line([[x+.1+bow,y+.23,z+.85],[x+.1+bow,y+.23,z+1.72]],'#e7d0a0',2);line([[x-.24,y+.10,z+.8],[x-.43,y+.19,z+1.15]],skin,6);line([[x+.24,y+.1,z+.8],[x+.1+bow,y+.23,z+1.03]],skin,6)}
+ }
+ if(!lit){person(4.6,2.8,0,1.75,'#527c80','#c78d63','#382d28',true);person(3.2,6.1,.63,1.4,'#a75b73','#d6a275','#6c4330');person(4.4,6.1,.63,1.05,'#d3a54d','#c99169','#4e3b2a');person(5.55,6.1,.63,.94,'#8278ad','#e3b084','#795436');}
+ if(!lit){g.fillStyle='#13273f65';g.fillRect(0,0,720,530);glow(4.85,.86,.85);glow(2.2,7.4,1.9);glow(9.5,6.4,2.4);glow(8.7,.75,1.5)}
 }
-export function mountPauloHome(){
- const dialog=document.querySelector('#paulo-home'),canvas=document.querySelector('#home-canvas'),toggle=document.querySelector('#home-light');let day=true;
- const paint=()=>{drawPauloHome(canvas,day);toggle.textContent=day?'Modo noite':'Modo dia';toggle.setAttribute('aria-pressed',String(!day))};
- document.querySelector('#enter-home').onclick=()=>{paint();dialog.showModal()};
+// A separate modern apartment, not a reskin of the family home.
+export function drawCamilaHome(canvas,lit=true,time=0){
+ const g=canvas.getContext('2d');if(canvas.width!==720)canvas.width=720;if(canvas.height!==530)canvas.height=530;
+ const pt=(x,y,z=0)=>[360+(x-y)*31,115+(x+y)*16-z*34];
+ const poly=(a,c)=>{g.fillStyle=c;g.beginPath();a.forEach((v,i)=>i?g.lineTo(...pt(...v)):g.moveTo(...pt(...v)));g.closePath();g.fill()};
+ const box=(x,y,w,d,z,h,c)=>{poly([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]],c[1]);poly([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],c[2]);poly([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],c[0])};
+ const line=(a,c,w=2)=>{g.beginPath();a.forEach((v,i)=>i?g.lineTo(...pt(...v)):g.moveTo(...pt(...v)));g.strokeStyle=c;g.lineWidth=w;g.stroke()};
+ g.fillStyle='#19272e';g.fillRect(0,0,720,530);
+ const wood=['#c29c76','#8d7059','#685446'],sage=['#839e96','#516963','#405652'],paper=['#e7d8bf','#ac9c82','#95866e'],black=['#414b53','#27333b','#20272e'];
+ box(0,0,10,8,-.3,.3,wood);
+ for(let y=0;y<8;y+=.5)line([[0,y,.01],[10,y,.01]],'#82694f60',1);
+ poly([[0,0,0],[10,0,0],[10,0,3.2],[0,0,3.2]],'#b4b4a9');poly([[0,0,0],[0,8,0],[0,8,3.2],[0,0,3.2]],'#929e98');
+ for(const [a,b] of [[1,4.3],[5.6,8.9]]){poly([[a,.03,.88],[b,.03,.88],[b,.03,2.75],[a,.03,2.75]],lit?'#a9cdd7':'#263b58');line([[a,.04,.88],[b,.04,.88],[b,.04,2.75],[a,.04,2.75],[a,.04,.88]],'#d6d9cd',5);line([[(a+b)/2,.04,.9],[(a+b)/2,.04,2.75]],'#d6d9cd',3)}
+ if(!lit){for(let i=0;i<14;i++){const x=1.2+(i*17%28)*.1;poly([[x,.06,1.1],[x+.09,.06,1.1],[x+.09,.06,1.22],[x,.06,1.22]],'#f6cc84')}}
+ box(1.1,1.1,2.75,.75,0,.85,wood);box(1.2,1.2,.64,.48,.85,.12,black);box(2.15,1.2,1.27,.45,.85,.55,black);
+ // Radio knobs, grille and illuminated tuning dial.
+ poly([[2.24,1.66,1.0],[3.32,1.66,1.0],[3.32,1.66,1.28],[2.24,1.66,1.28]],lit||time<2.4?'#747977':'#e8b66e');
+ for(let i=0;i<5;i++)line([[2.26+i*.12,1.67,1.02],[2.26+i*.12,1.67,1.24]],'#333c3f',1);
+ box(1.1,3.1,1.1,3.5,0,.5,sage);box(.88,3.1,.3,3.5,.48,.78,sage);box(1.18,3.13,.96,.3,.48,.45,sage);box(1.18,6.3,.96,.3,.48,.45,sage);
+ poly([[2.35,2.7,.02],[6.5,2.7,.02],[6.5,6.75,.02],[2.35,6.75,.02]],'#5c6866');
+ box(3.15,4.2,1.8,1.05,0,.52,wood);box(3.45,4.45,.65,.35,.52,.07,paper);
+ box(7.15,1.05,2.2,.82,0,.9,sage);box(7.4,1.3,1.5,.22,.9,.86,black);box(7.7,3.05,.85,.85,0,.54,paper);
+ box(8.6,5.5,.75,.75,0,.8,wood);box(8.87,5.75,.13,.13,.8,1.12,black);box(8.55,5.45,.8,.8,1.87,.45,paper);
+ for(const [x,y] of [[.6,7.15],[9,7.15]]){box(x,y,.45,.45,0,.35,wood);for(let a=0;a<4;a++)box(x+.07*(a%2),y+.09*a,.28,.25,.35,.65+.1*(a%3),sage)}
+ if(!lit){const phase=time,walking=phase<4,reach=walking&&phase>2;
+ const x=walking?2.9- Math.min(phase/2,1)*.55:1.8,y=walking?2.7-Math.min(phase/2,1)*.65:4.65,z=walking?0:.5;
+ box(x-.18,y-.15,.36,.3,z,.55,black);box(x-.26,y-.17,.52,.34,z+.55,.65,['#a67485','#925970','#6e485f']);box(x-.2,y-.15,.4,.3,z+1.2,.35,['#d9a77e','#bc8b6b','#a97656']);box(x-.23,y-.19,.46,.38,z+1.48,.22,['#58433b','#49352e','#49352e']);
+ if(reach)line([[x+.2,y,z+.85],[2.8,1.7,1.12]],'#d9a77e',6);
+ g.fillStyle='#14283c60';g.fillRect(0,0,720,530);
+ for(const q of [...(time>=2.4?[[2.8,1.6,1.2]]:[]),[8.9,5.8,2.1]]){const [x,y]=pt(...q),a=g.createRadialGradient(x,y,1,x,y,65);a.addColorStop(0,'#ffd28b70');a.addColorStop(1,'#ffd28b00');g.fillStyle=a;g.fillRect(x-65,y-65,130,130)}
+ }
+}
+export function mountPauloHome({getView,getNight}){
+ const dialog=document.querySelector('#paulo-home'),canvas=document.querySelector('#home-canvas'),toggle=document.querySelector('#home-light'),title=document.querySelector('#home-title'),sub=document.querySelector('#home-subtitle'),activity=document.querySelector('#home-activity');let override=null,frame=0,started=0,view='ipe';
+ const night=()=>override??getNight();
+ const paint=()=>{const n=night(),camila=view==='camila-home',t=(performance.now()-started)/1000;
+  (camila?drawCamilaHome:drawPauloHome)(canvas,!n,t);toggle.textContent=n?'Modo dia':'Modo noite';toggle.setAttribute('aria-pressed',String(n));
+  const status=n?(camila?(t<2.4?'Camila ligando o rádio…':'Rádio · Luzes de Rialma (original)'):'Violino · Mais Perto, Meu Deus, de Ti'):'Rotina diurna';if(activity.textContent!==status)activity.textContent=status;
+ };
+ const loop=()=>{if(!dialog.open)return;paint();frame=setTimeout(loop,100)};
+ document.querySelector('#enter-home').onclick=()=>{if(dialog.open)return;view=getView();override=null;started=performance.now();title.textContent=view==='camila-home'?'Casa da Camila':'Casa do Saulov';sub.textContent=view==='camila-home'?'Rialma · sala de estar':'Ceres · sala, cozinha e jantar';dialog.showModal();loop()};
  document.querySelector('#leave-home').onclick=()=>dialog.close();
- toggle.onclick=()=>{day=!day;paint()};
+ dialog.addEventListener('close',()=>{clearTimeout(frame);override=null});
+ toggle.onclick=()=>{override=!night();started=performance.now();paint()};
+ return {get open(){return dialog.open},get night(){return night()},get playing(){return night()&&(view!=='camila-home'||performance.now()-started>=2400)},get view(){return view}};
 }

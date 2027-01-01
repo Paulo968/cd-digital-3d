@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+import {homeNight,homeGain,homeSource} from '../src/horizonte/night-life.js';
+import {isSceneView} from '../src/horizonte/scene-navigation.js';
+const saulov={x:0,y:0},camila={x:500,y:500};const state={night:true,view:'region',dialog:false,preview:false,x:0,y:0,scale:3,saulov,camila};
+test('night schedule and manual lighting',()=>{assert.equal(homeNight(19),true);assert.equal(homeNight(2),true);assert.equal(homeNight(12),false);assert.equal(homeNight(12,'night'),true);assert.equal(homeNight(23,'day'),false)});
+test('house audio fades, does not bleed across map, and stops in daylight',()=>{assert.ok(homeGain(0,0,saulov,3)>homeGain(25,0,saulov,3));assert.equal(homeGain(49,0,saulov,3),0);assert.equal(homeSource(state).id,'violin');assert.equal(homeSource({...state,x:500,y:500}).id,'radio');assert.equal(homeSource({...state,scale:.1}),null);assert.equal(homeSource({...state,night:false}),null)});
+test('interior day/night preview overrides only opened house',()=>{assert.equal(homeSource({...state,view:'camila-home',dialog:true,preview:true}).id,'radio');assert.equal(homeSource({...state,dialog:true,preview:false}),null);assert.equal(isSceneView('camila-home'),true)});
+test('startup menu is hidden before dock mounts; links and build-compatible assets exist',()=>{const h=readFileSync(new URL('../public/horizonte/index.html',import.meta.url),'utf8');assert.match(h,/#world:not\(\.dock-ready\)>nav/);assert.match(h,/data-view="camila-home"/);assert.match(h,/src="world\.js"/);assert.match(h,/Casa do Saulov/);assert.match(h,/Casa da Camila/)});

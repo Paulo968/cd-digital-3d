@@ -51,10 +51,10 @@ export function drawIpeHouse(g,screen,scale,day=1,carAtHome=true){
  cube(5.18,-10.06,.45,.12,.55,.26,['#f2e1b4','#b7a378','#ffefc9']);cube(6.79,-10.06,.45,.12,.55,.26,['#f2e1b4','#b7a378','#ffefc9']);
  }
  // Four original neighbours outside, posed at their physical feet. Pixel clusters at close zoom.
- for(const o of [...family].sort((a,b)=>P(a.x,a.y)[1]-P(b.x,b.y)[1])){
+ for(const o of (day<.48?[]:[...family]).sort((a,b)=>P(a.x,a.y)[1]-P(b.x,b.y)[1])){
   const h=o.h,k=h/1.7,x=o.x,y=o.y;cube(x-.24*k,y-.17*k,.48*k,.34*k,0,.12*k,['#293a3b','#1d292b','#667574']);cube(x-.20*k,y-.15*k,.40*k,.30*k,.12*k,.55*k,[o.pants,'#34444b',o.pants]);cube(x-.29*k,y-.19*k,.58*k,.38*k,.67*k,.56*k,[o.shirt,'#44545b',o.shirt]);cube(x-.22*k,y-.17*k,.44*k,.34*k,1.23*k,.36*k,[o.skin,'#a97250',o.skin]);cube(x-.24*k,y-.19*k,.48*k,.38*k,1.51*k,.19*k,[o.hair,o.hair,o.hair]);if(scale>4){cube(x-.39*k,y-.12*k,.13*k,.24*k,.72*k,.41*k,[o.skin,'#a97250',o.skin]);cube(x+.29*k,y-.12*k,.13*k,.24*k,.72*k,.41*k,[o.skin,'#a97250',o.skin])}
  }
  cube(-7.4,-8.3,.8,.39,.14,.37,['#a8744e','#80553a','#c69a70']);cube(-6.75,-8.35,.35,.42,.40,.35,['#ad7a50','#80553a','#cba577']);for(const x of [-7.3,-6.8])cube(x,-8.28,.12,.12,0,.23,['#79513b','#553e33','#9a6b4c']);
  if(scale>1.5){line([[-12,-11,0],[-12,-5,0]],'#507143',.2);for(const x of [-12,11])for(let y=-11;y<=11;y+=2)cube(x,y,.13,.13,0,.9,['#a7a18b','#797760','#d7cbb0'])}
 }
-export const ipeLabel='Casa do Paulo';
+export const ipeLabel='Casa do Saulov';

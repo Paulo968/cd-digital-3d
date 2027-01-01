@@ -1,5 +1,5 @@
 // Local visits are transient: preserve the exact map position rather than loading the whole region.
-export const sceneViews=new Set(['mystery-station','mystery-river','river','aircraft','airport','ipe']);
+export const sceneViews=new Set(['mystery-station','mystery-river','river','aircraft','airport','ipe','camila-home']);
 export const isSceneView=view=>sceneViews.has(view);
 export function rememberSceneReturn(saved,from,to,camera,extras={}){
  if(!isSceneView(to))return null;
