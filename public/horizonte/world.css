@@ -60,3 +60,29 @@
 @media(max-width:600px){nav button{flex:0 0 auto;font-size:11px;min-height:36px;padding:6px 8px}}
 
 #home-tools{position:absolute;top:138px;left:20px;z-index:5}#home-tools button{background:#dfc995;color:#263a2e}#paulo-home{width:min(900px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:16px;border:1px solid #dfc99566;border-radius:15px;background:#20282d;color:#f4eee0;box-shadow:0 20px 90px #0008;overflow:auto;touch-action:pan-y}#paulo-home::backdrop{background:#14201dcc;backdrop-filter:blur(6px)}.home-head,.home-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}.home-head h2{margin:0;font-size:20px}.home-head p,.home-foot span{color:#b5c5be;font-size:12px;margin:4px 0}.home-foot button{min-width:112px}#home-canvas{position:relative;display:block;width:100%;height:auto;max-height:68dvh;object-fit:contain;image-rendering:pixelated;margin:6px 0}@media(max-width:600px){#home-tools{top:120px;left:8px}#paulo-home{padding:10px}.home-head h2{font-size:17px}.home-head button{font-size:12px;padding:6px 8px}.home-foot span{font-size:10px}}
+
+/* V22 responsive dock: reuse the old controls, not duplicate them. */
+#world-dock{position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:12;display:flex;flex-direction:column;gap:5px;padding:6px;background:#172e2ceF;border:1px solid #c7d5b044;border-radius:15px;box-shadow:0 6px 30px #10251e55;touch-action:manipulation}
+#world-dock>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 3px;min-height:59px;width:72px;border:0;border-radius:9px;background:transparent;color:#e5ebda;font-size:10px;font-weight:700}
+#world-dock>button[aria-expanded=true]{background:#dfc995;color:#233e36}.dock-icon{font-size:23px;line-height:1.1;font-weight:500}
+#dock-panels{position:absolute;z-index:11;right:105px;top:50%;transform:translateY(-50%);width:min(342px,calc(100vw - 125px));touch-action:pan-y}
+.dock-popover{background:#172e2cf5;border:1px solid #d9c99566;border-radius:14px;padding:12px;box-shadow:0 12px 36px #10251e77;max-height:min(72dvh,660px);overflow:auto;touch-action:pan-y}
+.dock-popover[hidden]{display:none}.dock-heading{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:800;margin-bottom:8px;color:#f1e5c8}.dock-heading button{min-height:29px;padding:0 9px;font-size:18px}
+#dock-panels nav,#dock-panels #operation,#dock-panels .environment,#dock-panels .bottom,#dock-panels #panel,#dock-panels #home-tools,#dock-panels #cd-tools{position:static;inset:auto;transform:none;width:100%;max-width:none;box-shadow:none;margin:0;background:transparent;border:0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
+#dock-panels [hidden]{display:none!important}
+#dock-panels nav button{flex:1 1 44%;min-height:42px;text-align:left}#dock-panels #operation{display:block}#dock-panels #operation .op-body{max-height:none;overflow:visible}
+#dock-panels #panel{display:block}#dock-panels #close{display:none}#dock-panels #panel p,#dock-panels #panel h2{margin-right:0}
+#dock-panels #home-tools,#dock-panels #cd-tools{margin-top:8px}#dock-panels #cd-zone{max-width:100%;width:100%}
+#dock-panels .bottom{display:flex;align-items:flex-start;flex-direction:column}#dock-panels .environment{font-size:12px}#dock-panels #environment-controls{max-width:none}
+#sky-clock{display:inline-flex;align-items:center;justify-content:center;min-width:70px;padding:7px 8px;border:1px solid #dfc99544;border-radius:8px;background:#203a31c9;color:#f2d99d;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+#routine-status{margin-top:7px;font-size:11px;color:#e5d4a8}#world.dock-ready #wave-panel{right:106px;bottom:35px;z-index:15}
+#world.dock-ready #building{right:104px}#world.dock-ready #notice{top:82px}
+@media(max-width:760px){
+ #world-dock{top:auto;right:8px;left:8px;bottom:calc(18px + env(safe-area-inset-bottom));transform:none;flex-direction:row;justify-content:space-around;gap:3px;padding:4px}
+ #world-dock>button{width:auto;flex:1;min-width:0;min-height:53px;font-size:10px;gap:3px}.dock-icon{font-size:21px}
+ #dock-panels{top:auto;right:8px;left:8px;bottom:calc(83px + env(safe-area-inset-bottom));transform:none;width:auto}
+ .dock-popover{max-height:min(65dvh,560px);padding:10px}#world.dock-ready #wave-panel{top:68px;left:8px;right:8px;bottom:calc(83px + env(safe-area-inset-bottom));width:auto}
+ #world.dock-ready #building{left:8px;right:8px;top:70px;bottom:auto;width:auto}
+ #world.dock-ready footer{font-size:8px;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ header{padding:10px 8px;gap:4px}.header-actions{display:flex;gap:4px;align-items:center}.header-actions button{padding:5px 7px;min-height:34px;font-size:11px}#sky-clock{font-size:10px;min-width:55px;padding:5px 3px}h1{font-size:17px}.identity{gap:5px}header p{font-size:10px}
+}
