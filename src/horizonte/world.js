@@ -1,3 +1,4 @@
+import {mountPauloHome} from './paulo-home.js';
 import {ipeHouse,ipeContains,ipeDrive,paintIpeGround,drawIpeHouse,ipeLabel} from './ipe-house.js';
 import {createPutaway,advancePutaway,putawaySnapshot,putawayObjects,putawayCommand} from './putaway-integrated.js';
 import {createReceiving,advanceReceiving,receivingObjects,receivingSnapshot,receivingCommand,receivingLanes} from './receiving.js';
@@ -104,7 +105,7 @@ function cameraClamp(){const maxSpan=Math.max(w,h)/16000;cam.scale=clamp(cam.sca
 function setView(view){following=false;followingTruck=false;followingManager=false;opCollapsed=view!=='cd';syncOperation();activeView=view;roofOpen=view==='cd';selectedZone=null;document.querySelector('#building').hidden=true;syncCD();const a=[-1490,-280],b=[1198.1,-258],p=plot;let box=view==='ceres'?[a[0]-85,a[1]-85,a[0]+85,a[1]+85]:view==='rialma'?[b[0]-85,b[1]-85,b[0]+85,b[1]+85]:view==='cd'?[p.x-219,p.y-135,p.x+181,p.y+135]:view==='ipe'?[ipeHouse.x-21,ipeHouse.y-25,ipeHouse.x+21,ipeHouse.y+16]:[bounds[0]+320,bounds[1]+300,bounds[2]-90,bounds[3]-260];cam=fit(box,w,h,Math.min(w*.06,40));if((view==='ceres'||view==='rialma')&&w<h*.8)cam.scale=Math.max(cam.scale,3);if(view==='region'&&w<h*.8){cam.scale=Math.max(cam.scale,.075);cam.u=-100;cam.v=210}cameraClamp();for(const btn of document.querySelectorAll('[data-view]'))btn.classList.toggle('selected',btn.dataset.view===view);request()}
 function resize(){const rect=root.getBoundingClientRect();w=Math.round(rect.width/PIXEL);h=Math.round(rect.height/PIXEL);land.width=water.width=weatherCanvas.width=w;land.height=water.height=weatherCanvas.height=h;if(!cam)setView('ceres');else request()}
 const zonePicker=document.querySelector('#cd-zone');for(const s of sectors){const o=document.createElement('option');o.value=s.id;o.textContent=s.name;zonePicker.append(o)}
-function syncCD(){document.querySelector('#cd-tools').hidden=activeView!=='cd';document.querySelector('#cd-roof').textContent=roofOpen?'Fechar telhado':'Abrir telhado';document.querySelector('#cd-roof').setAttribute('aria-pressed',String(!roofOpen));document.querySelector('#cd-routes').disabled=!roofOpen;document.querySelector('#cd-routes').setAttribute('aria-pressed',String(showRoutes&&roofOpen));zonePicker.value=selectedZone||''}
+function syncCD(){document.querySelector('#home-tools').hidden=activeView!=='ipe';document.querySelector('#cd-tools').hidden=activeView!=='cd';document.querySelector('#cd-roof').textContent=roofOpen?'Fechar telhado':'Abrir telhado';document.querySelector('#cd-roof').setAttribute('aria-pressed',String(!roofOpen));document.querySelector('#cd-routes').disabled=!roofOpen;document.querySelector('#cd-routes').setAttribute('aria-pressed',String(showRoutes&&roofOpen));zonePicker.value=selectedZone||''}
 function focusSector(id){following=false;followingTruck=false;followingManager=false;syncOperation();if(!id){setView('cd');return}const z=sectorById[id];if(!z)return;roofOpen=true;activeView='cd';selectedZone=id;const a=cdWorld(z.x0-7,z.y0-7),b=cdWorld(z.x1+7,z.y1+7);cam=fit([...a,...b],w,h,Math.min(w*.10,45));cameraClamp();syncCD();request()}
 zonePicker.onchange=()=>focusSector(zonePicker.value);
 document.querySelector('#cd-roof').onclick=()=>{roofOpen=!roofOpen;syncCD();request()};
@@ -116,6 +117,7 @@ land.addEventListener('pointerup',e=>{if(moved||pointer.size!==1||cam.scale<.5)r
 document.querySelector('#building-close').onclick=()=>document.querySelector('#building').hidden=true;
 for(const type of ['pointerup','pointercancel','lostpointercapture'])land.addEventListener(type,e=>pointer.delete(e.pointerId));
 land.addEventListener('wheel',e=>{e.preventDefault();following=false;followingTruck=false;followingManager=false;syncOperation();const [x,y]=local(e);cam=zoomAt(cam,Math.exp(-e.deltaY*.0015),x,y,w,h);cameraClamp();request()},{passive:false});
+mountPauloHome();
 for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('click',()=>setView(b.dataset.view));
 for(const [id,factor] of [['in',1.4],['out',1/1.4]])document.querySelector('#'+id).onclick=()=>{following=false;followingTruck=false;followingManager=false;syncOperation();cam=zoomAt(cam,factor,w/2,h/2,w,h);cameraClamp();request()};
 document.querySelector('#home').onclick=()=>setView('region');

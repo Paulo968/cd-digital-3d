@@ -58,3 +58,5 @@
 
 #labels .ipe-label{background:#44655c;border-color:#e4cc8c;color:#fff1ce;font-size:11px}
 @media(max-width:600px){nav button{flex:0 0 auto;font-size:11px;min-height:36px;padding:6px 8px}}
+
+#home-tools{position:absolute;top:138px;left:20px;z-index:5}#home-tools button{background:#dfc995;color:#263a2e}#paulo-home{width:min(900px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:16px;border:1px solid #dfc99566;border-radius:15px;background:#20282d;color:#f4eee0;box-shadow:0 20px 90px #0008;overflow:auto;touch-action:pan-y}#paulo-home::backdrop{background:#14201dcc;backdrop-filter:blur(6px)}.home-head,.home-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}.home-head h2{margin:0;font-size:20px}.home-head p,.home-foot span{color:#b5c5be;font-size:12px;margin:4px 0}.home-foot button{min-width:112px}#home-canvas{position:relative;display:block;width:100%;height:auto;max-height:68dvh;object-fit:contain;image-rendering:pixelated;margin:6px 0}@media(max-width:600px){#home-tools{top:120px;left:8px}#paulo-home{padding:10px}.home-head h2{font-size:17px}.home-head button{font-size:12px;padding:6px 8px}.home-foot span{font-size:10px}}

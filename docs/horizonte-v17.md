@@ -1,0 +1,2 @@
+# Horizonte V17 — Casa do Paulo
+Residência original no lote próximo ao CD definido na V16. Fachada de dois pavimentos, garagem, carro rosa genérico, telhado texturizado, jardim e moradores decorativos. Interior em corte isométrico abre por botão dedicado e é desenhado apenas ao abrir ou alternar a iluminação. Sem carregamento de imagens externas. Referências do usuário utilizadas para direção artística, não copiadas literalmente. Não há navegação livre nem simulação de moradores no interior.
