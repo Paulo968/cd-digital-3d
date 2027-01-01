@@ -1,18 +1,32 @@
 export function makeAmbience(){
- let ctx=null,gain=null,wind=null,rain=null,thunder=null,lastBird=-100,lastBolt=0,enabled=false;
+ let ctx=null,gain=null,wind=null,rain=null,thunder=null,lastBird=-100,lastBolt=0,enabled=false,water=null,waterBuffer=null;
  function start(){
   if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;ctx=new AC();gain=ctx.createGain();gain.gain.value=0;gain.connect(ctx.destination);
    const noise=(type,freq)=>{const src=ctx.createBufferSource(),buf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=buf.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){v=.85*v+.15*(Math.random()*2-1);d[i]=v}src.buffer=buf;src.loop=true;const filter=ctx.createBiquadFilter();filter.type=type;filter.frequency.value=freq;const vol=ctx.createGain();vol.gain.value=0;src.connect(filter).connect(vol).connect(gain);src.start();return vol};
-   wind=noise('lowpass',310);rain=noise('highpass',1200);thunder=noise('lowpass',96);
+   wind=noise('lowpass',310);rain=noise('highpass',1200);thunder=noise('lowpass',96);water=noise('bandpass',510);waterBuffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const wd=waterBuffer.getChannelData(0);for(let i=0;i<wd.length;i++)wd[i]=Math.random()*2-1;
   }
   ctx.resume().catch(()=>{});enabled=true;gain.gain.setTargetAtTime(.25,ctx.currentTime,.15);return true
  }
  function stop(){enabled=false;if(ctx)gain.gain.setTargetAtTime(0,ctx.currentTime,.12)}
- function update(weather,day){
+ function update(weather,day,nearRiver=0){
   if(!enabled||!ctx)return;
-  const t=ctx.currentTime;wind.gain.setTargetAtTime(.11+weather.wind*.36,t,.2);rain.gain.setTargetAtTime(weather.rain*.85,t,.15);
+  const t=ctx.currentTime;water.gain.setTargetAtTime(nearRiver*.42,t,.22);wind.gain.setTargetAtTime(.11+weather.wind*.36,t,.2);rain.gain.setTargetAtTime(weather.rain*.85,t,.15);
   if(weather.bolt!==lastBolt){lastBolt=weather.bolt;thunder.gain.setValueAtTime(0,t);thunder.gain.linearRampToValueAtTime(.7,t+.5);thunder.gain.exponentialRampToValueAtTime(.001,t+3)}
   if(day>.6&&weather.rain<.35&&t-lastBird>5+Math.random()*3){lastBird=t;const o=ctx.createOscillator(),v=ctx.createGain();o.frequency.setValueAtTime(2100,t);o.frequency.exponentialRampToValueAtTime(3100,t+.12);o.frequency.exponentialRampToValueAtTime(1800,t+.27);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.045,t+.05);v.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(v).connect(gain);o.start(t);o.stop(t+.3)}
  }
- return {start,stop,update,get enabled(){return enabled}};
+ // Short original sound effects, synthesized only on cue crossings.
+ function burst(at,duration,freq,volume,type='bandpass'){
+  const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),v=ctx.createGain();src.buffer=waterBuffer;filter.type=type;filter.frequency.setValueAtTime(freq,at);filter.frequency.exponentialRampToValueAtTime(Math.max(80,freq*.48),at+duration);filter.Q.value=.9;v.gain.setValueAtTime(.0001,at);v.gain.exponentialRampToValueAtTime(volume,at+.018);v.gain.exponentialRampToValueAtTime(.0001,at+duration);src.connect(filter).connect(v).connect(gain);src.start(at);src.stop(at+duration+.02);
+ }
+ function tone(at,duration,freq,end,volume,type='triangle'){const o=ctx.createOscillator(),v=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,at);o.frequency.exponentialRampToValueAtTime(end,at+duration);v.gain.setValueAtTime(.0001,at);v.gain.exponentialRampToValueAtTime(volume,at+.015);v.gain.exponentialRampToValueAtTime(.0001,at+duration);o.connect(v).connect(gain);o.start(at);o.stop(at+duration+.02)}
+ function fishingCue(id,level=1){if(!enabled||!ctx||level<=0)return;const t=ctx.currentTime+.012;
+  if(id==='bark'){// short noisy glottal pulses and descending resonances for a small dog
+   tone(t,.19,310,145,.27*level,'sawtooth');burst(t,.18,960,.42*level);burst(t+.025,.19,1850,.30*level);
+  }else if(id==='splash'){burst(t,.82,1250,.9*level);burst(t,.45,255,.7*level,'lowpass');for(let i=0;i<6;i++)burst(t+.12+i*.09,.14,1800-i*130,.12*level)}
+  else if(id==='fish'||id==='bite'){burst(t,.28,1250,.32*level);tone(t,.14,520,190,.12*level);if(id==='fish')burst(t+.25,.2,1800,.24*level)}
+  else if(id==='reel'){for(let i=0;i<10;i++)burst(t+i*.095,.045,1600,.15*level)}
+  else if(id==='swim'||id==='climb'){burst(t,.38,1050,.37*level);burst(t+.2,.24,650,.16*level)}
+  else if(id==='cast'){burst(t,.32,1500,.21*level);tone(t+.21,.12,450,180,.08*level)}
+ }
+ return {start,stop,update,fishingCue,get enabled(){return enabled}};
 }
