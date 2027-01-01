@@ -146,3 +146,5 @@
 @media(max-width:760px){#life-scenes button{min-height:38px}#life-panel{gap:5px}#world-dock>button{min-width:0;flex:1 1 0;padding:3px 1px}}
 
 #world:not(.dock-ready) #life-panel{display:none}
+
+#life-area-select{width:100%;min-height:36px;color:#e0eadd;background:#223e34;border:1px solid #85aa9666;border-radius:7px;padding:6px;font-size:11px}#life-scenes{max-height:245px;overflow-y:auto}#life-people{max-height:190px;overflow-y:auto}#dock-vida{max-height:min(78vh,700px);overflow-y:auto}@media(max-width:760px){#dock-vida{max-height:calc(100dvh - 160px)}#life-scenes{max-height:170px}#life-people{max-height:150px}}
