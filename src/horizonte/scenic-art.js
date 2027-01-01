@@ -1,5 +1,6 @@
 // Metric, original polygon meshes with directional face lighting and contact shadows.
 // World space geometry is kept separate from the simulation and uses the existing canvas projection.
+import {fishingPose} from './fishing.js';
 import {hash,clamp,riverDistance,halfRiver} from './geography.js';
 const rgb=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];
 const tint=(c,k)=>'rgb('+rgb(c).map(v=>Math.round(clamp(v*k,0,255))).join(',')+')';
@@ -8,7 +9,7 @@ function polygon(g,pts,color){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,
 function line(g,pts,color,width=1){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=color;g.lineWidth=width;g.stroke()}
 function mesh(g,screen,s,p){
  const c=Math.cos(p.a||0),n=Math.sin(p.a||0),faces=[];
- const world=([x,y,z=0])=>[p.x+x*c-y*n,p.y+x*n+y*c,z+(p.z||0)];
+ const world=([x,y,z=0])=>{const r=p.roll||0,yy=y*Math.cos(r)-z*Math.sin(r),zz=y*Math.sin(r)+z*Math.cos(r);return [p.x+x*c-yy*n,p.y+x*n+yy*c,zz+(p.z||0)]};
  const point=v=>{const [x,y,z]=world(v),q=screen(x,y);return [q[0],q[1]-z*s*.866]};
  const face=(vs,col,flat=false)=>{
   const w=vs.map(world),a=w[0],b=w[1],d=w[2],u=b.map((v,i)=>v-a[i]),v=d.map((v,i)=>v-a[i]);
@@ -25,7 +26,13 @@ function mesh(g,screen,s,p){
  function roof(x,y,z,w,d,h,col){const a=[x,y,z],b=[x+w,y,z],c=[x+w,y+d,z],d0=[x,y+d,z],e=[x,y+d/2,z+h],f=[x+w,y+d/2,z+h];face([a,b,f,e],col);face([e,f,c,d0],col);face([b,c,f],col);face([d0,a,e],col)}
  function tube(rings,col,segments=10){for(let i=0;i<rings.length-1;i++){const ring=(r,j)=>[r[0],r[1]+Math.cos(j/segments*Math.PI*2)*r[3],r[2]+Math.sin(j/segments*Math.PI*2)*r[4]];for(let j=0;j<segments;j++)face([ring(rings[i],j),ring(rings[i],j+1),ring(rings[i+1],j+1),ring(rings[i+1],j)],col)}}
  const flush=()=>{faces.sort((a,b)=>a.depth-b.depth);for(const f of faces)polygon(g,f.pts,f.col)};
- return {point,face,box,roof,tube,flush};
+ // Joint-to-joint prism for independently animated arms, legs and tails.
+ function limb(a,b,width,col){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dx,dy,dz)||1;
+  const ax=Math.abs(dz/l)>.9?1:0,az=ax?0:1,ux=dy*az,uy=dz*ax-dx*az,uz=-dy*ax,ul=Math.hypot(ux,uy,uz)||1,u=[ux/ul*width/2,uy/ul*width/2,uz/ul*width/2],v=[(dy*u[2]-dz*u[1])/l,(dz*u[0]-dx*u[2])/l,(dx*u[1]-dy*u[0])/l];
+  const ring=p=>[[1,1],[-1,1],[-1,-1],[1,-1]].map(([i,j])=>p.map((q,k)=>q+u[k]*i+v[k]*j));const A=ring(a),B=ring(b);
+  for(let i=0;i<4;i++){const j=(i+1)%4;face([A[i],A[j],B[j],B[i]],col)}face(B,col);face(A.reverse(),col)
+ }
+ return {point,face,box,roof,tube,limb,flush};
 }
 function shadow(g,screen,s,x,y,rx,ry,alpha=.24){const [a,b]=screen(x,y);g.fillStyle='rgba(24,43,31,'+alpha+')';g.beginPath();g.ellipse(a,b,Math.max(1,rx*s),Math.max(1,ry*s),0,0,Math.PI*2);g.fill()}
 const apron={x:-78,y:-79,w:156,d:40};
@@ -105,9 +112,9 @@ export function planeArt(g,screen,s,p,time=0,day=1){
  if(s>.65){const center=point([4.45,0,1.28]),rad=1.15,phase=time*13;for(let i=0;i<2;i++){const a=phase+i*Math.PI/2;line(g,[point([4.45,Math.cos(a)*-rad,1.28+Math.sin(a)*-rad]),point([4.45,Math.cos(a)*rad,1.28+Math.sin(a)*rad])],'#364647aa',Math.max(1,s*.14))}g.fillStyle='#b5c5c6';g.fillRect(center[0]-.2*s,center[1]-.2*s,.4*s,.4*s)}
  if(day<.5||s>2){for(const side of [-1,1]){const q=point([-1.1,side*5.91,1.94]);g.fillStyle=side===1?'#82dba1':'#fa775b';g.fillRect(q[0],q[1],Math.max(1,s*.21),Math.max(1,s*.21))}}
 }
-export function boatArt(g,screen,s,p,time,day,weather){
- if(s<.27)return;const bob=Math.sin(time*.12)*.07;
- const m=mesh(g,screen,s,{...p,z:bob}),{point,face,box}=m;
+export function boatArt(g,screen,s,p,time,day,weather,sceneTime=0){
+ if(s<.27)return;const f=fishingPose(sceneTime),bob=Math.sin(sceneTime*2)*.055;
+ const m=mesh(g,screen,s,{...p,z:bob,roll:f.roll}),{point,face,box,limb}=m;
  const ring=[[-3,-.75],[1.7,-.95],[3.2,0],[1.7,.95],[-3,.75]],bottom=[[-2.8,-.52],[1.7,-.62],[2.9,0],[1.7,.62],[-2.8,.52]];
  // Reflections, wake and animated ripples have world-space geometry.
  // Procedural river surface: stationary spatial seeds, animated glimmers, varied depth tone.
@@ -129,17 +136,40 @@ export function boatArt(g,screen,s,p,time,day,weather){
  for(const x of [-1.75,.05,1.6])box(x,-.82,.45,.42,1.64,.13,'#bc9362');
  for(let i=0;i<5;i++){const j=(i+1)%5;const inner=v=>[v[0]*.96,v[1]*.85,.66];face([[...ring[i],.66],[...ring[j],.66],inner(ring[j]),inner(ring[i])],'#eee1bd')}
  box(-3.15,-.24,.05,.38,.48,.66,'#3d5759');box(-3.27,-.31,.67,.61,.62,.32,'#526b6a');
- // Fisher: anatomically separate legs, shoes, torso, head, hat, arms and hands.
- box(-1.64,-.32,.31,.6,.24,.19,'#364950');box(-1.64,.09,.31,.6,.24,.19,'#364950');box(-1.14,-.32,.32,.28,.23,.13,'#514535');box(-1.14,.09,.32,.28,.23,.13,'#514535');
- box(-1.85,-.27,.53,.46,.54,.48,'#b2613a');box(-1.83,-.24,1.01,.38,.48,.28,'#cb926b');box(-1.89,-.32,1.27,.56,.64,.08,'#927249');box(-1.8,-.23,1.35,.36,.46,.15,'#d0ae72');
- box(-1.78,-.38,.75,.63,.15,.17,'#b2613a');box(-1.22,-.38,.76,.26,.15,.15,'#cc9a70');box(-1.78,.23,.78,.55,.14,.15,'#b2613a');box(-1.24,.23,.79,.24,.14,.14,'#cc9a70');
- // Small dog with separate paws, snout, ears and wagging tail.
- for(const x of [1.02,1.53])for(const y of [-.25,.19])box(x,y,.48,.13,.15,.30,'#a16b43');
- box(.98,-.28,.74,.76,.63,.37,'#ba824d');box(1.54,-.23,1.02,.38,.52,.37,'#d09b63');box(1.82,-.16,1.02,.24,.38,.19,'#ecc79b');box(2.03,-.04,1.12,.07,.14,.1,'#423c36');
- box(1.56,-.32,1.10,.19,.15,.27,'#785037');box(1.56,.23,1.10,.19,.15,.27,'#785037');
- box(1.45,-.29,.98,.09,.61,.09,'#b44b38');box(.45,-.58,.31,.46,.34,.28,'#647d8a');box(.43,-.60,.59,.50,.38,.07,'#dae1c9');
+ // Articulated character: feet, knees, hips, shoulders and hands are separate joints.
+ const {x,y,hip,lean,arm,swim}=f;
+ const shoulder=[x+.08,y+lean*.22,hip+.46],head=[x+.1,y+lean*.32,hip+.65];
+ const elbow=[x+.32,y-.25+lean*.12,hip+.30+arm*.38],hand=[x+.58,y-.35+lean*.14,hip+.30+arm*.62];
+ if(!swim&&hip>.02){
+  for(const side of [-1,1]){const v=y+side*.13,knee=[x+.28,v,Math.max(.38,hip-.23)],foot=[x+.54,v,Math.max(.32,hip-.55)];limb([x,v,hip],knee,.20,'#354a55');limb(knee,foot,.17,'#354a55');box(foot[0]-.04,foot[1]-.09,foot[2]-.07,.27,.18,.12,'#514535')}
+ }
+ limb([x,y,hip],shoulder,.46,'#b66139');
+ limb([shoulder[0],shoulder[1]-.23,shoulder[2]-.03],elbow,.15,'#ba6d41');limb(elbow,hand,.13,'#cf9b74');
+ const e2=[x+.26,y+.27,hip+.31+Math.sin(f.t*4)*.08],h2=[x+.49,y+.22,hip+.31+(swim?Math.abs(arm)*.32:.07)];
+ limb([shoulder[0],shoulder[1]+.22,shoulder[2]-.05],e2,.15,'#b66139');limb(e2,h2,.13,'#cf9b74');
+ box(head[0]-.16,head[1]-.18,head[2]-.10,.33,.36,.27,'#d3a27a');box(head[0]-.23,head[1]-.26,head[2]+.15,.51,.53,.07,'#8f7049');box(head[0]-.15,head[1]-.19,head[2]+.22,.35,.38,.15,'#d3ae73');
+ box(head[0]+.16,head[1]-.14,head[2]+.04,.026,.07,.045,'#493e33');
+ // Dog shifts toward the side and barks, with a visibly opening jaw.
+ const dx=f.dogX,dy=f.dogY,dz=f.dogHop+(f.bark?.055*Math.sin(f.t*30):0);
+ for(const xx of [-.24,.28])for(const yy of [-.24,.18]){const step=.065*Math.sin(f.t*11+xx*9+yy*12)*(f.t>11&&f.t<15?1:.15);limb([dx+xx,dy+yy,.76+dz],[dx+xx+step,dy+yy,.48],.13,'#a16b43')}
+ box(dx-.3,dy-.29,.74+dz,.76,.58,.36,'#ba824d');box(dx+.27,dy-.22,.99+dz,.38,.45,.37,'#d09b63');
+ box(dx+.57,dy-.15,1.08+dz,.25,.31,.15,'#ecc79b');box(dx+.58,dy-.15,1.04+dz-(f.bark?.09:0),.20,.3,.075,'#b98254');box(dx+.79,dy-.055,1.13+dz,.07,.12,.07,'#423c36');
+ box(dx+.29,dy-.30,1.05+dz,.18,.14,.26,'#785037');box(dx+.29,dy+.21,1.05+dz,.18,.14,.26,'#785037');
+ box(dx+.46,dy-.23,1.22+dz,.035,.06,.045,'#332e28');box(dx+.19,dy-.29,.96+dz,.08,.58,.08,'#b44b38');
+ limb([dx-.3,dy,.93+dz],[dx-.8,dy+Math.sin(f.t*9)*.29,1.16+dz],.11,'#a16b43');
+ box(.45,-.58,.31,.46,.34,.28,'#647d8a');box(.43,-.60,.59,.50,.38,.07,'#dae1c9');
+ if(f.fish){const v=f.fish,tail=Math.sin(f.t*17)*.12; // silver-green fish, tail flicks independently
+  const A=[v.x-.32,v.y,v.z],B=[v.x+.28,v.y,v.z],C=[v.x,v.y-.15,v.z],D=[v.x,v.y+.15,v.z],T=[v.x,v.y,v.z+.19],U=[v.x,v.y,v.z-.14];
+  for(const poly of [[A,C,T],[C,B,T],[B,D,T],[D,A,T],[C,A,U],[B,C,U],[D,B,U],[A,D,U]])face(poly,'#93c5b4');
+  face([[v.x-.28,v.y,v.z],[v.x-.51,v.y+tail,v.z+.2],[v.x-.51,v.y-tail,v.z-.17]],'#6a9e9c');box(v.x+.18,v.y-.097,v.z+.045,.06,.035,.055,'#263d3e');
+ }
  m.flush();
- line(g,[point([1.0,0,.9]),point([.55,Math.sin(time*.24)*.22,1.18]),point([.35,Math.sin(time*.24)*.32,1.35])],'#a16b43',Math.max(1,s*.11));
- const tip=[-.1,-3.5,2.12+Math.sin(time*.07)*.14];line(g,[point([-1.05,-.31,.87]),point([-.6,-1.8,1.67]),point(tip)],'#635739',Math.max(1,s*.075));line(g,[point(tip),point([-.1,-3.5,.02])],'#e3ebd2a0',1);
- const float=point([-.1,-3.5,.04]);g.fillStyle='#ec7852';g.fillRect(float[0],float[1],Math.max(1,s*.15),Math.max(1,s*.24));
+ // Rod follows the hand, bends under load, and floats alongside the boat during the fall.
+ const dropped=f.t>=16.15&&f.t<23.2;
+ const base=dropped?[-1.6,-.92,.13]:hand,tip=dropped?[.2,-2.2,.04]:[hand[0]+.65,hand[1]-2.8*Math.cos(f.rod*.76),Math.max(.2,hand[2]+1.1+f.rod*.9)],mid=[mix(base[0],tip[0],.55),mix(base[1],tip[1],.55),mix(base[2],tip[2],.55)+.17];
+ line(g,[point(base),point(mid),point(tip)],'#635739',Math.max(1,s*.075));
+ if(!dropped){const end=f.fish?[f.fish.x,f.fish.y,f.fish.z]:[tip[0],tip[1],.04+(f.t>7.5&&f.t<8.8?-.09*Math.abs(Math.sin(f.t*15)):0)];line(g,[point(tip),point(end)],'#e3ebd2c0',1);if(!f.fish){const q=point(end);g.fillStyle='#ef8055';g.fillRect(q[0],q[1],Math.max(1,s*.13),Math.max(1,s*.23))}}
+ function spray(x,y,t,large){if(t<0)return;const q=point([x,y,0]);g.save();g.globalAlpha=(1-t)*.85;g.strokeStyle='#d4f1e5';g.lineWidth=Math.max(1,s*.055);for(let i=0;i<3;i++){g.beginPath();g.ellipse(q[0],q[1],Math.max(1,s*(.2+t*(large?2.6:1.1)+i*.25)),Math.max(1,s*(.12+t*.55+i*.1)),0,0,Math.PI*2);g.stroke()}for(let i=0;i<(large?19:8);i++){const a=i*2.39996,v=(.3+hash(i,12,3))*t*(large?2:1),z=Math.sin(t*Math.PI)*(.35+hash(i,13,3))*(large?1.7:.58),p=point([x+Math.cos(a)*v,y+Math.sin(a)*v,z]);g.fillStyle=i%2?'#b5e1dc':'#f3fff1';g.fillRect(p[0],p[1],Math.max(1,s*.07),Math.max(1,s*.09))}g.restore()}
+ spray(-1.65,-1.93,f.splash,true);spray(.35,-2.7,f.fishSplash,false);
+ if(swim){const q=point([x,y,0]);g.strokeStyle='#c1e8db88';g.lineWidth=Math.max(1,s*.045);g.beginPath();g.ellipse(q[0],q[1],s*(.42+Math.abs(Math.sin(f.t*6))*.5),s*.23,0,0,Math.PI*2);g.stroke()}
 }
