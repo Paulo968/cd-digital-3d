@@ -117,3 +117,11 @@
 /* V32: Comic station encounter. */
 #press-controls{position:absolute;z-index:13;left:12px;bottom:32px;max-width:calc(100% - 24px);background:#182e36f2;border:1px solid #a8d7b6;border-radius:12px;padding:10px 12px;color:#e2f3db;box-shadow:0 3px 16px #0005}#press-controls[hidden]{display:none}#press-controls strong{font-size:13px}#press-status{font-size:12px;margin:5px 0 9px;color:#d9e8bd}#press-controls div{display:flex;gap:5px;flex-wrap:wrap}#press-controls button{min-height:36px;padding:6px 10px;font-size:11px}.place.visitor-speech{background:#f4f6d8;color:#243f32;border:1px solid #789c65;font-weight:800;box-shadow:0 2px 8px #0005;white-space:normal;text-align:center;max-width:240px;z-index:9}
 @media(max-width:760px){#press-controls{bottom:calc(91px + env(safe-area-inset-bottom));left:8px;right:8px;max-width:none}#press-controls button{flex:1;white-space:nowrap}#press-status{margin:4px 0 6px}}
+
+/* V32.2: unobtrusive scene cards; map remains interactive underneath. */
+#press-controls,#mystery-controls,#fishing-controls{pointer-events:none;max-width:min(300px,calc(100% - 20px));padding:8px 10px}
+#press-controls strong,#mystery-controls strong,#fishing-controls strong{font-size:12px}
+#press-status{margin:4px 0;color:#d9e8bd}
+.scene-exit-hint{display:block;font-size:10px;line-height:1.2;color:#c2d4c7;margin-top:5px}
+#scene-exit{position:absolute;z-index:11;left:50%;bottom:38px;transform:translateX(-50%);background:#182e36de;color:#d9e8db;border-radius:8px;padding:6px 10px;font-size:11px;pointer-events:none;white-space:nowrap}#scene-exit[hidden]{display:none}
+@media(max-width:760px){#press-controls,#mystery-controls,#fishing-controls{left:8px;right:auto;bottom:calc(91px + env(safe-area-inset-bottom));transform:none;max-width:calc(100% - 16px)}#scene-exit{bottom:calc(91px + env(safe-area-inset-bottom))}#fishing-controls{display:block}#fishing-controls[hidden]{display:none}#fishing-controls div{text-align:left}}

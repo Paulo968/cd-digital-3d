@@ -33,3 +33,7 @@ export function createTreeAtlas(){return Array.from({length:6},(_,v)=>{
  }
  return c
 })}
+
+// Regional zoom cannot show an individual tree clearly. Sample the same seeded landscape
+// at a much larger spacing, avoiding expensive fine-scale road/lot filtering for each sapling.
+export function regionalTrees(ix,iy){const out=[],spacing=96,x0=ix*CHUNK,y0=iy*CHUNK;for(let gx=Math.floor(x0/spacing);gx<Math.ceil((x0+CHUNK)/spacing);gx++)for(let gy=Math.floor(y0/spacing);gy<Math.ceil((y0+CHUNK)/spacing);gy++){const x=(gx+hash(gx,gy,10))*spacing,y=(gy+hash(gx,gy,11))*spacing;if(x<x0||x>=x0+CHUNK||y<y0||y>=y0+CHUNK||inLot(x,y,9))continue;const grove=noise(x,y,200,8)*.7+noise(x,y,67,9)*.3;if(grove<.49||hash(gx,gy,12)>(grove>.59?.82:.26)*(1-urban(x,y)*.8))continue;const r=riverDistance(x,y,80);if(r<31)continue;const [px,py]=project(x,y);out.push({x,y,px,py,size:14+hash(gx,gy,13)*11,variant:Math.floor(hash(gx,gy,14)*6)})}return out}
