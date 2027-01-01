@@ -15,7 +15,7 @@ export function paintIpeGround(g,scale){
  if(scale>.8){for(const x of [-5.7,-4.5,.8,2]){g.fillStyle='#477a4f';g.fillRect(x,-5.2,1,.9);g.fillStyle='#e9ac80';g.fillRect(x+.15,-5.05,.2,.2);g.fillStyle='#f6dab3';g.fillRect(x+.65,-4.85,.2,.2)}g.fillStyle='#5e884b';for(let x=5;x<11;x+=1.5)for(let y=-10;y<-7;y+=1.5)g.fillRect(x,y,.9,.95);g.fillStyle='#dfb55e';for(let x=5;x<11;x+=1.5)g.fillRect(x,-8,.6,.6)}
  g.restore();
 }
-export function drawIpeHouse(g,screen,scale,day=1){
+export function drawIpeHouse(g,screen,scale,day=1,carAtHome=true){
  const P=(x,y,z=0)=>{let p=screen(ipeHouse.x+x,ipeHouse.y+y);return p.map((v,i)=>Math.round(v-(i?z*scale*.866:0)))};
  const face=(p,c)=>{g.beginPath();p.map(v=>P(...v)).forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=c;g.fill()};
  const line=(p,c,w=.13)=>{g.beginPath();p.map(v=>P(...v)).forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=c;g.lineWidth=Math.max(1,w*scale);g.stroke()};
@@ -42,12 +42,14 @@ export function drawIpeHouse(g,screen,scale,day=1){
  cube(4.02,.4,.16,2.8,3.7,1.5,['#d6b08d',glass,'#efcb9d']);
  for(const x of [-2.9,.1]){cube(x,-4.2,.24,.24,1.9,.48,['#b47c41','#8d542d',day<.48?'#ffe399':'#eed8a3']);}
  // A generic rose-coloured compact sedan, with independent wheels and cabin.
+ if(carAtHome){
  cube(5.05,-10,2.35,4.5,.35,.65,['#b95975','#a94b65','#e997ac']);
  cube(5.24,-9.07,1.97,2.45,1,.55,['#93465c','#783f54','#e9a1b4']);
  face([[5.24,-9.09,1.08],[7.21,-9.09,1.08],[7.21,-9.09,1.48],[5.24,-9.09,1.48]],'#83b9c7');
  face([[7.25,-8.94,1.08],[7.25,-6.77,1.08],[7.25,-6.77,1.48],[7.25,-8.94,1.48]],'#749fac');
  for(const y of [-9.2,-6.3])cube(7.32,y,.23,.58,.12,.58,['#2d3036','#252931','#78828b']);
  cube(5.18,-10.06,.45,.12,.55,.26,['#f2e1b4','#b7a378','#ffefc9']);cube(6.79,-10.06,.45,.12,.55,.26,['#f2e1b4','#b7a378','#ffefc9']);
+ }
  // Four original neighbours outside, posed at their physical feet. Pixel clusters at close zoom.
  for(const o of [...family].sort((a,b)=>P(a.x,a.y)[1]-P(b.x,b.y)[1])){
   const h=o.h,k=h/1.7,x=o.x,y=o.y;cube(x-.24*k,y-.17*k,.48*k,.34*k,0,.12*k,['#293a3b','#1d292b','#667574']);cube(x-.20*k,y-.15*k,.40*k,.30*k,.12*k,.55*k,[o.pants,'#34444b',o.pants]);cube(x-.29*k,y-.19*k,.58*k,.38*k,.67*k,.56*k,[o.shirt,'#44545b',o.shirt]);cube(x-.22*k,y-.17*k,.44*k,.34*k,1.23*k,.36*k,[o.skin,'#a97250',o.skin]);cube(x-.24*k,y-.19*k,.48*k,.38*k,1.51*k,.19*k,[o.hair,o.hair,o.hair]);if(scale>4){cube(x-.39*k,y-.12*k,.13*k,.24*k,.72*k,.41*k,[o.skin,'#a97250',o.skin]);cube(x+.29*k,y-.12*k,.13*k,.24*k,.72*k,.41*k,[o.skin,'#a97250',o.skin])}

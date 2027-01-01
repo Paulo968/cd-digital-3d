@@ -32,7 +32,7 @@ function track(s,w){
   if(s.seen.includes(o.id)&&released(o)&&!s.resolved.includes(o.id)){s.resolved.push(o.id);s.closed++}
  }
 }
-export function advanceManager(s,w,dt){if(!Number.isFinite(dt)||dt<0)throw Error('Invalid manager step');s.time+=dt;s.patrol+=dt;track(s,w);return s}
+export function advanceManager(s,w,dt,onDuty=true){if(!Number.isFinite(dt)||dt<0)throw Error('Invalid manager step');s.time+=dt;if(onDuty)s.patrol+=dt;track(s,w);return s}
 const entry=(s,msg)=>{s.audit.push({time:s.time,actor:managerName,msg});if(s.audit.length>100)s.audit.shift()};
 export function setManagerSLA(s,seconds){if(![120,180,240,300,480].includes(Number(seconds)))return false;s.sla=Number(seconds);entry(s,'Meta de liberação: '+s.sla+' s por pedido');return true}
 export function startManagerChallenge(s,w){

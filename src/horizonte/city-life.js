@@ -82,3 +82,45 @@ export function advanceCity(s,dt,distribution,wave){
 }
 export function residentObjects(s){return s.people.filter(r=>r.pos).map(r=>({id:r.id,name:r.name,x:r.pos[0]-plot.x,y:r.pos[1]-plot.y,z:0,a:r.pos[2],kind:'human',layer:'actor',indoor:false,color:r.color,time:s.time,civilian:true}))}
 export const lifeSnapshot=s=>({day:s.day,hour:s.hour,population:residents.length,walking:s.people.filter(p=>p.pos).length,visits:s.visits,shopping:s.shopping,people:s.people.map(({pos,...p})=>p)});
+
+// Runtime weather-aware routine. Residents walk the existing validated routes;
+// they never teleport into shelter when rain begins.
+export function advanceCityWeather(s,dt,distribution,wave,weather){
+ if(!Number.isFinite(dt)||dt<0)return s;
+ s.routines??=Object.create(null);s.rainShelter??=false;
+ if(weather.rain>.26||weather.storm>.45)s.rainShelter=true;
+ else if(weather.rain<.11&&weather.storm<.15)s.rainShelter=false;
+ s.time+=dt;s.day=Math.floor((6+s.time/120)/24);s.hour=(6+s.time/120)%24;s.people=[];
+ for(const r of residents){
+  const st=s.routines[r.id]??=( {distance:0,day:-1,wait:0,returning:false,shelter:null} );
+  if(st.day!==s.day&&st.distance===0){st.day=s.day;st.wait=0;st.returning=false;st.shelter=null}
+  const daytime=s.hour>=r.depart&&s.hour<18.3,visited=(s.lastDay[r.id]??-1)===s.day;
+  let target=st.distance,status='Em casa',moving=false;
+  if(s.rainShelter){
+   if(st.shelter===null)st.shelter=st.distance>r.len*.55?'mercado':'casa';
+   target=st.shelter==='mercado'?r.len:0;
+   status=target===0?'Buscando abrigo em casa':'Buscando abrigo no mercado';
+  }else{
+   st.shelter=null;
+   if(!daytime||st.returning)target=0;
+   else if(!visited)target=r.len;
+   else if(st.distance===r.len&&st.wait<54){st.wait+=dt;target=r.len}
+   else {st.returning=true;target=0}
+   status=target===0?'Voltando para casa':'Indo ao mercado';
+  }
+  const old=st.distance,delta=target-old;
+  if(Math.abs(delta)>1e-6){
+   const step=Math.min(Math.abs(delta),dt*WALK_SPEED*(s.rainShelter?1.12:1));
+   st.distance=old+Math.sign(delta)*step;moving=true;
+  }
+  if(Math.abs(st.distance-target)<1e-6)st.distance=target;
+  if(st.distance===r.len&&!s.rainShelter&&daytime&&!visited){
+   s.lastDay[r.id]=s.day;s.visits++;s.shopping+=purchase(distribution,wave,r.store,r.sku,1);st.wait=0;
+  }
+  let pos=null;if(st.distance>0&&st.distance<r.len){pos=at(r.path,st.distance);if(delta<0)pos[2]+=Math.PI}
+  else if(st.distance===0)status=s.rainShelter?'Em casa · abrigado':'Em casa';
+  else status=s.rainShelter?'No mercado · abrigado':'No mercado';
+  s.people.push({id:r.id,name:r.name,home:r.home,store:stores[r.store].name,status,pos,color:r.color,moving});
+ }
+ return s;
+}
