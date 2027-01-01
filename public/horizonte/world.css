@@ -125,3 +125,12 @@
 .scene-exit-hint{display:block;font-size:10px;line-height:1.2;color:#c2d4c7;margin-top:5px}
 #scene-exit{position:absolute;z-index:11;left:50%;bottom:38px;transform:translateX(-50%);background:#182e36de;color:#d9e8db;border-radius:8px;padding:6px 10px;font-size:11px;pointer-events:none;white-space:nowrap}#scene-exit[hidden]{display:none}
 @media(max-width:760px){#press-controls,#mystery-controls,#fishing-controls{left:8px;right:auto;bottom:calc(91px + env(safe-area-inset-bottom));transform:none;max-width:calc(100% - 16px)}#scene-exit{bottom:calc(91px + env(safe-area-inset-bottom))}#fishing-controls{display:block}#fishing-controls[hidden]{display:none}#fishing-controls div{text-align:left}}
+
+/* Optional terrain renderer, with the established pixel UI and pointer surface. */
+#terrain3d{pointer-events:none;image-rendering:pixelated}
+.terrain-mode #focus-layer,.terrain-mode #water,.terrain-mode #weather-layer,.terrain-mode #labels,.terrain-mode #mystery-markers{visibility:hidden}
+#terrain-status{position:absolute;top:78px;left:12px;max-width:calc(100% - 130px);padding:8px 10px;background:#19332de8;color:#f1e0b4;border:1px solid #d8c99a55;border-radius:8px;font-size:11px;pointer-events:none;z-index:4}
+#terrain-toggle{padding:6px 10px;min-height:34px}
+#dem-credit{max-width:min(540px,90vw);border:1px solid #d8c99a77;background:#20372e;color:#f3eee0;border-radius:12px;padding:20px;font-size:13px}
+#dem-credit::backdrop{background:#0009}
+@media(max-width:600px){#terrain-status{top:62px;max-width:calc(100% - 24px)}#terrain-toggle{padding:5px 7px;min-width:34px;font-size:12px}}
