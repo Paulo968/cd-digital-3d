@@ -20,7 +20,7 @@ export function paintTechGround(g){g.fillStyle='#8b967e';g.fillRect(X-155,Y-110,
 }
 function carton(m,x,y,z){m.box(x-.41,y-.41,z,.82,.82,1.05,'#cfab72');m.box(x-.13,y-.43,z+.45,.34,.03,.26,'#eee8cd');m.box(x-.05,y-.41,z+1.05,.10,.82,.025,'#9e835c')}
 function assembled(m,count,z){for(let j=0;j<3;j++)m.box(-1.05,-.92+j*.75,z,2.1,.14,.09,'#906c48');for(let j=0;j<5;j++)m.box(-1.05+j*.42,-.92,z+.09,.30,1.84,.09,'#cda574');for(let i=0;i<count;i++){const [x,y]=cartonOffset(i);carton(m,x,y,z+.18)}}
-function belt(m,length,s){const b=m.box,h=length/2;b(-h,-1.2,.48,length,2.4,.22,'#526c79');for(const t of [-1.32,1.2])b(-h,t,.45,length,.12,.43,'#303d46');for(const v of [-h+.25,h-.4])for(const t of [-.9,.9])b(v,t,0,.16,.16,.48,'#40545c');if(s>.45){const n=Math.ceil(length/.45);for(let j=0;j<n;j++){const x=-h+j*length/n;b(x,-1.08,.71,length/n-.045,2.16,.14,j%2?'#a1bac5':'#c1d4d9')}}else b(-h,-1.08,.70,length,2.16,.15,'#a1bbc5')}
+function belt(m,length,s){const b=m.box,h=length/2,n=Math.ceil(length/.45),pitch=length/n;for(let j=0;j<n;j++){const x=-h+j*pitch;b(x,-1.2,.48,pitch,2.4,.22,'#526c79');b(x,-1.32,.45,pitch,.12,.43,'#303d46');b(x,1.2,.45,pitch,.12,.43,'#303d46');b(x+.025,-1.08,.71,pitch-.045,2.16,.14,j%2?'#a1bac5':'#c1d4d9')}for(const v of [-h+.25,h-.4])for(const t of [-.9,.9])b(v,t,0,.16,.16,.48,'#40545c')}
 let spriteScale=0,spriteBytes=0;const sprites=new Map();
 function cachedMesh(g,screen,s,o){if(!o.key||typeof document==='undefined'){const m=mesh(g,screen,s,{x:X+o.x,y:Y+o.y,a:o.a||0});o.fn(m);m.flush();return}
  if(spriteScale!==s){spriteScale=s;sprites.clear();spriteBytes=0}let a=sprites.get(o.key);
@@ -61,10 +61,10 @@ export function drawTech(g,screen,s,state,open,viewW,viewH){const objects=[];con
   // coordinates and the worker's wrists are driven by the same material state.
   const worker=p.worker,as=p.assembly;
   add(99.5,y-1.15,.53,1.3,2.3,.32,'#a4b7bc');add(102.6,y-1.4,.46,3.0,2.8,.21,'#79949d');
-  add(105.6,y-1.2,.46,6.0,2.4,.21,'#8098a0');add(109.2,y-7,.46,5.2,14,.21,'#7797a6');
+  add(105.6,y-1.2,.46,6.0,2.4,.21,'#8098a0');for(let k=0;k<7;k++)add(109.2,y-7+k*2,.46,5.2,2,.21,'#7797a6');
   for(let k=0;k<4;k++)push(114,y-6+k*4,0,m=>{m.box(-1.4,-1.4,0,2.8,2.8,.12,'#b38d65');m.box(-1.2,-1.2,.12,2.4,2.4,.55,'#526b78');const stored=state.shipments.find(p=>p.lane===c.id&&p.slot===k);if(stored)assembled(m,stored.cartons.length,.67)},5);
   push(as.x,as.y,as.z,m=>assembled(m,as.count,as.z),5);
-  push(worker.x,worker.y,0,m=>personMesh(m,{moving:!!worker.carrying,phase:state.time*8,gesture:state.time*2,color:c.id%2?'#b85c42':'#c47e39',helmet:true,handTargets:worker.carrying?[[.72,-.45,worker.boxZ+.48],[.72,.45,worker.boxZ+.48]]:null}),4,null,worker.a);
+  push(worker.x,worker.y,0,m=>personMesh(m,{moving:!!worker.carrying,phase:state.time*8,gesture:state.time*2,color:c.id%2?'#b85c42':'#c47e39',helmet:true,handTargets:worker.carrying?[[.72,-.43,worker.boxZ+.48],[.72,.43,worker.boxZ+.48]]:null}),4,null,worker.a);
   push(122,y,0,m=>{const b=m.box;for(const d of [-3.3,3.3]){b(-.6,d-.35,0,1.2,.7,4.4,'#3e5869');b(.65,d-.45,.12,.5,.9,1.1,'#ecb945');b(.67,d-.27,1.25,.12,.54,.2,'#69d5b1')}b(-.65,-3.6,4.2,1.3,7.2,.62,'#557c93');b(.68,-1.5,4.42,.10,3,.30,'#8de0e8');b(-.8,-3.1,0,2.5,6.2,.22,'#6c8490')},8,'dock-'+c.id);
   push(132,y,0,m=>{const b=m.box;b(-9,-1.6,.7,13,3.2,3.0,'#d1dbe0');b(4,-1.6,.7,3.6,3.2,2.9,'#357a89');b(7.3,-1.35,2.3,.25,2.7,.8,'#79b2bd');for(const x of [-7,-4,6])for(const j of [-1.4,1.4])b(x-.5,j-.22,0,1,.44,.85,'#343b40')},15)
  }
