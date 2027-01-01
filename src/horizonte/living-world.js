@@ -14,7 +14,7 @@ export const commutes=[
  {id:'paulo',name:'Paulo',color:'#be6988',path:[[ipeHouse.x+6,ipeHouse.y-9],[ipeHouse.x+6,ipeHouse.y-12],[ipeHouse.x-8,ipeHouse.y-12],ipeDrive[0],homeRoad,...shortest(edges,homeRoad,start).slice(1),access[1],carPark]},
  {id:'leandro',name:'Leandro',color:'#5f9ca8',path:[[driverLot.roadX,driverLot.roadY],driverRoad,...shortest(edges,driverRoad,start).slice(1),access[1],[carPark[0]+5,carPark[1]+3]]}
 ].map(c=>({...c,len:length(c.path)}));
-export function createRoutine(){return {people:commutes.map(c=>({id:c.id,distance:0,target:0,status:'Em casa'})),flightTime:0,boatTime:0}}
+export function createRoutine(){return {people:commutes.map(c=>({id:c.id,distance:0,target:0,status:'Em casa'})),flightTime:0,boatTime:0,fishingTime:0}}
 export function advanceRoutine(s,dt,hour,dispatch,weather){
  const work=hour>=6.3&&hour<18;
  for(const st of s.people){const c=commutes.find(c=>c.id===st.id),busy=st.id==='leandro'&&dispatch.phase!=='aguardando'&&!dispatch.finished;
@@ -55,7 +55,7 @@ export const flightLegs=[
  [355,-48,-59,0,0,'Estacionado'],[380,-48,-59,0,0,'Estacionado']
 ];
 export function flightPose(s){const t=((s.flightTime%380)+380)%380;let i=1;while(flightLegs[i][0]<t)i++;const a=flightLegs[i-1],b=flightLegs[i],q=(t-a[0])/(b[0]-a[0]),lerp=j=>a[j]+(b[j]-a[j])*q,turn=Math.atan2(Math.sin(b[4]-a[4]),Math.cos(b[4]-a[4]));return{x:airport.x+lerp(1),y:airport.y+lerp(2),z:lerp(3),a:a[4]+turn*q,phase:a[5]}}
-export function drawBoat(g,screen,scale,s,day,weather){if(scale<.3||day<.18||weather.storm>.5)return;boatArt(g,screen,scale,boatPose(s),s.boatTime,day,weather)}
+export function drawBoat(g,screen,scale,s,day,weather){if(scale<.3||day<.18||weather.storm>.5)return;boatArt(g,screen,scale,boatPose(s),s.boatTime,day,weather,s.fishingTime||0)}
 export function drawFlight(g,w,h,screen,scale,s,weather,day=1){const p=flightPose(s);if(scale<.08)return;const [x,y]=screen(p.x,p.y);if(x<-100||x>w+100||y-p.z*scale*.866<-100||y-p.z*scale*.866>h+100)return;planeArt(g,screen,scale,p,s.flightTime,day)}
 export function economyLedger(d,w){
  const delivered=d.stores.reduce((n,m)=>n+m.received,0),sold=d.stores.reduce((n,m)=>n+m.sold,0),unmet=d.stores.reduce((n,m)=>n+Object.values(m.demand).reduce((a,b)=>a+b,0),0);
