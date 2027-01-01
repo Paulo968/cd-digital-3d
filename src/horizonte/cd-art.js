@@ -4,12 +4,13 @@ import {building,parcel,sectors,docks,racks,flows,benches,staging,corridors,worl
 import {cdAtlas as A} from './cd-atlas.js';
 import {pilot} from './cd-operation.js';
 import {emptyRacks,emptyFlows,emptyBenches} from './workforce.js';
+import {receivingClearDocks,receivingLanes} from './receiving.js';
 import {drawOperationObject} from './cd-live-art.js';
 const colors={concrete:'#bfc8bd',yard:'#747c76',wall:'#6f8b89',line:'#f1d38a',roof:'#a6b7b2',green:'#6e8b58'};
 const south=-80, north=80, west=-125,east=125;
 export const parkedTrucks=docks.filter((d,i)=>[1,5,9,14,19,22].includes(i)).map((d,i)=>box('TR'+(i+1),'truck',d.x,-89.3,2.6,16.4,{frame:10+i%3,dock:d.id}));
 const yardCabin=box('gate','cabin',-77,-122,5.4,3.6,{frame:13});
-const paintedPallets=staging.filter(p=>hash(p.x*10,p.y*10,78)<.27).map(p=>({...p,frame:7+Math.floor(hash(p.x,p.y,31)*3)}));
+const paintedPallets=staging.filter(p=>!receivingClearDocks.has(p.dock)&&hash(p.x*10,p.y*10,78)<.27).map(p=>({...p,frame:7+Math.floor(hash(p.x,p.y,31)*3)}));
 const rackObjects=racks.map(a=>({...a,frame:a.id===pilot.slot.rackId||emptyRacks.has(a.id)?0:hash(a.x*10,a.y*10,13)<.08?0:1+Math.floor(hash(a.x*10,a.y*10,38)*3)}));
 const flowObjects=flows.map(a=>({...a,frame:a.id===pilot.flow.id||emptyFlows.has(a.id)?15:4+(hash(a.x*10,a.y*10,12)>.45?1:0)}));
 const benchObjects=benches.map(a=>({...a,frame:a.id===pilot.bench.id||emptyBenches.has(a.id)?14:6}));
@@ -53,6 +54,7 @@ export function paintCDGround(g,scale,open,showRoutes){
    // Physical rack feet contact shadows and service lanes.
    for(const o of [...racks,...flows,...benches])gr(g,o.x0+.12,o.y0-.13,o.x1+.40,o.y1+.14,'#344a3a30');
    if(scale>.3)for(const p of staging)gr(g,p.x0-.14,p.y0-.16,p.x1+.14,p.y1+.16,p.zone==='qualidade'?'#e5bd69':'#d3d4bc','#f4e0a3');
+   for(const l of receivingLanes){const x=l.x;gr(g,x-1.22,-78,x+1.22,-61,'#718f91','#c7d8c9');line(g,[[x,-77.3],[x,-61.5]],'#d9e5c6',.17,[1.0,1.4]);for(const [j,p] of l.targets.entries()){const q=l.index===1&&j===0||l.index===2&&j===1;gr(g,p.x0-.18,p.y0-.18,p.x1+.18,p.y1+.18,q?'#d3a77d':'#a6b6ac',q?'#f8bd77':'#f0dc9c');if(q)for(let k=0;k<3;k++)line(g,[[p.x0-.13+k*.48,p.y0-.13],[p.x0+.2+k*.48,p.y0+.2]],'#a66c4b',.12)}line(g,[[x+2.95,-61],[x+2.95,-71]],'#d9e5c6',.18,[.5,.9]);}
    // Charging slots are marked, no equipment or people animated here.
    for(let i=0;i<6;i++){const x=-14+i*4.6;gr(g,x,-74,x+3.7,-64,'#87968a','#f0d18a');line(g,[[x,-63.8],[x+3.7,-63.8]],'#ede4c0',.28)}
    gr(g,8,-61,16,-51.5,'#91a7a0','#dce5d5');line(g,[[8,-61],[16,-61]],'#f4d58b',.28);
