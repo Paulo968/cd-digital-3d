@@ -213,3 +213,9 @@ Três docas de entrada independentes (R01, R03 e R11), seis manifestos de entrad
 [Explorar V14](https://paulo968.github.io/cd-digital-3d/horizonte/?v=14) · [Documentação](docs/horizonte-v14.md)
 
 Os quatro paletes aprovados do recebimento chegam aos endereços aéreos, passam por reabastecimento físico e entram no mesmo WMS das ondas de picking. Painel de OTs, lote rastreável, bloqueio de quarentena, novas ondas de reposição e fechamento com conciliação. O estudo Flow Rack 2.0 continua disponível como comparação teórica.
+
+## Horizonte — V15: laboratório de melhoria contínua
+
+[Explorar V15](https://paulo968.github.io/cd-digital-3d/horizonte/?v=15) · [Notas do modelo](docs/horizonte-v15.md)
+
+Comparação AS-IS/TO-BE por eventos discretos, filas e recursos finitos. Equipe, frequência de chegada, quantidade e retorno de caixas intermediárias configuráveis; conferência independente em ambos. Indicadores do laboratório são separados do WMS principal. Gerência mostra gargalos observados e permite localizar células.
