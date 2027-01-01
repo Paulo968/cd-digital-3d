@@ -1,3 +1,4 @@
+import {limousineParts} from './limousine-art.js';
 import {mesh} from './scenic-art.js';
 import {personMesh,chair} from './tech-detail.js';
 // Original articulated pixel-dimetric machinery. All mesh parts use world metres.
@@ -74,20 +75,8 @@ export function drawOperationObject(g,screen,scale,o,vw,vh){
   shadow(g,P,o,4.5,1.9,scale);for(const x of [-1.35,1.4])for(const y of [-.83,.83])b(x,y,.05,.55,.25,.57,colors.rubber);
   b(0,0,.33,4.45,1.85,.58,o.color||'#b16e82');b(-.15,0,.91,2.22,1.6,.49,o.color||'#b16e82');b(.98,0,1.05,.07,1.35,.33,'#7eabb7');for(const y of [-.82,.82])b(-.15,y,1.04,1.72,.05,.34,'#72939e');for(const y of [-.67,.67])b(2.23,y,.64,.06,.32,.18,'#f9eabd');
  }else if(o.kind==='limousine'){
-  // Original white stretch limousine; dark glass, chromed trim, six doors and
-  // a glimpse of the fictional musical visitor in the rear passenger window.
   shadow(g,P,o,9.7,2.15,scale);
-  for(const x of [-3.35,3.4])for(const y of [-.96,.96]){b(x,y,.035,.74,.32,.72,colors.rubber);b(x,y*1.065,.19,.40,.09,.40,'#a4aeab')}
-  b(0,0,.38,9.35,2.05,.66,'#f0ebdb');b(-.25,0,1.04,6.4,1.83,.61,'#f9f6eb');
-  b(3.03,0,.99,2.35,1.87,.10,'#fffbec');b(-4.03,0,1.03,1.1,1.85,.09,'#fff9ed');
-  b(2.97,0,1.13,.09,1.72,.36,'#405b65');b(-3.47,0,1.13,.08,1.67,.36,'#405b65');
-  for(const y of [-.925,.925])for(const x of [-2.67,-1.62,-.57,.48,1.53,2.45]){
-   b(x,y,1.15,.91,.045,.36,'#425c65');b(x,y,1.12,.91,.055,.045,'#bdc9c6');
-   b(x+.14,y*1.11,.83,.22,.04,.035,'#8d9a99');
-  }
-  for(const y of [-1.04,1.04]){b(0,y,.49,8.65,.045,.09,'#aab6b3');b(-2.66,y*.91,1.23,.21,.055,.18,'#dca77a');b(-2.66,y*.91,1.42,.24,.055,.12,'#9b6642');b(-2.66,y*.91,1.11,.30,.055,.14,'#bb7f93')}
-  b(4.71,0,.50,.10,2.04,.15,'#aab6b3');b(-4.71,0,.50,.10,2.04,.15,'#aab6b3');
-  for(const y of [-.75,.75]){b(4.69,y,.78,.06,.39,.17,'#ffefb1');b(-4.69,y,.78,.06,.37,.17,'#b2524d')}
+  for(const p of limousineParts(o.time||0,o.roofOpen!==false,o.moving))b(p.x,p.y,p.z,p.l,p.w,p.h,p.color);
  }else if(o.kind==='truck'){
   shadow(g,P,o,8,2.5,scale);for(const x of [-2.75,2.6])for(const y of [-1.00,1.00]){b(x,y,.08,.65,.36,.85,colors.rubber);b(x,y*1.09,.27,.31,.09,.30,colors.metal)}
   b(0,0,.94,7.9,2.35,o.inbound?.18:.25,colors.fork);if(o.inbound){b(-1.35,-1.18,1.12,5.1,.10,.34,'#b4c5b8');b(-1.35,1.18,1.12,5.1,.10,.34,'#b4c5b8');b(1.2,0,1.12,.12,2.40,1.4,'#688680')}else b(-1.30,0,1.12,5.15,2.48,2.60,'#d5d8c9');
