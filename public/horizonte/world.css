@@ -86,3 +86,9 @@
  #world.dock-ready footer{font-size:8px;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  header{padding:10px 8px;gap:4px}.header-actions{display:flex;gap:4px;align-items:center}.header-actions button{padding:5px 7px;min-height:34px;font-size:11px}#sky-clock{font-size:10px;min-width:55px;padding:5px 3px}h1{font-size:17px}.identity{gap:5px}header p{font-size:10px}
 }
+/* Local scene controls stay outside the bottom navigation and don't cover the actor. */
+#fishing-controls{position:absolute;z-index:12;left:50%;bottom:50px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px 10px;background:#142c2ae8;border:1px solid #94b2a94d;border-radius:12px;color:#e9eddf;box-shadow:0 5px 15px #162e2a38}
+#fishing-controls[hidden]{display:none}
+#fishing-controls strong{display:block;font-size:13px;min-width:150px}
+#fishing-controls button{white-space:nowrap}
+@media(max-width:760px){#fishing-controls{bottom:105px;max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center;gap:5px;padding:6px 8px}#fishing-controls div{flex-basis:100%;text-align:center}#fishing-controls strong{min-width:0}}

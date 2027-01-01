@@ -1,0 +1,3 @@
+# V22.3 — A pescaria tem uma história
+Loop de 30 segundos reais, independente da velocidade logística: remo/espera, fisgada, recolhimento de linha, peixe saltando, cachorro reage, queda, respingos, braçadas, subida ao barco e retorno à posição inicial. A câmera de acompanhamento continua disponível. A interface local permite rever a cena e ativar som.
+A animação usa juntas geométricas e poses temporizadas; não é simulação de corpo rígido/natação física. Som procedural original por Web Audio: ruído de água, fisgada, carretilha, latido estilizado, respingos e natação, com gatilhos no relógio da cena. O som só é disparado próximo do barco e necessita interação do usuário. A tempestade/noite pausa a cena.
