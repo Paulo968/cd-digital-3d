@@ -16,15 +16,20 @@ export function tracePolygon(g,p){if(!p?.length)return;g.moveTo(...p[0]);for(con
 const masks=mask=>!mask?[]:Array.isArray(mask[0]?.[0])?mask:[mask];
 export function paintAmbient(g,w,h,profile,mask){
  g.save();g.beginPath();g.rect(0,0,w,h);for(const p of masks(mask))tracePolygon(g,p);g.clip('evenodd');
- g.fillStyle='rgba(22,34,63,'+profile.exteriorShade+')';g.fillRect(0,0,w,h);
- if(profile.twilight>0){g.fillStyle='rgba(255,186,107,'+profile.twilight+')';g.fillRect(0,0,w,h)}
+ g.fillStyle='rgba('+(profile.refined?'15,27,57':'22,34,63')+','+profile.exteriorShade+')';g.fillRect(0,0,w,h);
+ if(profile.twilight>0){
+  if(profile.refined){const east=profile.warmSide==='east',warm=g.createLinearGradient(east?w:0,0,east?0:w,h*.65);warm.addColorStop(0,'rgba(255,174,89,'+profile.twilight+')');warm.addColorStop(.55,'rgba(255,198,130,'+profile.twilight*.48+')');warm.addColorStop(1,'rgba(255,210,160,0)');g.fillStyle=warm}
+  else g.fillStyle='rgba(255,186,107,'+profile.twilight+')';g.fillRect(0,0,w,h)
+ }
+ if(profile.refined){const haze=g.createLinearGradient(0,0,0,h);haze.addColorStop(0,'rgba(151,183,211,'+(profile.haze+profile.blueHour)+')');haze.addColorStop(.62,'rgba(151,183,211,0)');g.fillStyle=haze;g.fillRect(0,0,w,h)}
  g.restore();
  if(mask){g.save();g.beginPath();for(const p of masks(mask))tracePolygon(g,p);g.clip();g.fillStyle='rgba(53,70,85,'+profile.interiorShade+')';g.fillRect(0,0,w,h);g.restore()}
 }
 export function paintStreetLights(g,w,h,profile,lights,screen,scale,mask,wet=0){
  if(profile.streetGlow<.015||scale<.25)return;
  g.save();g.beginPath();g.rect(0,0,w,h);for(const p of masks(mask))tracePolygon(g,p);g.clip('evenodd');
- for(const l of lights){const [x,y]=screen(l.x,l.y),r=Math.min(45,Math.max(3,scale*(l.radius||6)));if(x<-r||x>w+r||y<-r||y>h+r)continue;
+ const candidates=profile.refined?lights.map(l=>({l,p:screen(l.x,l.y)})).filter(({p:[x,y]})=>x>=-50&&x<=w+50&&y>=-50&&y<=h+50).sort((a,b)=>Math.hypot(a.p[0]-w/2,a.p[1]-h/2)-Math.hypot(b.p[0]-w/2,b.p[1]-h/2)).slice(0,profile.lightBudget||110).map(v=>v.l):lights;
+ for(const l of candidates){const [x,y]=screen(l.x,l.y),r=Math.min(45,Math.max(3,scale*(l.radius||6)));if(x<-r||x>w+r||y<-r||y>h+r)continue;
   // Ground pool in the same 2:1 projection rather than a giant floating light.
   g.save();g.translate(x,y);g.scale(1,.55);const floor=g.createRadialGradient(0,0,0,0,0,r);floor.addColorStop(0,'rgba(255,211,136,'+profile.streetGlow*.46+')');floor.addColorStop(1,'rgba(255,192,102,0)');g.fillStyle=floor;g.fillRect(-r,-r,r*2,r*2);g.restore();
   if(wet>.08){g.save();g.translate(x,y);g.scale(1,.42);const rr=r*1.7,reflection=g.createRadialGradient(0,0,0,0,0,rr);reflection.addColorStop(0,'rgba(255,213,147,'+(profile.streetGlow*wet*.19)+')');reflection.addColorStop(1,'rgba(255,213,147,0)');g.fillStyle=reflection;g.fillRect(-rr,-rr,rr*2,rr*2);g.restore()}
@@ -48,4 +53,29 @@ export function paintIndoorLights(g,w,h,profile,screen,scale,sites){
   }
   g.restore();
  }
+}
+
+ // Hour-driven outdoor light. The old profile stays available for A/B comparison.
+const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+export function atmosphereProfile(hour,cloud=0){
+ const h=((hour%24)+24)%24,c=clamp(cloud,0,1);
+ const sun=smooth((h-5)/2.4)*smooth((19.4-h)/2.4),night=1-sun;
+ const dawn=Math.exp(-Math.pow((h-6.15)/1.05,2)),dusk=Math.exp(-Math.pow((h-18.15)/1.15,2)),gold=Math.max(dawn,dusk)*(1-c*.76);
+ const blue=Math.max(Math.exp(-Math.pow((h-5.15)/.85,2)),Math.exp(-Math.pow((h-19.45)/.9,2)));
+ return {refined:true,hour:h,day:sun,night,exteriorShade:.49*night+.12*c,interiorShade:.042*night+.024*c,
+  streetGlow:smooth((night-.23)/.72)*.92,windowGlow:smooth((night-.18)/.65)*.94,
+  twilight:gold*.27,blueHour:blue*.10,haze:.035+.075*c,
+  warmSide:dawn>dusk?'east':'west',riverColor:gold>.30?'#ffd29a':night>.57?'#a2c8f4':'#d5eee4',
+  riverGlow:(.22+.36*gold+.12*sun)*(1-.55*c),sunColor:gold>.3?'#ffb36e':'#fff2d9'};
+}
+export function solarShadow(hour,cloud=0){
+ const h=Math.round((((hour%24)+24)%24)*2)/2,c=Math.round(clamp(cloud,0,1)*4)/4;
+ const sun=Math.max(0,Math.sin((h-6)*Math.PI/12)),angle=(h-6)*Math.PI/12;
+ const extent=(.28+1.35*(1-sun))*(1-c*.58)*smooth(sun*5);
+ return {key:h+'|'+c,x:-Math.cos(angle)*extent,y:(.38+.3*Math.sin(angle))*extent,opacity:(.11+.19*sun)*(1-.74*c)};
+}
+export function windowLit(id,component,hour){
+ const n=Math.abs(Math.sin(id*12.9898+component*78.233)*43758.5453)%1;
+ const h=((hour%24)+24)%24,occupancy=h>=23||h<5?.29:h>=19||h<7?.72:.47;
+ return n<occupancy;
 }
