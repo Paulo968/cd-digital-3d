@@ -3,7 +3,7 @@ Uma etapa por vez. Não iniciar a próxima sem validação da anterior com Paulo
 | Etapa | Estado |
 |---|---|
 | 1. Iluminação atmosférica | Concluída · V40 publicada e aprovada por Paulo em 01/01/2027 |
-| 2. Vida e comportamento dos moradores | V42 — população ampliada e homenagem musical em validação; etapa permanece aberta a pedido de Paulo |
+| 2. Vida e comportamento dos moradores | V42 publicada e verificada no navegador; aguarda aprovação de Paulo |
 | 3. Identidade arquitetônica | Pendente |
 | 4. Segredos e easter eggs | Pendente |
 | 5. Realismo operacional dos CDs | Pendente |
@@ -35,5 +35,7 @@ As cenas locais são uma simulação ilustrativa, não itinerários completos de
 - [x] População de 281 personagens locais, em 60 pontos, incluindo 52 circuitos de calçada; horários diferentes e saída gradual pela chuva.
 - [x] Menu Vida com contador de ativos/total e acesso a todos os pontos sem sobrecarregar a navegação.
 - [x] Visita fictícia de Oliver: limusine branca original em percurso sobre ruas existentes, acompanhável pelo menu Vida; trilha instrumental original `Estrada de Domingo`, tocada apenas com som habilitado e câmera próxima. Sem áudio, melodia, figurino ou assets de clipe de Oliver Tree.
-- [ ] Publicação, verificação em navegador e aprovação de Paulo.
+- [x] Build, lint e 152 testes aprovados; GitHub Pages publicado com sucesso.
+- [x] Navegador: 279 de 281 moradores ativos às 18:09; acesso direto à limusine em movimento no mapa às 12:00 e rótulo da homenagem visível.
+- [ ] Aprovação de Paulo, desempenho em celular e audição efetiva da trilha ainda não verificados.
 A limusine é um veículo cenográfico com espera por tráfego próximo, não um simulador completo de trânsito; circuitos de calçada são percursos locais, não deslocamentos completos de origem/destino.
