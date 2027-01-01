@@ -1,0 +1,5 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createSoundPreference,soundLabel} from '../src/horizonte/sound-preference.js';
+test('sound defaults to automatic and explicit mute survives reload',()=>{const values=new Map(),storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};let sound=createSoundPreference(storage);assert.equal(sound.wanted,true);assert.equal(soundLabel(sound.wanted,false),'Som automático');sound.set(false);sound=createSoundPreference(storage);assert.equal(sound.wanted,false);assert.equal(soundLabel(sound.wanted,false),'Som desligado');sound.set(true);assert.equal(createSoundPreference(storage).wanted,true);assert.equal(soundLabel(true,true),'Som ligado')});
+test('blocked local storage does not prevent the game from opening',()=>{const storage={getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}};const sound=createSoundPreference(storage);assert.equal(sound.wanted,true);assert.equal(sound.set(false),false);assert.equal(sound.wanted,false)});

@@ -1,6 +1,6 @@
 import {alienVoice} from './alien-voice.js';
 export function makeAmbience(){
- let ctx=null,gain=null,wind=null,rain=null,thunder=null,lastBird=-100,lastBolt=0,enabled=false,water=null,waterBuffer=null,speechBuffer=null,speechReady=null,speechSource=null;
+ let ctx=null,gain=null,wind=null,rain=null,thunder=null,lastBird=-100,lastBolt=0,enabled=false,water=null,waterBuffer=null,speechBuffer=null,speechReady=null,speechSource=null,pressToken=0;
  function start(){
   if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;ctx=new AC();gain=ctx.createGain();gain.gain.value=0;gain.connect(ctx.destination);
    const noise=(type,freq)=>{const src=ctx.createBufferSource(),buf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=buf.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){v=.85*v+.15*(Math.random()*2-1);d[i]=v}src.buffer=buf;src.loop=true;const filter=ctx.createBiquadFilter();filter.type=type;filter.frequency.value=freq;const vol=ctx.createGain();vol.gain.value=0;src.connect(filter).connect(vol).connect(gain);src.start();return vol};
@@ -9,7 +9,8 @@ export function makeAmbience(){
   if(!speechReady){const bytes=Uint8Array.from(atob(alienVoice),v=>v.charCodeAt(0));speechReady=ctx.decodeAudioData(bytes.buffer).then(b=>{speechBuffer=b}).catch(()=>{})}
   ctx.resume().catch(()=>{});enabled=true;gain.gain.setTargetAtTime(.25,ctx.currentTime,.15);return true
  }
- function stop(){enabled=false;if(speechSource){try{speechSource.stop()}catch{}speechSource=null}if(ctx)gain.gain.setTargetAtTime(0,ctx.currentTime,.12)}
+ function silencePress(){pressToken++;if(speechSource){try{speechSource.stop()}catch{}speechSource=null}}
+ function stop(){enabled=false;silencePress();if(ctx)gain.gain.setTargetAtTime(0,ctx.currentTime,.12)}
  function update(weather,day,nearRiver=0){
   if(!enabled||!ctx)return;
   const t=ctx.currentTime;water.gain.setTargetAtTime(nearRiver*.42,t,.22);wind.gain.setTargetAtTime(.11+weather.wind*.36,t,.2);rain.gain.setTargetAtTime(weather.rain*.85,t,.15);
@@ -32,6 +33,6 @@ export function makeAmbience(){
  }
  // A quiet supernatural breath, not music or a jumpscare. Only after user enables sound.
  function legendCue(){if(!enabled||!ctx)return;const t=ctx.currentTime+.02;burst(t,1,560,.24,'bandpass');tone(t,.85,220,142,.09,'sine');for(let i=0;i<5;i++){burst(t+.7+i*.29,.65,780+i*75,.10,'bandpass');tone(t+.74+i*.29,.48,420+i*18,300+i*12,.035,'sine')}}
- function pressCue(){if(!enabled||!ctx)return;const play=()=>{if(!enabled||!speechBuffer)return;if(speechSource){try{speechSource.stop()}catch{}}const src=ctx.createBufferSource(),v=ctx.createGain();src.buffer=speechBuffer;v.gain.value=2.4;src.connect(v).connect(gain);speechSource=src;src.onended=()=>{if(speechSource===src)speechSource=null};src.start()};if(speechBuffer)play();else speechReady?.then(play);const t=ctx.currentTime;for(let i=0;i<4;i++)burst(t+i*.48,.09,2500,.18,'highpass')}
- return {start,stop,update,fishingCue,legendCue,pressCue,get enabled(){return enabled}};
+ function pressCue(){if(!enabled||!ctx)return;const token=++pressToken;const play=()=>{if(!enabled||!speechBuffer||token!==pressToken)return;if(speechSource){try{speechSource.stop()}catch{}}const src=ctx.createBufferSource(),v=ctx.createGain();src.buffer=speechBuffer;v.gain.value=2.4;src.connect(v).connect(gain);speechSource=src;src.onended=()=>{if(speechSource===src)speechSource=null};src.start()};if(speechBuffer)play();else speechReady?.then(play);const t=ctx.currentTime;for(let i=0;i<4;i++)burst(t+i*.48,.09,2500,.18,'highpass')}
+ return {start,stop,update,fishingCue,legendCue,pressCue,silencePress,get enabled(){return enabled},get audible(){return enabled&&ctx?.state==='running'}};
 }
