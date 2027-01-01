@@ -1,7 +1,8 @@
 import {createPutaway,advancePutaway,putawaySnapshot,putawayObjects,putawayCommand} from './putaway-integrated.js';
 import {createReceiving,advanceReceiving,receivingObjects,receivingSnapshot,receivingCommand,receivingLanes} from './receiving.js';
 import {createManager,advanceManager,managerPose,managerObjects,managerSnapshot,managerCommand,startManagerChallenge,setManagerSLA,managerName} from './manager.js';
-import {command,supervisorMetrics,flowStudy} from './supervisor.js';
+import {command,supervisorMetrics} from './supervisor.js';
+import {compareFlow,labDefaults,liveProcessMetrics} from './process-lab.js';
 import {createDistribution,advanceDistribution,distributionObjects,distributionSnapshot,requestRestocks,requestTrainingWave,stores,purchase} from './distribution.js';
 import {createCityLife,advanceCity,residentObjects,lifeSnapshot,daylight} from './city-life.js';
 import {makeAmbience} from './ambience.js';
@@ -164,11 +165,39 @@ function syncWave(){
  const d=distributionSnapshot(distribution),l=lifeSnapshot(life);
  rows=[row('Expedição · '+d.phase,d.delivered+' caixas recebidas · '+d.sold+' vendidas · '+d.reorders+' novas ordens',d.active?'Destino atual: '+d.active:'Caminhão no CD'),...d.stores.map((m,i)=>row(m.name,skuCatalog[i].name+' · estoque '+(m.stock[skuCatalog[i].sku]||0)+' · recebido '+m.received+' · vendido '+m.sold,'Demanda não atendida '+(m.demand[skuCatalog[i].sku]||0))),row('Moradores · dia '+(l.day+1)+' · '+clock(),l.population+' moradores · '+l.walking+' andando · '+l.visits+' visitas · '+l.shopping+' compras'),...l.people.map(p=>row(p.name,p.status+' · '+p.store,'Residência '+p.home))];
  }else if(waveTab==='study'){
- const f=flowStudy({orders:Number(opEl('study-orders').value)||30,lines:Number(opEl('study-lines').value)||6,units:Number(opEl('study-units').value)||4});
- rows=[row('Mesmo volume · '+f.pieces+' unidades de picking',f.traditional.scans+' leituras em cada cenário · '+f.traditional.walk+' m de caminhada estimada'),row('Caixa final · AS-IS',(f.traditional.seconds/60).toFixed(1)+' min · '+f.traditional.touches+' manuseios estimados'),row('Caixa intermediária · TO-BE',(f.intermediate.seconds/60).toFixed(1)+' min · '+f.intermediate.touches+' manuseios estimados'),row('Diferença teórica',f.percent.toFixed(1)+'% · '+(f.savings/60).toFixed(1)+' min','Modelo de tempos hipotéticos, sem validação de campo. Conferência cega preservada.'),row('Premissas','3 s retirada/unidade; 2 s leitura/SKU; 18 m/pedido a 1,2 m/s; 2,2 s reagrupamento; 1,2 s transferência; 0,6 s organização.')];
+ rows=studyRows();
  }else{rows=s.events.slice().reverse().map(e=>{const d=makeEl('div','','wave-lot');d.append(makeEl('strong',e.type+' · '+e.order),makeEl('span',Math.round(e.time)+'s · '+e.cell+' · '+e.lot));return d})}
  panel.replaceChildren(...rows);panel.scrollTop=offset;
 }
+
+const studyFields=['orders','lines','units','pickers','checkers','packers','totes','arrivalGap','returnSeconds','recountEvery','regroupSeconds','sortSeconds'];
+let labCache=null,labKey='';
+const minutes=n=>(n/60).toFixed(1)+' min';
+function studyRows(){
+ const input=Object.fromEntries(studyFields.map(k=>[k,opEl('study-'+k).value===''?labDefaults[k]:Number(opEl('study-'+k).value)])),key=JSON.stringify(input);
+ if(key!==labKey){labKey=key;labCache=compareFlow(input)}
+ const {traditional:a,intermediate:b,percent,effortSavings}=labCache,health=liveProcessMetrics(wave);
+ opEl('wave-clock').textContent='Laboratório · comparação de métodos · cenário hipotético';
+ opEl('wave-metrics').replaceChildren(...[['Pedidos iguais',a.done],['Unidades de picking',a.units],['Tempo AS-IS',minutes(a.makespan)],['Tempo TO-BE',minutes(b.makespan)],['Variação de prazo',(percent>=0?'−':'+')+Math.abs(percent).toFixed(1)+'%'],['Recontagens por cenário',a.recounts]].map(([label,value])=>{const d=makeEl('div','');d.append(makeEl('strong',String(value)),makeEl('span',label));return d}));
+ const rows=[row('Mesmo trabalho, dois métodos','Caixa final (AS-IS) versus caixa retornável segregada por SKU (TO-BE). Mesmas chegadas, volumes, equipe, leituras e recontagens.','A unidade de picking pode representar a caixinha de 6 esmaltes; não equivale a seis leituras individuais.')];
+ const comparison=makeEl('div','','lab-compare');
+ for(const [title,s,cls] of [['AS-IS · caixa final',a,'baseline'],['TO-BE · caixa retornável',b,'proposed']]){
+  const d=makeEl('section','','lab-method '+cls);d.append(makeEl('strong',title),makeEl('b',minutes(s.makespan)),makeEl('span',s.throughput.toFixed(1)+' pedidos/h'),makeEl('span','P90 do pedido: '+minutes(s.p90)),makeEl('span',(s.workSeconds/3600).toFixed(2)+' horas-pessoa'),makeEl('span',s.touches+' manuseios estimados'));
+  const meter=makeEl('div','','lab-meter'),fill=makeEl('i','');fill.style.width=(100*s.makespan/Math.max(a.makespan,b.makespan))+'%';meter.append(fill);d.append(meter);comparison.append(d);
+ }
+ rows.push(comparison,row('Conferência independente',a.scans+' leituras de SKU equivalentes em ambos · '+a.walk+' m estimados de caminhada por cenário','O conferente conta todas as unidades e reconta os pedidos programados; somente depois libera para fechar. Não altera o WMS principal.'));
+ for(let i=0;i<3;i++){const x=a.stages[i],y=b.stages[i],d=row(x.name,'AS-IS: '+Math.round(x.utilization*100)+'% ocupado · '+x.peakQueue+' em pico de fila · '+minutes(x.averageWait)+' de espera média','TO-BE: '+Math.round(y.utilization*100)+'% ocupado · '+y.peakQueue+' em pico de fila · '+minutes(y.averageWait)+' de espera média');d.classList.add('lab-stage');for(const [s,cls] of [[x,'baseline'],[y,'proposed']]){const meter=makeEl('div','','lab-meter '+cls),fill=makeEl('i','');fill.style.width=(100*s.utilization)+'%';meter.append(fill);d.append(meter)}rows.push(d)}
+ rows.push(row('Caixas retornáveis',b.totes.peak+'/'+b.parameters.totes+' simultaneamente em uso · '+b.totes.returned+' retornos · '+b.totes.free+' disponíveis após retorno final',minutes(b.totes.blockedWorkerSeconds)+' de tempo-pessoa bloqueado por falta de caixa.'));
+ const advice=b.totes.blockedWorkerSeconds>0?'Teste mais caixas retornáveis antes de aumentar a equipe.':b.bottleneck==='Conferência cega'?'Teste um conferente adicional e compare as filas.':b.bottleneck==='Separação'?'Teste o balanceamento da separação, sem mudar a conferência.':'Teste capacidade adicional de fechamento.';
+ rows.push(row('Hipótese de melhoria',percent>=0?'Prazo simulado '+percent.toFixed(1)+'% menor.':'Prazo simulado '+Math.abs(percent).toFixed(1)+'% maior.',Math.abs(effortSavings/3600).toFixed(2)+' horas-pessoa '+(effortSavings>=0?'a menos':'a mais')+' · gargalo por ocupação: '+a.bottleneck+' → '+b.bottleneck,advice));
+ const timeline=makeEl('div','','lab-timeline');timeline.append(makeEl('strong','Sequência dos primeiros seis pedidos · barra em escala comum'),makeEl('span','Separação / conferência / fechamento; espaços representam espera.'));
+ for(const [s,cls] of [[a,'baseline'],[b,'proposed']]){timeline.append(makeEl('b',cls==='baseline'?'AS-IS':'TO-BE'));for(const o of s.orders.slice(0,6)){const line=makeEl('div','','lab-time-row');line.append(makeEl('span','P'+o.id));const track=makeEl('div','','lab-time-track');for(let i=0;i<o.steps.length;i++){const x=o.steps[i],bar=makeEl('i','','lab-task task-'+i);bar.style.left=(100*x.start/Math.max(a.makespan,b.makespan))+'%';bar.style.width=(100*(x.end-x.start)/Math.max(a.makespan,b.makespan))+'%';bar.title=x.stage+' · '+minutes(x.start)+'–'+minutes(x.end);track.append(bar)}line.append(track);timeline.append(line)}}
+ rows.push(timeline,row('Premissas de tempo','3 s retirada/unidade · 1 s contagem/unidade · 2 s leitura/SKU · 1,2 s transferência/unidade · 18 m por pedido a 1,2 m/s · fechamento 18 s/pedido · recontagem extra 30 s.','Manuseios são proxies (4 vs 2 por unidade); retorno da caixa não consome um trabalhador no modelo. Sem medição real ou promessa de ganho.'));
+ rows.push(row('Operação atual · leitura do WMS',health.queued+' em fila · '+health.buffer+' aguardando coleta · '+health.holds+' divergências','Dados observados no motor do CD; não são resultados do laboratório.'));
+ for(const c of health.cells){const d=row(c.sku+' · '+c.reason,c.queued+' pedidos em fila · '+Math.round(c.oldest)+' s de espera máxima · '+c.buffer+' aguardando coleta',c.p90===null?'Nenhum pedido conferido':'P90 observado até conferência: '+minutes(c.p90));d.classList.add('manager-card',c.holds?'critical':c.queued?'warning':'info');const btn=makeEl('button','Localizar célula');btn.onclick=()=>showCell(managerSnapshot(manager,wave,distribution).cells.find(x=>x.id===c.id));d.append(btn);rows.push(d)}
+ return rows;
+}
+
 function centerCD(x,y,scale){[cam.u,cam.v]=project(...cdWorld(x,y));cam.scale=scale;cameraClamp();request()}
 function followManagerNow(){const p=managerPose(manager);[cam.u,cam.v]=project(...cdWorld(p.x,p.y));cam.scale=10;cameraClamp()}
 function showCell(c){setView('cd');centerCD(c.output.x,c.output.y,8);opEl('wave-panel').hidden=true}
@@ -209,7 +238,7 @@ function closeoutRows(){
  row('Recebimento e qualidade',r.departed+'/6 veículos liberados · '+r.quarantine+' caixas bloqueadas localmente',p.transferred+' caixas ingressaram no mesmo WMS por transferência física.'),
  row('Expedição e mercados',d.shipments.length+' viagens · '+d.delivered+' caixas entregues · '+integratedDelivered+' do recebimento V13','Pedidos conferidos '+w.checked+'/'+w.orders.length+' · '+m.late+' atrasos abertos'),
  row('Saldo por SKU e origem',...wave.cells.map(c=>c.sku+' · '+c.lots.filter(l=>l.id.startsWith('IN-')).map(l=>l.id+': '+(l.pick+l.reserve)+' disponíveis / '+((l.market||0)+(l.sold||0))+' entregues').join(' · ')).filter(x=>!x.endsWith(' · '))),
- row('Estudo Flow Rack 2.0','Comparação de tempos e manuseios disponível na aba Flow Rack 2.0. Modelo de premissas, ainda não teste de campo.')];
+ row('Laboratório Flow Rack 2.0','Comparação de filas, capacidade, prazo e circulação das caixas retornáveis na aba Flow Rack 2.0. Modelo de premissas, ainda não teste de campo.')];
 }
 function managerRows(){
  const m=managerSnapshot(manager,wave,distribution);opEl('manager-sla').value=String(m.sla);
@@ -219,6 +248,7 @@ function managerRows(){
  const card=(title,detail,status='info')=>{const d=row(title,...detail);d.classList.add('manager-card',status);return d};
  const a=[card(managerName+' · Gerente de operações',[m.activity,'Decisões registradas · meta simulada de '+m.sla+' s por pedido',m.challenge?(m.challenge.solved?(m.allClosed?'Desafio concluído · onda liberada':'Ocorrências resolvidas · onda em andamento'):'Desafio ativo · resolva os bloqueios sem pular a conferência'):'Turno normal · inicie o desafio para testar decisões.'])];
  const r=receivingSnapshot(receiving),rec=card('Recebimento e qualidade',[r.active+' docas ativas · '+r.queued+' veículos em fila',r.free+' caixas liberadas para armazenagem · '+r.quarantine+' em quarentena'],r.quarantine||r.queued?'warning':'info');btn(rec,'Abrir recebimento',()=>{waveTab='receiving';opEl('wave-content').scrollTop=0;syncWave()});a.push(rec);const pt=putawaySnapshot(putaway,receiving,wave),pr=card('Armazenagem e reposição',[pt.transferred+' caixas integradas · '+pt.pending+' aguardando transferência',pt.active?pt.active.status+' · '+pt.active.lot:pt.done?'OTs concluídas':'Aguardando liberação do fluxo'],pt.pending?'warning':'info');btn(pr,'Abrir armazenagem',()=>{waveTab='putaway';syncWave()});btn(pr,'Fechamento do turno',()=>{waveTab='closeout';syncWave()});a.push(pr);
+ const health=liveProcessMetrics(wave);const hp=card('Gargalos observados',[health.queued+' pedidos em fila · '+health.buffer+' liberados no buffer · '+health.holds+' divergências',health.top?health.top.sku+' · '+health.top.reason+' · '+Math.round(health.top.oldest)+' s de espera máxima':'Nenhuma fila ou bloqueio neste momento'],health.holds?'critical':health.queued?'warning':'info');btn(hp,'Abrir laboratório de processos',()=>{waveTab='study';opEl('wave-content').scrollTop=0;syncWave()});if(health.top)btn(hp,'Localizar célula',()=>showCell(m.cells.find(c=>c.id===health.top.id)));a.push(hp);
  a.push(card('Central de exceções',[m.alerts.length?m.alerts.length+' alertas operacionais':'Nenhuma exceção operacional no momento.']));
  for(const alert of m.alerts){const d=card(alert.title,[alert.detail],alert.level);if(alert.action)btn(d,alert.button,()=>{const ok=managerCommand(manager,wave,alert.action,alert.target);opEl('manager-feedback').textContent=ok?'Decisão registrada por '+managerName:'Decisão indisponível neste estado.';syncWave();request()});if(alert.cell)btn(d,'Ver célula',()=>showCell(m.cells.find(c=>c.id===alert.cell)));a.push(d)}
  for(const c of m.cells){const d=card(c.name+' · '+c.status,[c.sku+' · '+c.queued+' em fila · '+c.ready+' no buffer','Picking '+c.pick+' · reserva '+c.reserve+(c.active?' · '+c.active:'')],c.hold||c.paused?'critical':c.queued&&c.pick<3?'warning':'info');btn(d,'Ver célula',()=>showCell(c));a.push(d)}
@@ -246,7 +276,10 @@ opEl('sup-cell-toggle').onclick=()=>doCommand('cell',opEl('sup-cell').value);
 opEl('sup-cell').onchange=syncWave;opEl('sup-priority').onclick=()=>doCommand('priority',opEl('sup-order').value);
 opEl('sup-inject').onclick=()=>doCommand('inject',opEl('sup-order').value);opEl('sup-recount').onclick=()=>doCommand('recount',opEl('sup-order').value);
 opEl('sup-threshold').onchange=e=>doCommand('threshold',e.target.value);
-for(const id of ['study-orders','study-lines','study-units'])opEl(id).oninput=syncWave;
+for(const k of studyFields)opEl('study-'+k).oninput=syncWave;
+opEl('study-defaults').onclick=()=>{for(const k of studyFields)opEl('study-'+k).value=String(labDefaults[k]);syncWave()};
+opEl('study-stress').onclick=()=>{opEl('study-totes').value='1';opEl('study-returnSeconds').value='180';syncWave()};
+opEl('lab-open').onclick=()=>{waveTab='study';opEl('wave-panel').hidden=false;opEl('wave-content').scrollTop=0;syncWave()};
 opEl('network-store').replaceChildren(...stores.map((s,i)=>new Option(s.name,i)));
 opEl('network-buy').onclick=()=>{const i=Number(opEl('network-store').value),n=purchase(distribution,wave,i,skuCatalog[i].sku,1);opEl('network-feedback').textContent=n?'Compra registrada.':'Sem estoque disponível.';syncWave()};
 opEl('network-truck').onclick=()=>{following=false;followingManager=false;followingTruck=true;activeView='delivery';roofOpen=false;selectedZone=null;opCollapsed=false;if(speed>4)speed=4;followTruckNow();syncCD();syncOperation();opEl('wave-panel').hidden=true;request()};
