@@ -1,6 +1,6 @@
 import {rack,station,pallet,personMesh,desk,chair} from './tech-detail.js';
 import {mesh} from './scenic-art.js';
-import {techPlot,techAccess,lanes,techPose,techManagerPose,techLoadPose,bufferPoint} from './tech-cd.js';
+import {techPlot,techAccess,lanes,techPose,techManagerPose,techLoadPose,bufferPoint,cartonOffset} from './tech-cd.js';
 const X=techPlot.x,Y=techPlot.y;
 export function paintTechGround(g){g.fillStyle='#8b967e';g.fillRect(X-155,Y-110,310,220);g.strokeStyle='#535c56';g.lineWidth=10;g.beginPath();techAccess.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();g.fillStyle='#424e52';g.fillRect(X-145,Y-100,290,200);g.fillStyle='#63747a';g.fillRect(X-125,Y-80,250,160);g.fillStyle='#627b8b';g.fillRect(X-123,Y-78,246,156);
  for(const {y} of lanes){g.fillStyle='#435b6b';g.fillRect(X-120,Y+y-8,240,16);g.strokeStyle='#e2b85c';g.lineWidth=.32;g.strokeRect(X-118,Y+y-7.7,236,15.4);g.setLineDash([2,3]);g.strokeStyle='#b4c5bb';g.beginPath();g.moveTo(X-118,Y+y-3);g.lineTo(X+115,Y+y-3);g.stroke();g.setLineDash([])}
@@ -18,7 +18,9 @@ export function paintTechGround(g){g.fillStyle='#8b967e';g.fillRect(X-155,Y-110,
  g.strokeStyle='#e7c66d';g.lineWidth=.38;g.setLineDash([4,4]);g.strokeRect(X-140,Y-96,280,192);g.setLineDash([]);for(let y=-67;y<64;y+=11){g.strokeStyle='#d7d8cb';g.lineWidth=.25;g.strokeRect(X+126,Y+y,18,4.8)}
 
 }
-const boxColors=['#bda16e','#d9b27a','#aeb9b2','#b6a18b','#c5c5a3'];
+function carton(m,x,y,z){m.box(x-.41,y-.41,z,.82,.82,1.05,'#cfab72');m.box(x-.13,y-.43,z+.45,.34,.03,.26,'#eee8cd');m.box(x-.05,y-.41,z+1.05,.10,.82,.025,'#9e835c')}
+function assembled(m,count,z){for(let j=0;j<3;j++)m.box(-1.05,-.92+j*.75,z,2.1,.14,.09,'#906c48');for(let j=0;j<5;j++)m.box(-1.05+j*.42,-.92,z+.09,.30,1.84,.09,'#cda574');for(let i=0;i<count;i++){const [x,y]=cartonOffset(i);carton(m,x,y,z+.18)}}
+function belt(m,length,s){const b=m.box,h=length/2;b(-h,-1.2,.48,length,2.4,.22,'#526c79');for(const t of [-1.32,1.2])b(-h,t,.45,length,.12,.43,'#303d46');for(const v of [-h+.25,h-.4])for(const t of [-.9,.9])b(v,t,0,.16,.16,.48,'#40545c');if(s>.45){const n=Math.ceil(length/.45);for(let j=0;j<n;j++){const x=-h+j*length/n;b(x,-1.08,.71,length/n-.045,2.16,.14,j%2?'#a1bac5':'#c1d4d9')}}else b(-h,-1.08,.70,length,2.16,.15,'#a1bbc5')}
 let spriteScale=0,spriteBytes=0;const sprites=new Map();
 function cachedMesh(g,screen,s,o){if(!o.key||typeof document==='undefined'){const m=mesh(g,screen,s,{x:X+o.x,y:Y+o.y,a:o.a||0});o.fn(m);m.flush();return}
  if(spriteScale!==s){spriteScale=s;sprites.clear();spriteBytes=0}let a=sprites.get(o.key);
@@ -44,24 +46,29 @@ export function drawTech(g,screen,s,state,open,viewW,viewH){const objects=[];con
   push(-109,y-5.7,0,m=>{m.box(-2,-.75,0,4,1.5,2.3,'#294759');m.box(-1.6,-.79,1.2,1.3,.05,.65,'#5ed0c9');m.box(.95,-.81,1.45,.25,.05,.25,c.charge?'#e7b445':'#6edb94');m.box(-2.2,-.95,0,.15,.15,1.1,'#e9b13b')},5);
   push(-65,y,0,m=>{const b=m.box;for(const k of [-1,1])b(-.3,k*1.5,0,.55,.55,10.7,'#405969');b(-1.5,-1.6,0,3,3.2,.35,'#b4c3c5');b(-1.5,-1.6,p.liftZ-.16,3,3.2,.16,'#e5b652');b(-.7,-1.5,10.5,1.4,3.5,.3,'#7898a4')});
   // Roller transport and scanner portal.
-  for(let x=-28;x<57;x+=10){push(x+5,y,0,m=>{const b=m.box;b(-5,-1.2,.55,10,2.4,.30,'#789194');b(-5,-1.35,.45,10,.12,.60,'#303d46');b(-5,1.22,.45,10,.12,.60,'#303d46');for(const v of [-4,4])for(const t of [-.9,.9])b(v,t,0,.15,.15,.55,'#40545c');if(s>.45)for(let j=0;j<15;j++)b(-4.85+j*.66,-1.08,.79,.36,2.16,.06,'#b2cbd5');b(-2,-1.48,.38,3.8,.25,.30,'#365d70');if(s>.7)b(-2.1,-1.62,.46,.32,.04,.15,'#e6b74a')},9,'belt-'+c.id+'-'+x)}
+  for(let x=-28;x<56;x+=7){const len=Math.min(7,56-x);push(x+len/2,y,0,m=>belt(m,len,s),8,'belt-'+len)}
+
   push(12,y,0,m=>{const b=m.box;for(const j of [-1.5,1.5])b(-.32,j,0,.65,.38,3.6,'#265c71');b(-.35,-1.5,3.45,.7,3.4,.48,'#316f82');b(-.15,-1.1,3.42,.3,2.3,.08,'#71e0df');if(p.box&&Math.abs(p.box.x-12)<1.25){b(-.04,-1.1,1.92,.08,2.2,.04,'#72fff4');b(.3,-1.6,2.9,.2,.2,.2,'#8affd3')}});
-  for(let x=72;x<109;x+=9)add(x,y-1.2,.52,9,2.4,.33,'#91a4a6');
+  for(let x=72;x<100;x+=7){push(x+3.5,y,0,m=>belt(m,7,s),8,'belt-7')}
   // Guarded robot cell. Open ends are physical infeed/outfeed; side screens stay outside the active transfer.
   for(const yoff of [-5.6,7.0])push(65,y+yoff,0,m=>{const b=m.box;for(let j=-9;j<=9;j+=3){b(j,-.10,0,.16,.20,2.25,'#e8b640');b(j-.25,-.30,0,.5,.60,.16,'#455968')}b(-9,-.08,.15,18,.16,.12,'#d6ab46');b(-9,-.08,2.15,18,.16,.12,'#d6ab46');if(s>.8)for(let j=-9;j<=9;j+=.65)b(j,-.045,.24,.045,.08,1.90,'#647d85')},13,'guard-'+c.id+'-'+yoff);
   for(const x of [83,96])push(x,y+5.2,0,m=>{station(m,c.id+3,s);m.box(-.95,.32,0,1.9,1.4,.87,'#42687b')},8,'dispatch-'+c.id+'-'+x);
   // articulated robot, gripper follows the same material motion.
-  push(64,y+3,0,m=>{const b=m.box;b(-1.6,-1.6,0,3.2,3.2,.4,'#424f56');b(-.95,-.95,.4,1.9,1.9,.8,'#db922e');const u=p.armT||0,a=[0,0,1.2],el=[-3+u*6,-1,4.8],tip=[-8+16*u,-3,1.90+Math.sin(u*Math.PI)*3.2];m.limb(a,el,.85,'#e6a038');m.limb(el,tip,.65,'#d88c28');b(el[0]-.48,el[1]-.52,el[2]-.45,.96,1.04,.9,'#b87e27');b(el[0]-.28,el[1]-.62,el[2]-.26,.56,.18,.52,'#526776');m.limb([a[0]+.33,a[1],a[2]+.4],[el[0]+.25,el[1],el[2]+.3],.19,'#b5c4ca');b(tip[0]-.5,tip[1]-.7,tip[2]-.1,1,1.4,.25,'#43535d');for(const j of [-.6,.6])b(tip[0]-.45,tip[1]+j,tip[2]-.52,.9,.15,.52,'#4e5d60')},13);
+  push(64,y+3,0,m=>{const b=m.box;b(-1.6,-1.6,0,3.2,3.2,.4,'#424f56');b(-.95,-.95,.4,1.9,1.9,.8,'#db922e');const u=p.armT||0,a=[0,0,1.2],el=[-3+u*6,-1,4.8],tip=[-8+16*u,-3,1.90+Math.sin(u*Math.PI)*3.2];m.limb(a,el,.85,'#e6a038');m.limb(el,tip,.65,'#d88c28');b(el[0]-.48,el[1]-.52,el[2]-.45,.96,1.04,.9,'#b87e27');b(el[0]-.28,el[1]-.62,el[2]-.26,.56,.18,.52,'#526776');m.limb([a[0]+.33,a[1],a[2]+.4],[el[0]+.25,el[1],el[2]+.3],.19,'#b5c4ca');b(tip[0]-.5,tip[1]-.7,tip[2]-.1,1,1.4,.25,'#43535d');for(const j of [-.55,.40])b(tip[0]-.45,tip[1]+j,tip[2]-.52,.9,.15,.52,'#4e5d60')},13);
   push(p.amrX,p.amrY,0,m=>{const b=m.box;b(-1.5,-.9,.12,3,1.8,.48,'#e7a334');b(-1.56,-.95,.1,.4,1.9,.22,'#3c4a50');b(1.1,-.9,.23,.45,1.8,.35,'#d5922a');for(const a of [-1,1])for(const j of [-.94,.94])b(a-.25,j-.1,.04,.5,.2,.34,'#30383d');b(-1.57,-.45,.42,.07,.9,.09,'#75dfd8');b(-.5,-.75,.6,1,.15,.08,'#526570');b(-1.28,-.82,.63,2.56,1.64,.22,'#8a9b9c');b(-.22,.54,.86,.44,.25,.10,'#72e0df')},5,null,p.amrA);
-  if(p.box){const q=p.box;push(q.x,q.y,q.z,m=>{m.box(-.65,-.65,q.z,1.3,1.3,1.05,'#cfab72');m.box(-.08,-.67,q.z+.45,.46,.04,.33,'#eee8cd');m.box(-.06,-.65,q.z+1.05,.12,1.3,.025,'#9e835c')})}
-  // Dispatch transfer table joins conveyor to physical loading positions.
-  add(108,y-1.2,.52,6,2.4,.33,'#8eacb8');add(110,y-7,.52,2.4,14,.33,'#7797a6');
-  // Ready pallet buffers and dock tractor trailers.
-  for(let k=0;k<4;k++)push(114,y-6+k*4,0,m=>{m.box(-1.4,-1.4,0,2.8,2.8,.18,'#b38d65');m.box(-1.2,-1.2,.18,2.4,2.4,.67,'#526b78');if(state.shipments.some(p=>p.lane===c.id&&p.slot===k)){m.box(-.65,-.65,.85,1.3,1.3,1.05,'#cfab72');m.box(-.1,-.67,1.3,.46,.04,.3,'#eee8cd')}});
+  if(p.box){const q=p.box;push(q.x,q.y,q.z,m=>carton(m,0,0,q.z),5)}
+  // A human handles cartons at the end of the roller line. The stacking
+  // coordinates and the worker's wrists are driven by the same material state.
+  const worker=p.worker,as=p.assembly;
+  add(99.5,y-1.15,.53,1.3,2.3,.32,'#a4b7bc');add(102.6,y-1.4,.46,3.0,2.8,.21,'#79949d');
+  add(105.6,y-1.2,.46,6.0,2.4,.21,'#8098a0');add(109.2,y-7,.46,5.2,14,.21,'#7797a6');
+  for(let k=0;k<4;k++)push(114,y-6+k*4,0,m=>{m.box(-1.4,-1.4,0,2.8,2.8,.12,'#b38d65');m.box(-1.2,-1.2,.12,2.4,2.4,.55,'#526b78');const stored=state.shipments.find(p=>p.lane===c.id&&p.slot===k);if(stored)assembled(m,stored.cartons.length,.67)},5);
+  push(as.x,as.y,as.z,m=>assembled(m,as.count,as.z),5);
+  push(worker.x,worker.y,0,m=>personMesh(m,{moving:!!worker.carrying,phase:state.time*8,gesture:state.time*2,color:c.id%2?'#b85c42':'#c47e39',helmet:true,handTargets:worker.carrying?[[.72,-.45,worker.boxZ+.48],[.72,.45,worker.boxZ+.48]]:null}),4,null,worker.a);
   push(122,y,0,m=>{const b=m.box;for(const d of [-3.3,3.3]){b(-.6,d-.35,0,1.2,.7,4.4,'#3e5869');b(.65,d-.45,.12,.5,.9,1.1,'#ecb945');b(.67,d-.27,1.25,.12,.54,.2,'#69d5b1')}b(-.65,-3.6,4.2,1.3,7.2,.62,'#557c93');b(.68,-1.5,4.42,.10,3,.30,'#8de0e8');b(-.8,-3.1,0,2.5,6.2,.22,'#6c8490')},8,'dock-'+c.id);
   push(132,y,0,m=>{const b=m.box;b(-9,-1.6,.7,13,3.2,3.0,'#d1dbe0');b(4,-1.6,.7,3.6,3.2,2.9,'#357a89');b(7.3,-1.35,2.3,.25,2.7,.8,'#79b2bd');for(const x of [-7,-4,6])for(const j of [-1.4,1.4])b(x-.5,j-.22,0,1,.44,.85,'#343b40')},15)
  }
- const load=techLoadPose(state);if(load)push(load.x,load.y,0,m=>{const b=m.box;b(-1.1,-.85,.12,2.2,1.7,.55,'#d89e31');b(-1.05,-.78,.67,2.1,1.56,.18,'#7a9eae');for(const a of [-.72,.72])for(const y of [-.86,.86])b(a-.2,y-.11,.08,.4,.22,.42,'#252f38');b(-1.15,-.45,.46,.06,.9,.09,'#8beddf');if(load.carrying){b(-.65,-.65,load.z,1.3,1.3,1.05,'#d4a36b');b(-.08,-.67,load.z+.5,.46,.04,.3,'#eee9d4')}},6,null,load.a);
+ const load=techLoadPose(state);if(load)push(load.x,load.y,0,m=>{const b=m.box;b(-1.1,-.85,.12,2.2,1.7,.55,'#d89e31');b(-1.05,-.78,.56,2.1,1.56,.11,'#7a9eae');for(const a of [-.72,.72])for(const y of [-.86,.86])b(a-.2,y-.11,.08,.4,.22,.42,'#252f38');b(-1.15,-.45,.46,.06,.9,.09,'#8beddf');if(load.carrying)assembled(m,load.cartons.length,load.z)},6,null,load.a);
  // Administrative wing: meeting room, control centre, glass partitions and furnished offices.
  for(const x of [-42,-3,40])push(x,69,0,m=>{for(const v of [-5,2]){m.box(-.12,v,0,.24,3,.92,'#647e86');m.box(-.10,v,.92,.20,3,1.45,'#7ea9b4');for(const j of [v,v+3])m.box(-.17,j,0,.34,.10,2.35,'#395765')}},12,'partition-'+x);
  for(const x of [-25,18]){push(x,71.65,0,m=>desk(m,0,x===-25),7,'desk-'+x);for(const dx of (x===-25?[-2,0,2]:[0]))push(x+dx,69.9,0,m=>chair(m),3,'chair-'+x+'-'+dx)}
