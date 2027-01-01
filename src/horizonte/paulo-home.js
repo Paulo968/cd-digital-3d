@@ -117,6 +117,11 @@ export function mountPauloHome({getView,getNight}){
  const loop=()=>{if(!dialog.open)return;paint();frame=setTimeout(loop,100)};
  document.querySelector('#enter-home').onclick=()=>{if(dialog.open)return;view=getView();override=null;started=performance.now();title.textContent=view==='camila-home'?'Casa da Camila':'Casa do Saulov';sub.textContent=view==='camila-home'?'Rialma · sala de estar':'Ceres · sala, cozinha e jantar';dialog.showModal();loop()};
  document.querySelector('#leave-home').onclick=()=>dialog.close();
+ // A tap on the backdrop dismisses only the interior. No pointer event reaches the map.
+ let backdropDown=false;const outside=e=>{const r=dialog.getBoundingClientRect();return e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
+ dialog.addEventListener('pointerdown',e=>{backdropDown=outside(e)});
+ dialog.addEventListener('click',e=>{if(backdropDown&&outside(e)){e.stopPropagation();dialog.close()}backdropDown=false});
+ dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});
  dialog.addEventListener('close',()=>{clearTimeout(frame);override=null});
  toggle.onclick=()=>{override=!night();started=performance.now();paint()};
  return {get open(){return dialog.open},get night(){return night()},get playing(){return night()&&(view!=='camila-home'||performance.now()-started>=2400)},get view(){return view}};
