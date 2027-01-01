@@ -148,3 +148,26 @@
 #world:not(.dock-ready) #life-panel{display:none}
 
 #life-area-select{width:100%;min-height:36px;color:#e0eadd;background:#223e34;border:1px solid #85aa9666;border-radius:7px;padding:6px;font-size:11px}#life-scenes{max-height:245px;overflow-y:auto}#life-people{max-height:190px;overflow-y:auto}#dock-vida{max-height:min(78vh,700px);overflow-y:auto}@media(max-width:760px){#dock-vida{max-height:calc(100dvh - 160px)}#life-scenes{max-height:170px}#life-people{max-height:150px}}
+
+/* The contextual buttons receive input without turning the whole HUD into a map blocker. */
+#fishing-controls [data-river-history],#mystery-controls button{pointer-events:auto;min-height:38px;white-space:normal;font-size:11px;padding:6px 10px}
+#fishing-controls{max-width:min(420px,calc(100% - 20px));flex-wrap:wrap}#fishing-controls .scene-exit-hint{flex-basis:100%}
+#mystery-controls .river-actions{display:flex;gap:6px;margin:7px 0}
+#river-history{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 28px);padding:21px;border:1px solid #aebca677;background:#1d352e;color:#f3eee0;border-radius:16px;box-shadow:0 20px 70px #0007;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#river-history::backdrop{background:#101e1b99;backdrop-filter:blur(2px)}
+.river-history-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.river-history-head h2{font-size:22px;line-height:1.15;margin:4px 0 0;color:#f1e3b4}
+#river-history .river-location{font-size:11px;margin:0;color:#bfcdba}
+#river-history-close{padding:5px 12px;min-height:40px;font-size:16px}
+#river-history p{font-size:13px;line-height:1.5;margin:8px 0}
+.river-stories{display:grid;gap:8px;margin:14px 0}
+.river-stories article{background:#263f36;border:1px solid #aab99b36;border-radius:10px;padding:10px 12px;border-left:3px solid #b6cdbb}
+.river-stories h3{margin:0;font-size:15px;font-weight:750;color:#efe2b9}
+.river-stories article p{margin:5px 0 0!important;color:#e1e8dc}
+.river-context{border-top:1px solid #cbd3b54d;padding-top:10px;font-size:13px;color:#dfd4a9}
+.river-context p{margin:4px 0!important;color:#e1e8dc}
+#river-history .river-sources{font-size:11px;color:#bfcfc5}
+.river-sources a{color:#dfd3a2;text-decoration:underline;text-underline-offset:2px}
+.river-history-foot{display:flex;justify-content:flex-end;margin-top:10px}
+#river-history-continue{background:#dfc995;color:#23392e;border-color:#f6e1aa}
+@media(max-width:760px){#river-history{padding:14px;max-height:calc(100dvh - 24px)}.river-history-head h2{font-size:20px}#fishing-controls{max-width:calc(100% - 16px)}#fishing-controls [data-river-history]{margin:4px 0}}

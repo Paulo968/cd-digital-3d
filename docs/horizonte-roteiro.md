@@ -3,7 +3,7 @@ Uma etapa por vez. Não iniciar a próxima sem validação da anterior com Paulo
 | Etapa | Estado |
 |---|---|
 | 1. Iluminação atmosférica | Concluída · V40 publicada e aprovada por Paulo em 01/01/2027 |
-| 2. Vida e comportamento dos moradores | V43 publicada e verificada no navegador; aguarda aprovação de Paulo |
+| 2. Vida e comportamento dos moradores | V44 — história do Rio das Almas em validação; V43 aprovada por Paulo |
 | 3. Identidade arquitetônica | Pendente |
 | 4. Segredos e easter eggs | Pendente |
 | 5. Realismo operacional dos CDs | Pendente |
@@ -27,7 +27,8 @@ Limites: sombras são aproximações 2D e não sombras geométricas de cada telh
 - [x] Compras e logística existentes permanecem independentes das cenas sociais.
 - [x] Lint, build e 149 testes aprovados; publicação GitHub Pages concluída.
 - [x] Verificação ao vivo no navegador: menu Vida, praça de Ceres às 06:09, passeio de Rafael com Tico, acompanhamento opt-in e quadra às 18:09 com dois jogadores. Sete locais, treze moradores novos; testes locais também cobrem chuva, noite e trajetórias.
-- [ ] Aprovação de Paulo e teste de desempenho no celular.
+- [x] Paulo aprovou as melhorias de vida e comportamento na V43.
+- [ ] Teste de desempenho no celular.
 As cenas locais são uma simulação ilustrativa, não itinerários completos de casa a praça. O horário visual escolhido controla as cenas sociais; a economia usa seu relógio próprio. O cão e a bola são modelos procedurais no modo pixel e formas simplificadas no modo 3D experimental.
 
 ### V42 — ampliação da etapa 2, por solicitação de Paulo
@@ -44,4 +45,10 @@ A limusine é um veículo cenográfico com espera por tráfego próximo, não um
 - [x] Limusine branca com teto solar aberto e personagem fictício original com cabelo arredondado, jaqueta colorida e gesto animado; teto fechado na chuva.
 - [x] Legenda genérica, câmera mais próxima sem cobrir o passageiro; nome Saulo corrigido em casa, rotina e gestão, com link antigo preservado.
 - [x] Oito testes locais, CI completo e publicação aprovados; navegador verificou personagem, teto solar, legenda genérica e Casa do Saulo.
-- [ ] Aprovação de Paulo e teste no celular.
+- [x] Paulo aprovou a V43 e solicitou explicação das três versões do Rio das Almas.
+- [ ] Teste no celular.
+
+### V44 — história local no passeio do rio
+- [x] Três versões orais: promessa religiosa dos garimpeiros, enchente e canoas vazias. Fonte: Mauro Cruz, portal de Pirenópolis, 27/08/2019. Curiosidade documentada sobre Rialma, fonte Prefeitura de Rialma.
+- [x] Introdução uma vez por sessão ao visitar pescaria ou lenda; botão para reler, e opção de rever cena fictícia. Fechamento preserva câmera; lenda começa após leitura na primeira visita.
+- [ ] Testes completos, publicação e validação visual.

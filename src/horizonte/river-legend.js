@@ -27,3 +27,7 @@ export function drawPhantomCanoe(g,screen,scale,age,day){const b=phantomCanoe(ag
  // Local mist is drawn in the plane of the water, not over the whole screen.
  if(scale>1){g.save();for(let i=0;i<4;i++){const mx=x+Math.sin(age*.4+i*2)*u*3,my=y+Math.cos(i*2)*u*1.6,r=u*(3+i*.65);const fog=g.createRadialGradient(mx,my,0,mx,my,r);fog.addColorStop(0,'rgba(198,222,217,'+(b.alpha*(.12-.035*day))+')');fog.addColorStop(1,'rgba(198,222,217,0)');g.fillStyle=fog;g.fillRect(mx-r,my-r,2*r,2*r)}g.restore()}
 }
+
+// Only guided visits open the historical introduction; incidental map exploration never does.
+export const isRiverVisit=view=>view==='river'||view==='mystery-river';
+export const shouldIntroduceRiver=(view,introduced)=>isRiverVisit(view)&&!introduced;
