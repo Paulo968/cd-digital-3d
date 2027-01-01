@@ -3,7 +3,7 @@ Uma etapa por vez. Não iniciar a próxima sem validação da anterior com Paulo
 | Etapa | Estado |
 |---|---|
 | 1. Iluminação atmosférica | Concluída · V40 publicada e aprovada por Paulo em 01/01/2027 |
-| 2. Vida e comportamento dos moradores | V41 implementada; validação e aprovação pendentes |
+| 2. Vida e comportamento dos moradores | V41 publicada; 149 testes aprovados, cenas verificadas em desktop; aprovação de Paulo pendente |
 | 3. Identidade arquitetônica | Pendente |
 | 4. Segredos e easter eggs | Pendente |
 | 5. Realismo operacional dos CDs | Pendente |
@@ -25,5 +25,7 @@ Limites: sombras são aproximações 2D e não sombras geométricas de cada telh
 - [x] Moradores saem dos locais seguindo percursos na chuva, e retornam com tempo firme; horário noturno reduz atividades externas.
 - [x] Menu Vida: horários visuais, locais, atividades e acompanhamento explícito de um morador.
 - [x] Compras e logística existentes permanecem independentes das cenas sociais.
-- [ ] Publicação, validação e aprovação.
+- [x] Lint, build e 149 testes aprovados; publicação GitHub Pages concluída.
+- [x] Verificação ao vivo no navegador: menu Vida, praça de Ceres às 06:09, passeio de Rafael com Tico, acompanhamento opt-in e quadra às 18:09 com dois jogadores. Sete locais, treze moradores novos; testes locais também cobrem chuva, noite e trajetórias.
+- [ ] Aprovação de Paulo e teste de desempenho no celular.
 As cenas locais são uma simulação ilustrativa, não itinerários completos de casa a praça. O horário visual escolhido controla as cenas sociais; a economia usa seu relógio próprio. O cão e a bola são modelos procedurais no modo pixel e formas simplificadas no modo 3D experimental.
