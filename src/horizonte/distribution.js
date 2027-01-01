@@ -118,15 +118,22 @@ export function purchase(s,wave,storeIndex,sku,qty=1){
  if(sold){s.sales.push({store:store.id,sku,qty:sold,time:s.time});if(s.sales.length>150)s.sales.shift()}
  return sold;
 }
+// Replenishment policy uses real store inventory, observed lost sales and
+// whole, available FEFO batches. It neither invents stock nor promises backorders.
+export function replenishmentStatus(s,wave,i){
+ const c=wave.cells[i],store=s.stores[i],sku=c.sku,stock=store.stock[sku]||0,lost=store.demand[sku]||0;
+ const point=lost>=6?6:3,target=point+6;
+ const pending=wave.orders.filter(o=>o.sku===sku&&o.id.startsWith('HZ-R')&&o.status!=='entregue').reduce((n,o)=>n+o.qty,0);
+ const available=c.lots.filter(l=>l.quality==='livre').reduce((n,l)=>n+Math.floor(l.pick/3)*3,0);
+ const batches=stock+pending>point?0:Math.min(2,Math.floor(available/3),Math.ceil(Math.max(0,target-stock-pending)/3));
+ return {sku,stock,lost,point,target,pending,available,batches,shortage:stock+pending<=point&&!batches};
+}
 export function requestRestocks(s,wave){
  if(!s.finished||!wave.finished)return 0;
  let count=0;
  for(let i=0;i<stores.length;i++){
-  const c=wave.cells[i],store=s.stores[i],sku=c.sku,stock=store.stock[sku]||0;
-  if(stock>3)continue;
-  const available=c.lots.filter(l=>l.quality==='livre').reduce((n,l)=>n+l.pick,0);
-  const qty=Math.min(2,Math.floor(available/3));
-  for(let j=0;j<qty;j++){const id='HZ-R'+String(++s.reorders).padStart(3,'0');wave.orders.push({id,sku,qty:3,arrival:wave.time,priority:'urgente',status:'fila',lot:null,cell:null,assignedAt:null,checkedAt:null,checkedQty:0,stagedAt:null});count++}
+  const c=wave.cells[i],plan=replenishmentStatus(s,wave,i);
+  for(let j=0;j<plan.batches;j++){const id='HZ-R'+String(++s.reorders).padStart(3,'0');wave.orders.push({id,sku:c.sku,qty:3,arrival:wave.time,priority:'urgente',status:'fila',lot:null,cell:null,assignedAt:null,checkedAt:null,checkedQty:0,stagedAt:null});count++}
  }
  if(count){wave.finished=false;s.finished=false;s.doneCells=[];s.phase='aguardando'}
  return count;
