@@ -13,7 +13,7 @@ export function mountDock(){
  }
  root.append(panels,dock);root.classList.add('dock-ready');
  document.querySelector('#operation').addEventListener('click',()=>{if(active==='operacao'&&!document.querySelector('#wave-panel').hidden)set(active)});
- document.querySelector('nav').addEventListener('click',e=>{if(e.target.dataset.view&&e.target.dataset.view!=='ipe'&&active==='locais')set(active)});
+ document.querySelector('nav').addEventListener('click',e=>{if(e.target.dataset.view&&!['ipe','camila-home'].includes(e.target.dataset.view)&&active==='locais')set(active)});
  document.querySelector('#tech-tools').addEventListener('click',e=>{if(e.target.dataset.view&&active==='setores')set(active)});
  document.querySelector('#cd-zone').addEventListener('change',()=>{if(active==='setores')set(active)});
  document.querySelector('#info').onclick=()=>{document.querySelector('#panel').hidden=false;set('projeto')};
