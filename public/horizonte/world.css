@@ -140,3 +140,9 @@
 #scene-exit>button{pointer-events:auto;padding:8px 10px;min-height:38px;font-size:11px;white-space:nowrap}
 #scene-exit>button[hidden],#scene-exit>span[hidden]{display:none!important}
 @media(max-width:600px){#scene-exit>button{padding:7px 8px;min-height:40px;font-size:10px}}
+
+/* V41 neighborhood observation: compact, accessible, same map camera. */
+#life-panel{display:grid;gap:8px;color:#e0eadd;font-size:12px}#life-summary{font-weight:700;color:#e8e3b7}#life-scenes{display:grid;grid-template-columns:1fr 1fr;gap:5px}#life-scenes button{min-height:44px;text-align:left;padding:7px;font-size:11px;white-space:normal}#life-scenes button[aria-pressed=true],.life-times button[aria-pressed=true]{background:#dfcb8b;color:#26392e;border-color:#e6d6a1}#life-people{display:grid;gap:4px}#life-people button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;min-height:36px;padding:6px 8px}#life-people button span{font-size:10px;color:#c9ded0}#life-people button:disabled{opacity:.7}#life-hint{margin:0;font-size:10px;line-height:1.4;color:#c0d2c4}.life-times{display:flex;gap:3px;flex-wrap:wrap}.life-times button{font-size:10px;min-height:32px;padding:4px 7px}.place.local-life{font-size:10px;color:#f5ebbe;background:#193629d8;border:1px solid #ded2a955;pointer-events:none}.place.local-life-focus{background:#f1e4b8;color:#253b2b;font-weight:700;pointer-events:none}
+@media(max-width:760px){#life-scenes button{min-height:38px}#life-panel{gap:5px}#world-dock>button{min-width:0;flex:1 1 0;padding:3px 1px}}
+
+#world:not(.dock-ready) #life-panel{display:none}
