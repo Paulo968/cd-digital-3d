@@ -88,11 +88,12 @@ const get=(wave,id)=>wave.orders.find(o=>o.id===id);
 const lotFor=(wave,o)=>wave.cells.find(c=>c.id===o.cell).lots.find(l=>l.id===o.lot);
 function moveLedger(wave,ids,from,to,status){for(const id of ids){const o=get(wave,id),l=lotFor(wave,o);if((l[from]||0)<o.qty)throw Error('Distribution stock missing '+id);l[from]-=o.qty;l[to]=(l[to]||0)+o.qty;o.status=status}}
 const phase=(s,v)=>{s.phase=v;s.elapsed=0};
-export function advanceDistribution(s,wave,dt,pilotDone=true){
+export function advanceDistribution(s,wave,dt,pilotDone=true,allowDeparture=true){
  if(!Number.isFinite(dt)||dt<0)throw Error('Invalid distribution step');if(!pilotDone||!wave.finished)return s;
  // All carrier movement is serialized. While road trips run, the next truck waits at the CD.
  while(dt>1e-8&&!s.finished){const step=Math.min(dt,.25);dt-=step;s.time+=step;s.elapsed+=step;
   if(s.phase==='aguardando'){
+   if(!allowDeparture){s.elapsed=0;break}
    const i=wave.cells.findIndex((c,j)=>!s.doneCells.includes(j)&&c.completed.length>0&&c.completed.every(id=>get(wave,id).status==='liberado'));
    if(i<0){if(wave.cells.every(c=>c.completed.length===0))s.finished=true;continue}
    s.i=i;s.loaded=wave.cells[i].completed.slice();phase(s,'coleta');continue
