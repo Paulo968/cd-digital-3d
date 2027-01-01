@@ -76,7 +76,7 @@ export function drawTech(g,screen,s,state,open,viewW,viewH){const objects=[];con
  for(const x of [-65,56,67,81])push(x,73,0,m=>{desk(m,1,false);m.box(-2.1,-.62,0,.45,1.24,1.65,'#496c77');m.box(-2.13,-.60,.75,.04,1.13,.1,'#d0d9d1')},8,'workdesk-'+x);
  for(const x of [-32,10,30,50,90])push(x,66,0,m=>{m.box(-.6,-.6,0,1.2,1.2,.6,'#93785a');for(const j of [-.25,.18])m.box(j,-.3,.58,.45,.65,1.2,'#4a8160');m.box(-.38,-.33,1.15,.8,.65,.42,'#79a36b')},4,'plant-'+x);
  const pm=techManagerPose(state);
- if(pm.activity==='Reunião de desempenho')for(const x of [-28,-25,-22])push(x,73.4,0,m=>personMesh(m,{seated:true,gesture:state.time*2+x,color:x===-25?'#536e79':'#426484'}),4,null,-Math.PI/2);
- push(pm.x,pm.y,0,m=>personMesh(m,{seated:pm.seated,moving:!pm.seated,phase:state.time*7,gesture:state.time*2,color:'#2c7690'}),4,null,pm.seated?Math.PI/2:pm.a||0);
+ if(state.managerOnSite!==false&&pm.activity==='Reunião de desempenho')for(const x of [-28,-25,-22])push(x,73.4,0,m=>personMesh(m,{seated:true,gesture:state.time*2+x,color:x===-25?'#536e79':'#426484'}),4,null,-Math.PI/2);
+ if(state.managerOnSite!==false)push(pm.x,pm.y,0,m=>personMesh(m,{seated:pm.seated,moving:!pm.seated,phase:state.time*7,gesture:state.time*2,color:'#2c7690'}),4,null,pm.seated?Math.PI/2:pm.a||0);
  objects.sort((a,b)=>(a.x-a.y)-(b.x-b.y));for(const o of objects)cachedMesh(g,screen,s,o)
 }
