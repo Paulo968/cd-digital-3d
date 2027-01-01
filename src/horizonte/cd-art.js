@@ -8,7 +8,7 @@ import {integratedRackIds} from './putaway-integrated.js';
 import {receivingClearDocks,receivingLanes} from './receiving.js';
 import {drawOperationObject} from './cd-live-art.js';
 import {warehouseLights} from './lighting.js';
-const colors={concrete:'#d6d8cf',yard:'#777e7d',wall:'#6f8b89',line:'#f1d38a',roof:'#a6b7b2',green:'#6e8b58'};
+const colors={concrete:'#b3c3c7',yard:'#777e7d',wall:'#6f8b89',line:'#f1d38a',roof:'#a6b7b2',green:'#6e8b58'};
 const south=-80, north=80, west=-125,east=125;
 export const parkedTrucks=docks.filter((d,i)=>[1,5,9,14,19,22].includes(i)).map((d,i)=>box('TR'+(i+1),'truck',d.x,-89.3,2.6,16.4,{frame:10+i%3,dock:d.id}));
 const yardCabin=box('gate','cabin',-77,-122,5.4,3.6,{frame:13});
@@ -50,18 +50,18 @@ export function paintCDGround(g,scale,open,showRoutes){
    // Concrete slab and marked operational zones, all derived from layout geometry.
    for(const s of sectors){gr(g,s.x0,s.y0,s.x1,s.y1,s.color,'#e3e4d4');gr(g,s.x0,s.y0,s.x1,s.y1,'#f7f3df38')}
    // Overhead industrial light pools are cached beneath the racks and workers.
-   g.save();g.beginPath();g.rect(west+.9,south+.9,east-west-1.8,north-south-1.8);g.clip();for(const l of warehouseLights){const r=l.radius;const glow=g.createRadialGradient(l.x,l.y,0,l.x,l.y,r);glow.addColorStop(0,'#fffdf08a');glow.addColorStop(.45,'#fffdf036');glow.addColorStop(1,'#fffdf000');g.fillStyle=glow;g.fillRect(l.x-r,l.y-r,r*2,r*2)}g.restore();
+   g.save();g.beginPath();g.rect(west+.9,south+.9,east-west-1.8,north-south-1.8);g.clip();for(const l of warehouseLights){const r=l.radius;const glow=g.createRadialGradient(l.x,l.y,0,l.x,l.y,r);glow.addColorStop(0,'#def6ffac');glow.addColorStop(.45,'#c8e5ff49');glow.addColorStop(1,'#d3ecff00');g.fillStyle=glow;g.fillRect(l.x-r,l.y-r,r*2,r*2)}g.restore();
    for(const y of [-50,-42,5,13,71,78])line(g,[[-123,y],[123,y]],'#ece5c9',.25);
    for(const x of [-123,-112,43,53,113,123])line(g,[[x,-42],[x,78]],'#f4d58b',.30);
    // Building contraction joints subtly visible at close zoom.
    if(scale>1.2){for(let x=-120;x<125;x+=10)line(g,[[x,-78],[x,78]],'#677a6b22',.085);for(let y=-70;y<80;y+=10)line(g,[[-123,y],[123,y]],'#677a6b22',.085)}
    // Physical rack feet contact shadows and service lanes.
-   for(const o of [...racks,...flows,...benches])gr(g,o.x0+.12,o.y0-.13,o.x1+.40,o.y1+.14,'#344a3a30');
+   for(const o of [...racks,...flows,...benches])gr(g,o.x0+.12,o.y0-.13,o.x1+.40,o.y1+.14,'#21394555');
    if(scale>.3)for(const p of staging)gr(g,p.x0-.14,p.y0-.16,p.x1+.14,p.y1+.16,p.zone==='qualidade'?'#e5bd69':'#d3d4bc','#f4e0a3');
    for(const l of receivingLanes){const x=l.x;gr(g,x-1.22,-78,x+1.22,-61,'#718f91','#c7d8c9');line(g,[[x,-77.3],[x,-61.5]],'#d9e5c6',.17,[1.0,1.4]);for(const [j,p] of l.targets.entries()){const q=l.index===1&&j===0||l.index===2&&j===1;gr(g,p.x0-.18,p.y0-.18,p.x1+.18,p.y1+.18,q?'#d3a77d':'#a6b6ac',q?'#f8bd77':'#f0dc9c');if(q)for(let k=0;k<3;k++)line(g,[[p.x0-.13+k*.48,p.y0-.13],[p.x0+.2+k*.48,p.y0+.2]],'#a66c4b',.12)}line(g,[[x+2.95,-61],[x+2.95,-71]],'#d9e5c6',.18,[.5,.9]);}
    // Charging slots are marked, no equipment or people animated here.
    for(let i=0;i<6;i++){const x=-14+i*4.6;gr(g,x,-74,x+3.7,-64,'#87968a','#f0d18a');line(g,[[x,-63.8],[x+3.7,-63.8]],'#ede4c0',.28)}
-   gr(g,8,-61,16,-51.5,'#91a7a0','#dce5d5');line(g,[[8,-61],[16,-61]],'#f4d58b',.28);
+   gr(g,8,-61,16,-51.5,'#9ba8a6','#dce5d5');gr(g,-12,-72,-4,-62,'#b2a18d','#e4d3b5');for(let x=-12;x<-4;x+=.8)line(g,[[x,-72],[x,-62]],'#756b5e28',.08);line(g,[[8,-61],[16,-61]],'#f4d58b',.28);
    if(showRoutes){for(const e of corridors)line(g,[e.a,e.b],e.kind==='dock'?'#f8d888':'#f0f6e1',.45,[2.5,2]);}
    // Direction markings in the three transverse aisles.
    if(scale>.5)for(const y of [-46,9,75])for(let x=-106;x<110;x+=24){shape(g,[[x-2,y-.42],[x+1.3,y-.42],[x+1.3,y-1.05],[x+3,y],[x+1.3,y+1.05],[x+1.3,y+.42],[x-2,y+.42]],'#e7ead6')}
@@ -134,6 +134,9 @@ export function drawCD(g,screen,scale,open,img,vw,vh,live=[],focus=null){
   face(g,P,[[west,south,0],[west,north,0],[west,north,4],[west,south,4]],'#6e8783');
   for(let x=-120;x<125;x+=10)prism(g,P,x-.16,north-.35,x+.16,north,0,4,['#546d6a','#405956','#8e9d94']);
   for(let y=-75;y<80;y+=10)prism(g,P,west,y-.16,west+.35,y+.16,0,4,['#546d6a','#405956','#8e9d94']);
+  for(let x=-115;x<120;x+=12){face(g,P,[[x,north-.04,1.9],[x+8,north-.04,1.9],[x+8,north-.04,3.15],[x,north-.04,3.15]],'#9ec9d4');faceLine(g,P,[[x+4,north-.06,1.9],[x+4,north-.06,3.15]],'#476d7b',Math.max(.5,scale*.12))}
+  for(let y=-70;y<74;y+=12)face(g,P,[[west+.04,y,1.9],[west+.04,y+8,1.9],[west+.04,y+8,3.15],[west+.04,y,3.15]],'#79a6b5');
+
   const ordered=[...interiorObjects,...live.filter(o=>o.indoor)].map(o=>({o,sy:P(o.x,o.y)[1]})).sort((a,b)=>a.sy-b.sy);
   for(const {o} of ordered){if(o.layer)drawOperationObject(g,screen,scale,o,vw,vh);else drawModule(g,img,P,scale,o,vw,vh,focus)}
   southWall(g,P,.70,scale,false);

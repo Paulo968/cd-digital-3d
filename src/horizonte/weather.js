@@ -24,9 +24,9 @@ export const weatherName=s=>s.storm>.55?'Tempestade':s.rain>.35?'Chuva':s.rain>.
 export function treeSway(t,clock,wind){return Math.sin(clock*2.1+t.x*.08+t.y*.03)*(.012+wind*.075)+Math.sin(clock*3.9+t.y*.07)*wind*.025}
 const birds=[];
 for(const center of [towns.Ceres,towns.Rialma,[plot.x,plot.y]])for(let i=0;i<9;i++)birds.push({center,i,phase:hash(i,center[0],48)*Math.PI*2,rad:55+i*13});
-export function drawWeather(g,w,h,s,cam,screen,roofOpen,visible,focus,day=1,lights=[]){
+export function drawWeather(g,w,h,s,cam,screen,roofOpen,visible,focus,day=1,lights=[],extraIndoor=null){
  g.clearRect(0,0,w,h);if(w<1||h<1)return;
- const profile=lightingProfile(day,s.cloud),mask=roofOpen&&visible?cutawayPolygon(screen,cam.scale):null;
+ const profile=lightingProfile(day,s.cloud),mask=[...(roofOpen&&visible?[cutawayPolygon(screen,cam.scale)]:[]),...(extraIndoor?[cutawayPolygon(screen,cam.scale,extraIndoor,12)]:[])];
  paintAmbient(g,w,h,profile,mask);
  paintStreetLights(g,w,h,profile,lights,screen,cam.scale,mask);
  if(day>.25&&cam.scale>.3&&s.rain<.65){
@@ -40,7 +40,7 @@ export function drawWeather(g,w,h,s,cam,screen,roofOpen,visible,focus,day=1,ligh
  if(s.rain>.012){
   g.save();g.beginPath();g.rect(0,0,w,h);
   // Cutaway is a visualization of a roofed building: keep falling rain out of its floor.
-  if(mask)tracePolygon(g,mask)
+  for(const p of mask)tracePolygon(g,p)
   g.clip('evenodd');
   const count=Math.min(650,Math.floor(w*h/1550*s.rain)+30);g.beginPath();g.strokeStyle='rgba(209,230,236,'+(.13+s.rain*.29)+')';g.lineWidth=.8;
   for(let i=0;i<count;i++){const v=180+hash(i,21,3)*210,t=s.time,span=w+100,x=((hash(i,4,3)*span+t*v*s.wind*.23)%span+span)%span-50,y=(hash(i,6,3)*(h+55)+t*v)%(h+55)-20,len=5+hash(i,8,3)*9+s.rain*8;g.moveTo(x,y);g.lineTo(x+len*s.wind*.23,y+len)}
