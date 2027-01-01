@@ -55,6 +55,9 @@ export function drawOperationObject(g,screen,scale,o,vw,vh){
   const fill=o.quality==='quarentena'?'#d9a477':o.quality==='livre'?'#b8c292':'#cfb38c';for(let z=0;z<3;z++)for(const x of [-.265,.265])for(const y of [-.22,.22]){b(x,y,z*.29,.50,.41,.27,fill);b(x+.251,y,z*.29+.10,.014,.17,.08,'#eee2c8')}b(0,0,.89,1.11,.07,.035,o.quality==='quarentena'?'#da8054':o.quality==='livre'?'#8fc276':'#e3d6af');
  }else if(o.kind==='cartons'){
   for(let i=0;i<3;i++){const z=i===2?.28:0,x=i===2?0:(i-.5)*.25;b(x,0,z,.24,.33,.28,o.checked?'#d7ba87':'#ba9566');b(x+.122,0,z+.14,.012,.13,.08,'#ede7c9')}
+ }else if(o.kind==='car'){
+  shadow(g,P,o,4.5,1.9,scale);for(const x of [-1.35,1.4])for(const y of [-.83,.83])b(x,y,.05,.55,.25,.57,colors.rubber);
+  b(0,0,.33,4.45,1.85,.58,o.color||'#b16e82');b(-.15,0,.91,2.22,1.6,.49,o.color||'#b16e82');b(.98,0,1.05,.07,1.35,.33,'#7eabb7');for(const y of [-.82,.82])b(-.15,y,1.04,1.72,.05,.34,'#72939e');for(const y of [-.67,.67])b(2.23,y,.64,.06,.32,.18,'#f9eabd');
  }else if(o.kind==='truck'){
   shadow(g,P,o,8,2.5,scale);for(const x of [-2.75,2.6])for(const y of [-1.00,1.00]){b(x,y,.08,.65,.36,.85,colors.rubber);b(x,y*1.09,.27,.31,.09,.30,colors.metal)}
   b(0,0,.94,7.9,2.35,o.inbound?.18:.25,colors.fork);if(o.inbound){b(-1.35,-1.18,1.12,5.1,.10,.34,'#b4c5b8');b(-1.35,1.18,1.12,5.1,.10,.34,'#b4c5b8');b(1.2,0,1.12,.12,2.40,1.4,'#688680')}else b(-1.30,0,1.12,5.15,2.48,2.60,'#d5d8c9');
