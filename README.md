@@ -201,3 +201,9 @@ Curvas explícitas e marcha à ré com carga, paletes e caixas vinculados aos se
 [Explorar V12](https://paulo968.github.io/cd-digital-3d/horizonte/?v=12) · [Documentação](docs/horizonte-v12.md)
 
 Paulo Zaqueu assume a gerência do CD, com central física, avatar em ronda, painel de exceções por célula, SLA simulado, histórico de decisões e um turno-desafio com divergência e célula suspensa. A gerência usa o WMS existente, sem criar estoque paralelo.
+
+## Horizonte — V13: recebimento simultâneo
+
+[Explorar V13](https://paulo968.github.io/cd-digital-3d/horizonte/?v=13) · [Documentação](docs/horizonte-v13.md)
+
+Três docas de entrada independentes (R01, R03 e R11), seis manifestos de entrada, seis colaboradores dedicados, janelas de chegada, fila, transpaleteiras, conferência e inspeção simuladas. Os paletes saem dos veículos sobre garfos e permanecem nos endereços de entrada. Gerência controla novas admissões por doca. O estoque de treinamento de entrada ainda é segregado do WMS de saída.
