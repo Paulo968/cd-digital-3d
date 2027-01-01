@@ -1,5 +1,6 @@
 // Optional WebGL renderer. Same metric map, same live simulation, loaded only on request.
 import * as T from 'three';
+import {atmosphereProfile} from './lighting.js';
 import {roads,river,plot,access,widthOf,unproject,viewRect,hash,clamp,CHUNK,cellRange} from './geography.js';
 import {techPlot,techAccess} from './tech-cd.js';
 import {city} from './city-art.js';
@@ -87,7 +88,7 @@ export function createWorld3D(canvas){
  const trees=cellRange({x0:p.x,y0:p.y,x1:p.x+TILE,y1:p.y+TILE},CHUNK).flatMap(([x,y])=>(high?treeCandidates:regionalTrees)(x,y)).filter(t=>t.x>=p.x&&t.x<p.x+TILE&&t.y>=p.y&&t.y<p.y+TILE&&!landmarkExcludes(t.x,t.y)&&!city.at(t.x,t.y,1.8));p.buildings=buildingBatches(lots,trees);scene.add(p.buildings)}
  };
  let topology='',lastW=0,lastH=0;
- function draw({cam,w,h,day,hour,weather,actors,quality}){
+ function draw({cam,w,h,day,hour,weather,actors,quality,refined=false}){
   const [cx,cy]=unproject(cam.u,cam.v),cz=terrainHeight(cx,cy),r=viewRect(cam,w,h,120),visible=cam.scale>.28;
   if(w!==lastW||h!==lastH){renderer.setSize(w,h,false);lastW=w;lastH=h}
   view.left=-w/(2*cam.scale);view.right=-view.left;view.top=h/(2*cam.scale);view.bottom=-view.top;view.position.set(cx+6124,cz+5000,-cy+6124);view.lookAt(cx,cz,-cy);view.updateProjectionMatrix();
@@ -100,6 +101,7 @@ export function createWorld3D(canvas){
    if(!near&&p.buildings){scene.remove(p.buildings);p.buildings.traverse(o=>{if(o.isInstancedMesh)o.dispose()});p.buildings=null}
   }}
   const ang=(hour-6)*Math.PI/12;sun.position.set(cx+Math.cos(ang)*600,Math.max(160,Math.sin(ang)*900)+cz,-cy-500);sun.target.position.set(cx,cz,-cy);sun.intensity=.12+day*1.75;ambient.intensity=.68+day*.76;ambient.color.set(day<.25?'#8ba7d5':'#d9e8ff');sun.color.set(day<.4?'#f2bd83':'#fff1d1');scene.background.set(day<.25?'#394e68':'#aabfab');scene.fog.color.copy(scene.background);roadMat.color.set(weather.rain>.3?'#40555e':'#606967');
+  if(refined){const a=atmosphereProfile(hour,weather.cloud);sun.intensity=.08+a.day*1.7*(1-.7*weather.cloud);ambient.intensity=.45+a.day*.9+weather.cloud*.12;ambient.color.set('#849fda').lerp(new T.Color('#e5eeff'),a.day);sun.color.set(a.sunColor);scene.background.set('#293d60').lerp(new T.Color('#aabfab'),a.day).lerp(new T.Color('#daac8c'),a.twilight);scene.fog.color.copy(scene.background)}
   renderer.shadowMap.enabled=cam.scale>1.2&&quality!=='economy'&&day>.3;sun.shadow.camera.left=sun.shadow.camera.bottom=-160;sun.shadow.camera.right=sun.shadow.camera.top=160;sun.shadow.camera.near=5;sun.shadow.camera.far=2200;sun.shadow.camera.updateProjectionMatrix();
   moving.count=0;for(const a of actors){if(moving.count>=256||a.x<r.x0||a.x>r.x1||a.y<r.y0||a.y>r.y1)continue;const truck=a.kind==='truck',human=a.kind==='human',car=a.kind==='car',z=groundActorHeight(a.x,a.y),h=human?1.7:truck?3.7:1.5;obj.position.set(a.x,z+h/2+(a.z||0),-a.y);obj.rotation.set(0,a.a||0,0);obj.scale.set(truck?9:car?4.2:human?.55:2,h,truck?2.5:car?1.8:human?.45:1);obj.updateMatrix();moving.setMatrixAt(moving.count,obj.matrix);col.set(a.color||'#dfb66c');moving.setColorAt(moving.count++,col)}
   moving.instanceMatrix.needsUpdate=true;if(moving.instanceColor)moving.instanceColor.needsUpdate=true;renderer.render(scene,view);
