@@ -57,4 +57,4 @@ export function drawIpeHouse(g,screen,scale,day=1,carAtHome=true){
  cube(-7.4,-8.3,.8,.39,.14,.37,['#a8744e','#80553a','#c69a70']);cube(-6.75,-8.35,.35,.42,.40,.35,['#ad7a50','#80553a','#cba577']);for(const x of [-7.3,-6.8])cube(x,-8.28,.12,.12,0,.23,['#79513b','#553e33','#9a6b4c']);
  if(scale>1.5){line([[-12,-11,0],[-12,-5,0]],'#507143',.2);for(const x of [-12,11])for(let y=-11;y<=11;y+=2)cube(x,y,.13,.13,0,.9,['#a7a18b','#797760','#d7cbb0'])}
 }
-export const ipeLabel='Casa do Saulov';
+export const ipeLabel='Casa do Saulo';

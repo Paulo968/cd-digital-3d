@@ -115,7 +115,7 @@ export function mountPauloHome({getView,getNight}){
   const status=n?(camila?(t<2.4?'Camila ligando o rádio…':'Rádio · Luzes de Rialma (original)'):'Violino · Mais Perto, Meu Deus, de Ti'):'Rotina diurna';if(activity.textContent!==status)activity.textContent=status;
  };
  const loop=()=>{if(!dialog.open)return;paint();frame=setTimeout(loop,100)};
- document.querySelector('#enter-home').onclick=()=>{if(dialog.open)return;view=getView();override=null;started=performance.now();title.textContent=view==='camila-home'?'Casa da Camila':'Casa do Saulov';sub.textContent=view==='camila-home'?'Rialma · sala de estar':'Ceres · sala, cozinha e jantar';dialog.showModal();loop()};
+ document.querySelector('#enter-home').onclick=()=>{if(dialog.open)return;view=getView();override=null;started=performance.now();title.textContent=view==='camila-home'?'Casa da Camila':'Casa do Saulo';sub.textContent=view==='camila-home'?'Rialma · sala de estar':'Ceres · sala, cozinha e jantar';dialog.showModal();loop()};
  document.querySelector('#leave-home').onclick=()=>dialog.close();
  // A tap on the backdrop dismisses only the interior. No pointer event reaches the map.
  let backdropDown=false;const outside=e=>{const r=dialog.getBoundingClientRect();return e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};

@@ -20,3 +20,10 @@ test('Original white limousine follows actual streets, responds to traffic and d
  advanceNeighborhood(s,1,{hour:12});const b=visitorObject(s);assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>1);advanceNeighborhood(s,.2,{hour:12,traffic:[{x:b.x-plot.x+Math.cos(b.a)*5,y:b.y-plot.y+Math.sin(b.a)*5} ]});assert.equal(visitorObject(s).status,'Aguardando o trânsito');
  assert.ok(tempo>90&&phrase.length>12&&phrase.every(([t,n,d])=>t>=0&&t<16&&n>40&&d>0));
 });
+
+import {limousineParts} from '../src/horizonte/limousine-art.js';
+test('V43 roof opening, waving passenger, weather protection and generic public label',()=>{
+ const s=seedNeighborhood(createNeighborhood(),12);let a=neighborhoodObjects(s).find(o=>o.kind==='limousine');assert.ok(a.roofOpen);assert.equal(a.name,'Visitante misterioso');assert.equal(neighborhoodScenes.find(x=>x.type==='visitor').name,'Limusine misteriosa');
+ const p=limousineParts(0,true,true),q=limousineParts(.4,true,true),closed=limousineParts(0,false,true);assert.ok(p.some(b=>b.z>2.4));assert.ok(closed.every(b=>b.z<1.7));assert.notDeepEqual(p,q);assert.ok(!p.some(b=>b.z>=1.52&&b.z<1.62&&b.x-b.l/2<-1.34&&b.x+b.l/2>-1.34&&b.y-b.w/2<0&&b.y+b.w/2>0));
+ advanceNeighborhood(s,.1,{hour:12,rain:.5});a=neighborhoodObjects(s).find(o=>o.kind==='limousine');assert.ok(a&&!a.roofOpen);
+});

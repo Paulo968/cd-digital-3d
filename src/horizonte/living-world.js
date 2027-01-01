@@ -11,7 +11,7 @@ const start=snap(access[0]),driverLot=city.lots.find(l=>l.id===6842);
 const homeRoad=snap(ipeDrive[1]),driverRoad=snap([driverLot.roadX,driverLot.roadY]);
 const carPark=[plot.x-66.6,plot.y-119];
 export const commutes=[
- {id:'paulo',name:'Saulov',color:'#be6988',path:[[ipeHouse.x+6,ipeHouse.y-9],[ipeHouse.x+6,ipeHouse.y-12],[ipeHouse.x-8,ipeHouse.y-12],ipeDrive[0],homeRoad,...shortest(edges,homeRoad,start).slice(1),access[1],carPark]},
+ {id:'paulo',name:'Saulo',color:'#be6988',path:[[ipeHouse.x+6,ipeHouse.y-9],[ipeHouse.x+6,ipeHouse.y-12],[ipeHouse.x-8,ipeHouse.y-12],ipeDrive[0],homeRoad,...shortest(edges,homeRoad,start).slice(1),access[1],carPark]},
  {id:'leandro',name:'Leandro',color:'#5f9ca8',path:[[driverLot.roadX,driverLot.roadY],driverRoad,...shortest(edges,driverRoad,start).slice(1),access[1],[carPark[0]+5,carPark[1]+3]]}
 ].map(c=>({...c,len:length(c.path)}));
 export function createRoutine(){return {people:commutes.map(c=>({id:c.id,distance:0,target:0,status:'Em casa'})),flightTime:0,boatTime:0,fishingTime:0}}

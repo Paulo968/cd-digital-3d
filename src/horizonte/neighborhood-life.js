@@ -113,7 +113,7 @@ const corners=[[-1433,-390],[-1434,-214],[-1434,-111],[-1413,-111],[-1411,-213],
 function roundLoop(points,radius){const out=[];for(let i=0;i<points.length;i++){const prev=points[(i+points.length-1)%points.length],p=points[i],next=points[(i+1)%points.length],da=dist(prev,p),db=dist(next,p),r=Math.min(radius,da/3,db/3),a=[p[0]+(prev[0]-p[0])*r/da,p[1]+(prev[1]-p[1])*r/da],b=[p[0]+(next[0]-p[0])*r/db,p[1]+(next[1]-p[1])*r/db];for(let j=0;j<=4;j++){const t=j/4,u=1-t;out.push([u*u*a[0]+2*u*t*p[0]+t*t*b[0],u*u*a[1]+2*u*t*p[1]+t*t*b[1]])}}out.push(out[0]);return out}
 const visitorPath=roundLoop(corners,5),visitorRoute=route(visitorPath);
 const visitorSafe=visitorRoute.legs.every(l=>Array.from({length:Math.ceil(l.length)+1},(_,i)=>routePose(visitorRoute,Math.min(l.end,l.start+i))).every(p=>roadDistance(p.x,p.y,20)<-1.05&&riverDistance(p.x,p.y,100)>halfRiver+5));
-if(visitorSafe){const scene=addScene('ceres-visitor','Oliver Tree · visita fictícia','Ceres',-1434,-250,'visitor');scene.actors.push(make(scene,'limo','Oliver Tree · homenagem','visitor',visitorPath,true,.18))}
+if(visitorSafe){const scene=addScene('ceres-visitor','Limusine misteriosa','Ceres',-1434,-250,'visitor');scene.actors.push(make(scene,'limo','Visitante misterioso','visitor',visitorPath,true,.18))}
 
 export const neighborhoodScenes=scenes;
 const roster=scenes.flatMap(s=>s.actors),byId=new Map(roster.map((a,i)=>[a.id,i])),sceneIndices=new Map(scenes.map(s=>[s.id,s.actors.map(a=>byId.get(a.id))]));
@@ -150,7 +150,7 @@ export function visitorObject(s,onlyActive=true){const i=byId.get('ceres-visitor
 export function neighborhoodObjects(s){
  const out=[];
  for(let i=0;i<roster.length;i++){const a=roster[i],v=s.actors[i];if(v.phase==='away')continue;const p=routePose(a.route,v.d),active=v.phase==='active',time=s.time,face=p.a+(v.phase==='leaving'&&!a.loop?Math.PI:0);
-  if(a.role==='visitor'){out.push({id:a.id,name:a.name,scene:a.scene,status:v.status,x:p.x-plot.x,y:p.y-plot.y,z:0,a:face,kind:'limousine',layer:'actor',indoor:false,color:a.color,time,moving:v.moving});continue}
+  if(a.role==='visitor'){out.push({id:a.id,name:a.name,scene:a.scene,status:v.status,x:p.x-plot.x,y:p.y-plot.y,z:0,a:face,kind:'limousine',layer:'actor',indoor:false,color:a.color,time,moving:v.moving,roofOpen:!s.wet&&active});continue}
   const o={id:a.id,name:a.name,scene:a.scene,status:v.status,x:p.x-plot.x,y:p.y-plot.y,z:0,a:face,kind:'human',layer:'actor',indoor:false,civilian:true,color:a.color,time,moving:v.moving,carrying:a.role==='errand',seated:active&&!!a.seated,noChair:true,gesture:time*(a.role==='talk'?2.2:1.15),tool:active&&a.role==='sweep'?'broom':active&&a.role==='garden'?'watering':active&&a.role==='read'?'book':null};out.push(o);
   if(a.role==='dog'){const d=a.loop?((v.d-1.15+a.route.len)%a.route.len):Math.max(0,v.d-1.15),q=routePose(a.route,d);out.push({id:a.id+'-dog',name:'Tico',scene:a.scene,x:q.x-plot.x,y:q.y-plot.y,z:0,a:q.a,kind:'dog',color:'#b78c59',layer:'actor',indoor:false,time,moving:v.moving})}
   if(a.role==='sport'&&active){const bounce=Math.abs(Math.sin(time*4.4));out.push({id:a.id+'-ball',scene:a.scene,x:o.x+Math.cos(face)*.65,y:o.y+Math.sin(face)*.65,z:.10+bounce*.86,a:0,kind:'ball',color:'#c88042',layer:'actor',indoor:false})}
