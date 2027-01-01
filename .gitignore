@@ -5,3 +5,4 @@ node_modules/
 public/pixel/pixel.js
 public/horizonte/world.js
 src/horizonte/urban-data.js
+public/horizonte/terrain3d.js
