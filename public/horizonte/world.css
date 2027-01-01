@@ -92,3 +92,4 @@
 #fishing-controls strong{display:block;font-size:13px;min-width:150px}
 #fishing-controls button{white-space:nowrap}
 @media(max-width:760px){#fishing-controls{bottom:105px;max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center;gap:5px;padding:6px 8px}#fishing-controls div{flex-basis:100%;text-align:center}#fishing-controls strong{min-width:0}}
+#tech-controls{position:absolute;z-index:13;left:12px;bottom:65px;max-width:min(420px,calc(100% - 24px));padding:10px 12px;border:1px solid #84b4b0;background:#142d35ec;color:#eaf3e9;border-radius:12px;display:grid;gap:5px;font-size:12px;box-shadow:0 4px 16px #0004}#tech-controls[hidden]{display:none}#tech-controls strong{font-size:14px;color:#bfe6d6}#tech-controls .tech-buttons{display:flex;flex-wrap:wrap;gap:4px}#tech-controls button{padding:5px 8px;font-size:11px;min-height:28px}#tech-comparison{margin:0;line-height:1.4;color:#c8e2d8}@media(min-width:760px){#tech-controls{bottom:22px;left:16px}}
