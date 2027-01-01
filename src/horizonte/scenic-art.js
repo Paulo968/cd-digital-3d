@@ -164,6 +164,7 @@ export function boatArt(g,screen,s,p,time,day,weather,sceneTime=0){
   face([[v.x-.28,v.y,v.z],[v.x-.51,v.y+tail,v.z+.2],[v.x-.51,v.y-tail,v.z-.17]],'#6a9e9c');box(v.x+.18,v.y-.097,v.z+.045,.06,.035,.055,'#263d3e');
  }
  m.flush();
+ if(day<.4){const [lx,ly]=point([2.05,.16,.86]),r=Math.max(3,s*.65),glow=g.createRadialGradient(lx,ly,0,lx,ly,r*2.5);glow.addColorStop(0,'#ffd996aa');glow.addColorStop(1,'#ffd99600');g.fillStyle=glow;g.fillRect(lx-r*2.5,ly-r*2.5,r*5,r*5);g.fillStyle='#ffe3a5';g.fillRect(lx-r*.22,ly-r*.35,Math.max(2,r*.44),Math.max(3,r*.72))}
  // Rod follows the hand, bends under load, and floats alongside the boat during the fall.
  const dropped=f.t>=16.15&&f.t<23.2;
  const base=dropped?[-1.6,-.92,.13]:hand,tip=dropped?[.2,-2.2,.04]:[hand[0]+.65,hand[1]-2.8*Math.cos(f.rod*.76),Math.max(.2,hand[2]+1.1+f.rod*.9)],mid=[mix(base[0],tip[0],.55),mix(base[1],tip[1],.55),mix(base[2],tip[2],.55)+.17];
@@ -173,3 +174,4 @@ export function boatArt(g,screen,s,p,time,day,weather,sceneTime=0){
  spray(-1.65,-1.93,f.splash,true);spray(.35,-2.7,f.fishSplash,false);
  if(swim){const q=point([x,y,0]);g.strokeStyle='#c1e8db88';g.lineWidth=Math.max(1,s*.045);g.beginPath();g.ellipse(q[0],q[1],s*(.42+Math.abs(Math.sin(f.t*6))*.5),s*.23,0,0,Math.PI*2);g.stroke()}
 }
+

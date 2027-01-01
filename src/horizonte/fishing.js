@@ -18,3 +18,14 @@ export function fishingPose(time){
  const bark=fishingCues.some(([at,id])=>id==='bark'&&t>=at&&t<at+.38);
  return {t,phase,x,y,hip,lean,arm,head,rod,angle,dogX,dogY,dogHop,bark,fish,swim,roll,splash:t>=16.15&&t<17.25?(t-16.15)/1.1:-1,fishSplash:t>=7.5&&t<8.4?(t-7.5)/.9:t>=16.15&&t<17?(t-16.15)/.85:-1};
 }
+
+
+// Visitors trigger one complete sequence; distance, not global time, governs the story.
+export function advanceFishingVisit(s,dt,{near,ready=true}){
+ if(!near){s.fishingNear=false;s.fishingTime=0;return []}
+ if(!s.fishingNear){s.fishingNear=true;s.fishingTime=0}
+ if(!ready)return [];
+ const previous=s.fishingTime;s.fishingTime=Math.min(fishingDuration-.001,previous+dt);
+ if(previous<4.6)s.boatTime+=Math.min(dt,4.6-previous);
+ return fishingEvents(previous,s.fishingTime);
+}

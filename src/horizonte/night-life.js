@@ -13,12 +13,13 @@ export function homeSource({night,view,dialog,preview,x,y,scale,saulov,camila}){
 // BETHANY, Lowell Mason (1856), melody only: New Christian Hymn and Tune Book (1882), #575.
 // https://hymnary.org/hymn/NCHT1882/575 — public-domain tune, own transposition and arrangement.
 const hymn=[[71,2],[69,1],[67,1],[67,1.5],[64,.5],[64,2],[62,2],[67,1],[71,1],[69,4],[71,2],[69,1],[67,1],[67,1.5],[64,.5],[64,2],[62,1],[67,1],[66,1],[69,1],[67,4],[74,2],[76,1],[74,1],[74,1.5],[71,.5],[74,2],[74,2],[76,1],[74,1],[74,1.5],[71,.5],[69,2],[71,2],[69,1],[67,1],[67,1.5],[64,.5],[64,2],[62,1],[67,1],[66,1],[69,1],[67,4]];
+export const homeRecitalDuration=hymn.reduce((s,n)=>s+n[1],0)*.79+.15;
 // Original chamber miniature "Luzes de Rialma", independent of any commercial track.
 const radio=[[69,1],[72,.5],[76,1.5],[74,1],[71,2],[67,1],[66,1],[69,2],[74,.75],[77,.25],[76,1],[72,1],[71,1],[64,2],[68,1],[71,1],[69,2.5],[65,.5],[72,1],[74,1],[76,2],[71,.5],[74,.5],[72,1],[69,3]];
 export function makeHomeMusic(ctx,destination){
  const bus=ctx.createGain();bus.gain.value=0;bus.connect(destination);
  const filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=4300;filter.connect(bus);
- let id=null,next=0,index=0,voices=new Set();
+ let token=null,id=null,next=0,index=0,voices=new Set();
  const clear=()=>{for(const o of voices){try{o.stop()}catch{}}voices.clear();index=0;next=ctx.currentTime+.04};
  const stop=()=>{if(id!==null){id=null;bus.gain.setTargetAtTime(0,ctx.currentTime,.13);clear()}};
  function note(p,at,d){
@@ -30,7 +31,7 @@ export function makeHomeMusic(ctx,destination){
  }
  function update(source){
   if(!source){stop();return}
-  const t=ctx.currentTime;if(id!==source.id){clear();id=source.id;filter.frequency.setTargetAtTime(id==='radio'?2200:4300,t,.08)}
+  const t=ctx.currentTime;if(id!==source.id||token!==source.token){clear();id=source.id;token=source.token;filter.frequency.setTargetAtTime(id==='radio'?2200:4300,t,.08)}
   bus.gain.setTargetAtTime(source.level*.68,t,.1);
   if(next<t-.3)next=t+.03;
   const notes=id==='radio'?radio:hymn,beat=id==='radio'?.62:.79;
@@ -38,3 +39,4 @@ export function makeHomeMusic(ctx,destination){
  }
  return {update,stop};
 }
+

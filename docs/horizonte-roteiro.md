@@ -4,7 +4,7 @@ Uma etapa por vez. Não iniciar a próxima sem validação da anterior com Paulo
 |---|---|
 | 1. Iluminação atmosférica | Concluída · V40 publicada e aprovada por Paulo em 01/01/2027 |
 | 2. Vida e comportamento dos moradores | Concluída · V43 aprovada por Paulo; ajuste final V44 publicado e verificado |
-| 3. Identidade arquitetônica | Pendente |
+| 3. Identidade arquitetônica | Em andamento · V45: teatro e interiores |
 | 4. Segredos e easter eggs | Pendente |
 | 5. Realismo operacional dos CDs | Pendente |
 ## Etapa 1 — iluminação
@@ -53,3 +53,11 @@ A limusine é um veículo cenográfico com espera por tráfego próximo, não um
 - [x] Introdução uma vez por sessão ao visitar pescaria ou lenda; botão para reler, e opção de rever cena fictícia. Fechamento preserva câmera; lenda começa após leitura na primeira visita.
 - [x] Dois testes locais, CI completo e publicação aprovados; navegador confirmou introdução nas duas visitas, retorno à lenda, replay, releitura e retorno à pescaria.
 - [ ] Teste de desempenho em celular e revisão de Paulo do ajuste final V44.
+
+
+### V45 — início da etapa 3
+- [x] Pescador e cachorro visíveis também de noite; cena inicia com proximidade, permite replay e espera leitura do histórico do rio.
+- [x] Casa de Saulo: mesmo projeto, close noturno, violino e família se aproxima após a música.
+- [x] Teatro das Almas em terreno livre, estilo romano original; interior isolado da renderização urbana, apresentação noturna, aplausos e cortina.
+- [x] Trecho final de Paganini, Capricho 24, edição Ricordi c.1818–20, p.46, chapa 403 (IMSLP 330985); síntese própria, sem gravação comercial.
+- [ ] Validar com Paulo antes de concluir a etapa 3.
