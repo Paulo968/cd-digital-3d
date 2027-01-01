@@ -80,7 +80,7 @@ export function advanceCity(s,dt,distribution,wave){
  for(const {day,r} of visits.sort((a,b)=>a.event-b.event)){s.lastDay[r.id]=day;s.visits++;s.shopping+=purchase(distribution,wave,r.store,r.sku,1)}
  return s;
 }
-export function residentObjects(s){return s.people.filter(r=>r.pos).map(r=>({id:r.id,name:r.name,x:r.pos[0]-plot.x,y:r.pos[1]-plot.y,z:0,a:r.pos[2],kind:'human',layer:'actor',indoor:false,color:r.color,time:s.time,civilian:true}))}
+export function residentObjects(s){return s.people.filter(r=>r.pos).map(r=>({id:r.id,name:r.name,x:r.pos[0]-plot.x,y:r.pos[1]-plot.y,z:0,a:r.pos[2],kind:'human',layer:'actor',indoor:false,color:r.color,time:s.time,civilian:true,moving:r.moving!==false,carrying:r.status==='Voltando para casa'}))}
 export const lifeSnapshot=s=>({day:s.day,hour:s.hour,population:residents.length,walking:s.people.filter(p=>p.pos).length,visits:s.visits,shopping:s.shopping,people:s.people.map(({pos,...p})=>p)});
 
 // Runtime weather-aware routine. Residents walk the existing validated routes;
