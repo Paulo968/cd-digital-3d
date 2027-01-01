@@ -219,3 +219,9 @@ Os quatro paletes aprovados do recebimento chegam aos endereços aéreos, passam
 [Explorar V15](https://paulo968.github.io/cd-digital-3d/horizonte/?v=15) · [Notas do modelo](docs/horizonte-v15.md)
 
 Comparação AS-IS/TO-BE por eventos discretos, filas e recursos finitos. Equipe, frequência de chegada, quantidade e retorno de caixas intermediárias configuráveis; conferência independente em ambos. Indicadores do laboratório são separados do WMS principal. Gerência mostra gargalos observados e permite localizar células.
+
+## Horizonte — V16: iluminação independente e Casa dos Ipês
+
+[Explorar V16](https://paulo968.github.io/cd-digital-3d/horizonte/?v=16) · [Documentação](docs/horizonte-v16.md)
+
+Correção de contraste do amanhecer, noite legível e galpão iluminado de forma independente, com luzes industriais no piso e postes externos. Casa dos Ipês: cenário original de vizinhança, com família, carro e cachorro, perto do CD.

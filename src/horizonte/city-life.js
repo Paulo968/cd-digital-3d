@@ -64,7 +64,7 @@ export const pedestrianReservations={minimumGap:MIN_GAP,delayed,legs:reserved,ga
 export const population=residents;
 export function createCityLife(){return {time:0,day:0,hour:6,visits:0,shopping:0,lastDay:{},people:[]}}
 function at(path,d){for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],v=dist(a,b);if(d<=v||i===path.length-1){const t=Math.max(0,Math.min(1,d/(v||1)));return [lerp(a[0],b[0],t),lerp(a[1],b[1],t),Math.atan2(b[1]-a[1],b[0]-a[0])]}d-=v}return [...path[0],0]}
-export function daylight(hour){const sun=Math.sin((hour-6)*Math.PI/12);return Math.max(0,Math.min(1,(sun+.14)/.44))}
+export function daylight(hour){const sun=Math.sin((hour-6)*Math.PI/12);return Math.max(0,Math.min(1,(sun+.32)/.45))}
 export function advanceCity(s,dt,distribution,wave){
  if(!Number.isFinite(dt)||dt<0)return;
  const previous=6+s.time/120;s.time+=dt;const absolute=6+s.time/120;s.day=Math.floor((6+s.time/120)/24);s.hour=(6+s.time/120)%24;s.people=[];
