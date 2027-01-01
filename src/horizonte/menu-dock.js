@@ -2,7 +2,7 @@
 export function mountDock(){
  const root=document.querySelector('#world'),dock=document.createElement('div');dock.id='world-dock';dock.setAttribute('aria-label','Menu do Horizonte');
  const panels=document.createElement('div');panels.id='dock-panels';
- const groups=[['locais','⌖','Locais',['nav','#home-tools']],['setores','▦','Setores',['#cd-tools','#tech-tools']],['operacao','▤','Gestão',['#operation','#tech-metrics']],['ambiente','☀','Ambiente',['.environment']],['camera','⊕','Câmera',['.bottom']],['projeto','ⓘ','Projeto',['#panel']]];
+ const groups=[['locais','⌖','Locais',['nav','#home-tools']],['setores','▦','Setores',['#cd-tools','#tech-tools']],['operacao','▤','Gestão',['#operation','#tech-metrics']],['vida','♧','Vida',['#life-panel']],['ambiente','☀','Ambiente',['.environment']],['camera','⊕','Câmera',['.bottom']],['projeto','ⓘ','Projeto',['#panel']]];
  let active=null;
  const set=id=>{active=active===id?null:id;for(const p of panels.children)p.hidden=p.dataset.menu!==active;for(const b of dock.children)b.setAttribute('aria-expanded',String(b.dataset.menu===active));};
  for(const [id,icon,name,selectors] of groups){
