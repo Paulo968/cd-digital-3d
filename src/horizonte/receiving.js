@@ -90,7 +90,7 @@ export function receivingObjects(s){
   const trans={...p.trans,id:'receiving-trans-'+i,name:names[i],kind:'trans',layer:'actor',indoor:p.trans.y>=-80,color:colors[i],time:p.trans.moving?s.time:0};objects.push(trans);
   objects.push({...p.worker,id:'receiving-quality-'+i,name:inspectors[i],kind:'human',layer:'actor',indoor:true,color:'#bf9151',tool:'scanner',time:p.worker.moving?s.time:0});
   if(o)objects.push({...p.truck,id:'receiving-truck-'+o.id,kind:'truck',layer:'actor',indoor:false,inbound:true,color:colors[i],name:o.carrier});
-  for(const a of s.appointments.filter(a=>a.lane===i&&a.start!==null)){
+  for(const a of s.appointments.filter(a=>a.lane===i&&a.start!==null&&!['armazenagem','WMS'].includes(a.support))){
    let pose;if(a.support==='caminhão'){if(a!==o)continue;pose=offset(p.truck,-3.25,0,deck)}else if(a.support==='garfos'){pose=offset(trans,forkDist,0,trans.lift)}else{const q=plans[i][a.round].target;pose=point(q.x,q.y,0,0)}
    const indoor=a.support!=='caminhão';objects.push({...pose,id:a.pallet,kind:'pallet',layer:'cargo',indoor,receipt:a.id});
    objects.push({...pose,z:pose.z+.185,id:a.pallet+'-stack',kind:'inbound-stack',layer:'cargo',indoor,quality:a.receivedAt===null?'pendente':a.quality,receipt:a.id});
@@ -100,6 +100,6 @@ export function receivingObjects(s){
 }
 export function receivingSnapshot(s){
  const all=s.appointments,received=all.filter(o=>o.receivedAt!==null);
- return {time:s.time,planned:all.length,queued:all.filter(o=>o.status==='fila').length,active:s.active.filter(Boolean).length,received:received.length,checked:all.filter(o=>o.checked).length,free:received.filter(o=>o.approved).reduce((n,o)=>n+o.qty,0),quarantine:received.filter(o=>!o.approved).reduce((n,o)=>n+o.qty,0),departed:all.filter(o=>o.departedAt!==null).length,appointments:all.map(o=>({...o,address:o.support==='posição de entrada'?plans[o.lane][o.round].target.id:null,wait:o.arrival===null?0:Math.max(0,(o.start??s.time)-o.arrival)})),docks:receivingLanes.map(l=>({id:l.id,x:l.x,active:s.active[l.index],paused:s.paused[l.index],queue:all.filter(o=>o.lane===l.index&&o.status==='fila').length})),events:s.events.slice(-15).reverse(),audit:s.audit.slice().reverse()};
+ return {time:s.time,planned:all.length,queued:all.filter(o=>o.status==='fila').length,active:s.active.filter(Boolean).length,received:received.length,checked:all.filter(o=>o.checked).length,free:received.filter(o=>o.approved).reduce((n,o)=>n+o.qty,0),quarantine:received.filter(o=>!o.approved).reduce((n,o)=>n+o.qty,0),departed:all.filter(o=>o.departedAt!==null).length,appointments:all.map(o=>({...o,address:o.start!==null?plans[o.lane][o.round].target.id:null,wait:o.arrival===null?0:Math.max(0,(o.start??s.time)-o.arrival)})),docks:receivingLanes.map(l=>({id:l.id,x:l.x,active:s.active[l.index],paused:s.paused[l.index],queue:all.filter(o=>o.lane===l.index&&o.status==='fila').length})),events:s.events.slice(-15).reverse(),audit:s.audit.slice().reverse()};
 }
 export const receivingPrograms=plans;

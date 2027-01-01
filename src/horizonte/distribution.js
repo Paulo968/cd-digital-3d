@@ -130,6 +130,13 @@ export function requestRestocks(s,wave){
  if(count){wave.finished=false;s.finished=false;s.doneCells=[];s.phase='aguardando'}
  return count;
 }
+// Manual customer replenishment wave, same finite ledger and full independent count.
+export function requestTrainingWave(s,wave){
+ if(!s.finished||!wave.finished)return 0;let count=0;
+ for(const c of wave.cells){const pick=c.lots.filter(l=>l.quality==='livre').reduce((n,l)=>n+l.pick,0);
+  const qty=Math.min(2,Math.floor(pick/3));for(let j=0;j<qty;j++){const id='HZ-R'+String(++s.reorders).padStart(3,'0');wave.orders.push({id,sku:c.sku,qty:3,arrival:wave.time,priority:'urgente',status:'fila',lot:null,cell:null,assignedAt:null,checkedAt:null,checkedQty:0,stagedAt:null});count++}}
+ if(count){wave.finished=false;s.finished=false;s.doneCells=[];s.phase='aguardando'}return count;
+}
 export function distributionSnapshot(s){return {phase:s.phase,time:s.time,finished:s.finished,reorders:s.reorders,shipments:s.ships.map(x=>({...x})),stores:structuredClone(s.stores),active:s.i>=0?stores[s.i].name:null,delivered:s.stores.reduce((n,x)=>n+x.received,0),sold:s.stores.reduce((n,x)=>n+x.sold,0)}}
 const machine=(pos,kind='trans')=>({...pos,id:'dispatch-'+kind,kind,layer:'actor',indoor:inside(building,pos.x,pos.y),lift:.18,reach:0,color:'#c0924a',name:kind==='truck'?'Leandro':'Fábio'});
 export function distributionObjects(s,wave){
