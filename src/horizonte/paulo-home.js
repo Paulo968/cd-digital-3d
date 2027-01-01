@@ -91,7 +91,7 @@ export function drawCamilaHome(canvas,lit=true,time=0){
  if(!lit){for(let i=0;i<14;i++){const x=1.2+(i*17%28)*.1;poly([[x,.06,1.1],[x+.09,.06,1.1],[x+.09,.06,1.22],[x,.06,1.22]],'#f6cc84')}}
  box(1.1,1.1,2.75,.75,0,.85,wood);box(1.2,1.2,.64,.48,.85,.12,black);box(2.15,1.2,1.27,.45,.85,.55,black);
  // Radio knobs, grille and illuminated tuning dial.
- poly([[2.24,1.66,1.0],[3.32,1.66,1.0],[3.32,1.66,1.28],[2.24,1.66,1.28]],lit?'#747977':'#e8b66e');
+ poly([[2.24,1.66,1.0],[3.32,1.66,1.0],[3.32,1.66,1.28],[2.24,1.66,1.28]],lit||time<2.4?'#747977':'#e8b66e');
  for(let i=0;i<5;i++)line([[2.26+i*.12,1.67,1.02],[2.26+i*.12,1.67,1.24]],'#333c3f',1);
  box(1.1,3.1,1.1,3.5,0,.5,sage);box(.88,3.1,.3,3.5,.48,.78,sage);box(1.18,3.13,.96,.3,.48,.45,sage);box(1.18,6.3,.96,.3,.48,.45,sage);
  poly([[2.35,2.7,.02],[6.5,2.7,.02],[6.5,6.75,.02],[2.35,6.75,.02]],'#5c6866');
@@ -99,12 +99,12 @@ export function drawCamilaHome(canvas,lit=true,time=0){
  box(7.15,1.05,2.2,.82,0,.9,sage);box(7.4,1.3,1.5,.22,.9,.86,black);box(7.7,3.05,.85,.85,0,.54,paper);
  box(8.6,5.5,.75,.75,0,.8,wood);box(8.87,5.75,.13,.13,.8,1.12,black);box(8.55,5.45,.8,.8,1.87,.45,paper);
  for(const [x,y] of [[.6,7.15],[9,7.15]]){box(x,y,.45,.45,0,.35,wood);for(let a=0;a<4;a++)box(x+.07*(a%2),y+.09*a,.28,.25,.35,.65+.1*(a%3),sage)}
- if(!lit){const walking=time%24<4,phase=time%24,reach=walking&&phase>2;
+ if(!lit){const phase=time,walking=phase<4,reach=walking&&phase>2;
  const x=walking?2.9- Math.min(phase/2,1)*.55:1.8,y=walking?2.7-Math.min(phase/2,1)*.65:4.65,z=walking?0:.5;
  box(x-.18,y-.15,.36,.3,z,.55,black);box(x-.26,y-.17,.52,.34,z+.55,.65,['#a67485','#925970','#6e485f']);box(x-.2,y-.15,.4,.3,z+1.2,.35,['#d9a77e','#bc8b6b','#a97656']);box(x-.23,y-.19,.46,.38,z+1.48,.22,['#58433b','#49352e','#49352e']);
  if(reach)line([[x+.2,y,z+.85],[2.8,1.7,1.12]],'#d9a77e',6);
  g.fillStyle='#14283c60';g.fillRect(0,0,720,530);
- for(const q of [[2.8,1.6,1.2],[8.9,5.8,2.1]]){const [x,y]=pt(...q),a=g.createRadialGradient(x,y,1,x,y,65);a.addColorStop(0,'#ffd28b70');a.addColorStop(1,'#ffd28b00');g.fillStyle=a;g.fillRect(x-65,y-65,130,130)}
+ for(const q of [...(time>=2.4?[[2.8,1.6,1.2]]:[]),[8.9,5.8,2.1]]){const [x,y]=pt(...q),a=g.createRadialGradient(x,y,1,x,y,65);a.addColorStop(0,'#ffd28b70');a.addColorStop(1,'#ffd28b00');g.fillStyle=a;g.fillRect(x-65,y-65,130,130)}
  }
 }
 export function mountPauloHome({getView,getNight}){
@@ -112,12 +112,12 @@ export function mountPauloHome({getView,getNight}){
  const night=()=>override??getNight();
  const paint=()=>{const n=night(),camila=view==='camila-home',t=(performance.now()-started)/1000;
   (camila?drawCamilaHome:drawPauloHome)(canvas,!n,t);toggle.textContent=n?'Modo dia':'Modo noite';toggle.setAttribute('aria-pressed',String(n));
-  const status=n?(camila?'Rádio · Luzes de Rialma (original)':'Violino · Mais Perto, Meu Deus, de Ti'):'Rotina diurna';if(activity.textContent!==status)activity.textContent=status;
+  const status=n?(camila?(t<2.4?'Camila ligando o rádio…':'Rádio · Luzes de Rialma (original)'):'Violino · Mais Perto, Meu Deus, de Ti'):'Rotina diurna';if(activity.textContent!==status)activity.textContent=status;
  };
  const loop=()=>{if(!dialog.open)return;paint();frame=setTimeout(loop,100)};
  document.querySelector('#enter-home').onclick=()=>{if(dialog.open)return;view=getView();override=null;started=performance.now();title.textContent=view==='camila-home'?'Casa da Camila':'Casa do Saulov';sub.textContent=view==='camila-home'?'Rialma · sala de estar':'Ceres · sala, cozinha e jantar';dialog.showModal();loop()};
  document.querySelector('#leave-home').onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>{clearTimeout(frame);override=null});
- toggle.onclick=()=>{override=!night();paint()};
- return {get open(){return dialog.open},get night(){return night()},get view(){return view}};
+ toggle.onclick=()=>{override=!night();started=performance.now();paint()};
+ return {get open(){return dialog.open},get night(){return night()},get playing(){return night()&&(view!=='camila-home'||performance.now()-started>=2400)},get view(){return view}};
 }
