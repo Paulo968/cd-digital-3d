@@ -5,7 +5,7 @@ Uma etapa por vez. Não iniciar a próxima sem validação da anterior com Paulo
 | 1. Iluminação atmosférica | Concluída · V40 publicada e aprovada por Paulo em 01/01/2027 |
 | 2. Vida e comportamento dos moradores | Concluída · V43 aprovada por Paulo; ajuste final V44 publicado e verificado |
 | 3. Identidade arquitetônica | Concluída tecnicamente · V47, validação visual de Paulo pendente |
-| 4. Segredos e easter eggs | Próxima etapa · após validação da V47 |
+| 4. Segredos e easter eggs | Em andamento · V48 |
 | 5. Realismo operacional dos CDs | Pendente |
 ## Etapa 1 — iluminação
 - [x] Perfis contínuos de amanhecer, dia, poente, hora azul e noite; nuvens influenciam a luz.
@@ -74,3 +74,9 @@ A limusine é um veículo cenográfico com espera por tráfego próximo, não um
 - [x] Variedade regional de jardins, calçadas, cercas e variantes dos modelos; margens com pedras e vegetação.
 - [x] Preservação das vias reais, CDs e locais interativos; nenhum easter egg novo nesta etapa.
 - [ ] Validação de Paulo no celular antes de iniciar a etapa 4.
+
+### V48 — entrevista na Estação 07
+- [x] Diálogo em duas etapas, com pergunta do repórter, breve pausa e resposta original do visitante.
+- [x] Legendas por interlocutor, microfone animado e áudio anterior do visitante preservado; voz do repórter via síntese de fala do navegador, quando disponível.
+- [x] Repetição da entrevista e cancelamento de fala ao sair.
+- [ ] Validação da voz do repórter em celular.
