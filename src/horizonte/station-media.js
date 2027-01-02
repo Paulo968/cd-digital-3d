@@ -1,10 +1,10 @@
 // The entire encounter uses one native media element. A real gesture calls play
 // immediately (no Web Audio decode, asynchronous setup, or separate FX unlock).
 export const stationAudioSource='./station-07-v66.mp3';
-export function createStationMedia(audio=document.createElement('audio')){
- audio.id='station-07-audio';audio.hidden=true;audio.preload='auto';audio.volume=1;audio.muted=false;
+export function createStationMedia(audio=document.createElement('audio'),{id='station-07-audio',src=stationAudioSource}={}){
+ audio.id=id;audio.hidden=true;audio.preload='auto';audio.volume=1;audio.muted=false;
  audio.setAttribute?.('playsinline','');audio.setAttribute?.('webkit-playsinline','');
- audio.src=stationAudioSource;
+ audio.src=src;
  let state='idle',attempt=0,reason='';
  audio.addEventListener('ended',()=>{if(state==='playing')state='ended'});
  audio.addEventListener('error',()=>{if(state==='playing'||state==='starting'){state='error';reason='media-error'}});

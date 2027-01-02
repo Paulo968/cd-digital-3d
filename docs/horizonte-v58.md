@@ -95,3 +95,11 @@ Usar referências fotográficas de cada local, respeitar a posição no mapa e c
 - [x] A cena segue o relógio da faixa; a reprodução é solicitada diretamente ao entrar ou rever. Se o navegador bloquear o som, a abertura aguarda um toque em vez de prosseguir silenciosamente.
 - [x] Saída e replay cancelam a faixa anterior. O motor antigo não duplica as falas ou efeitos da cena.
 - [ ] Verificar volume no alto-falante do celular físico.
+
+## V67 · Casa do Saulo
+- [x] Personagens originais com silhuetas articuladas, rostos, cabelos, roupas e poses sentadas; câmera dedicada ao recital em desktop e celular.
+- [x] Lareira de pedra, brasas, chamas e iluminação animadas, detalhes de livros e sala com TV desligada.
+- [x] Faixa MP3 com a melodia BETHANY já presente no projeto (edição de 1882), renderizada localmente com violino GM TimGM6mb, crepitação e passos originais; relógio nativo controla execução, final e abraço.
+- [x] Entrada direta sem menu por cima; cancelar/repetir a faixa e conservar a câmera externa. Camila permanece na implementação anterior.
+- [ ] Conferir áudio e fluidez no alto-falante/tela do celular físico.
+- [ ] Próxima etapa: Casa da Camila.
