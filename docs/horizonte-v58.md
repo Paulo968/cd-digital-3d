@@ -67,3 +67,12 @@ Usar referências fotográficas de cada local, respeitar a posição no mapa e c
 - [ ] Ampliar as rotinas individuais e os estabelecimentos com atividades por bairro e horário.
 - [ ] Integrar as quatro cenas restantes ao diário conforme forem publicadas. Testar descoberta, repetição e saída em cada entrega.
 
+
+
+## V63 · Teatro das Almas
+
+- [x] Recital imaginário de Paganini com a gravação que já existia no projeto, sem alterar o áudio.
+- [x] Malha pixel local com rosto, cachos, fraque, mãos, violino com quatro cordas e arco articulado; a pose acompanha o relógio do áudio.
+- [x] Câmera de palco, aproximação durante a execução, abertura e fechamento da cortina e retorno à plateia que se levanta para aplaudir.
+- [x] Enquadramento vertical específico para celular, com a cidade fora da renderização durante o recital.
+- [ ] Conferir áudio, fluidez e enquadramento no celular físico.
