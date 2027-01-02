@@ -114,3 +114,9 @@ A limusine é um veículo cenográfico com espera por tráfego próximo, não um
 - [x] Tentativa automática de áudio ao entrar; a cena aguarda quando a política de reprodução do navegador impede som. Primeira interação normal já libera quando suportada; opção explícita sem som.
 - [x] Volume da trilha do espetáculo reforçado, fala e efeitos preservados.
 - [ ] Validar áudio e legibilidade no dispositivo de Paulo antes de fechar a etapa 4.
+### V54 — sincronização e continuidade
+- [x] Visitante retorna à porta traseira, entra, pega os balões e reaparece segurando-os antes de caminhar até o ponto de decolagem.
+- [x] Motorista chega à porta dianteira aberta, entra completamente, fecha a porta e somente então parte.
+- [x] Cena dura 34 segundos; no final o carro é devolvido à simulação de tráfego na mesma posição e continua a rota, sem duplicatas e sem passageiro no teto solar.
+- [x] Câmera acompanha a limusine depois da partida; retorno à cidade e replay preservados.
+- [ ] Validar a sequência visual no celular.

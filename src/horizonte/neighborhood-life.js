@@ -119,14 +119,14 @@ export const neighborhoodScenes=scenes;
 const roster=scenes.flatMap(s=>s.actors),byId=new Map(roster.map((a,i)=>[a.id,i])),sceneIndices=new Map(scenes.map(s=>[s.id,s.actors.map(a=>byId.get(a.id))]));
 export function createNeighborhood(){return {time:0,wet:false,hour:6,actors:roster.map(a=>({id:a.id,d:0,phase:'away',status:'Em casa',moving:false}))}}
 export function scheduled(a,hour){return a.hours.some(([a,b])=>hour>=a&&hour<b)}
-export function advanceNeighborhood(s,dt,{hour=6,rain=0,storm=0,traffic=[]}={}){
+export function advanceNeighborhood(s,dt,{hour=6,rain=0,storm=0,traffic=[],onlyVisitor=false}={}){
  if(!Number.isFinite(dt)||dt<0)return s;
  s.time+=dt;s.hour=((hour%24)+24)%24;if(rain>.25||storm>.45)s.wet=true;else if(rain<.1&&storm<.15)s.wet=false;
- for(let i=0;i<roster.length;i++){const a=roster[i],v=s.actors[i],want=!s.wet&&scheduled(a,s.hour),step=a.speed*dt*(a.role==='visitor'&&s.wet?.55:1);
+ for(let i=0;i<roster.length;i++){const a=roster[i],v=s.actors[i];if(onlyVisitor&&a.role!=='visitor')continue;const want=!s.wet&&scheduled(a,s.hour),step=a.speed*dt*(a.role==='visitor'&&s.wet?.55:1);
   v.moving=false;
   const oldD=v.d,oldPhase=v.phase,blocked=d=>{const p=routePose(a.route,d);return sceneIndices.get(a.scene).some(j=>{if(j===i||s.actors[j].phase==='away')return false;const q=routePose(roster[j].route,s.actors[j].d);return Math.hypot(p.x-q.x,p.y-q.y)<.85})};
   if(want){
-   if(v.phase==='away'){if(blocked(0))continue;v.d=0;v.phase='arriving'}
+   if(v.phase==='away'){if(blocked(0))continue;v.passengerGone=false;v.d=0;v.phase='arriving'}
    if(v.phase==='leaving')v.phase='arriving';
    if(a.loop){v.phase='active';v.d=(v.d+step)%a.route.len;v.moving=step>0}
    else if(v.d<a.route.len){v.d=Math.min(a.route.len,v.d+step);v.phase=v.d===a.route.len?'active':'arriving';v.moving=step>0}
@@ -146,11 +146,12 @@ export function advanceNeighborhood(s,dt,{hour=6,rain=0,storm=0,traffic=[]}={}){
 // Start looping actors at distinct positions on one path, including after a
 // preview initialization. This only runs at initial creation, not every frame.
 export function seedNeighborhood(s,hour=6){s.hour=hour;for(let i=0;i<roster.length;i++){const a=roster[i],v=s.actors[i];if(!scheduled(a,hour))continue;v.phase='active';v.d=a.loop?a.route.len*a.offset:a.route.len;v.status=roles[a.role].name;v.moving=a.loop}return s}
-export function visitorObject(s,onlyActive=true){const i=byId.get('ceres-visitor-limo');if(i==null||onlyActive&&s.actors[i].phase==='away')return null;const a=roster[i],v=s.actors[i],p=routePose(a.route,v.d);return {id:a.id,x:p.x,y:p.y,a:p.a,status:v.status}}
+export function resumeVisitorRoute(s,d){const i=byId.get('ceres-visitor-limo');if(i==null)return false;const a=roster[i],v=s.actors[i];v.d=((d%a.route.len)+a.route.len)%a.route.len;v.phase='active';v.status='Motorista seguindo pela cidade';v.moving=true;v.passengerGone=true;return true}
+export function visitorObject(s,onlyActive=true){const i=byId.get('ceres-visitor-limo');if(i==null||onlyActive&&s.actors[i].phase==='away')return null;const a=roster[i],v=s.actors[i],p=routePose(a.route,v.d);return {id:a.id,x:p.x,y:p.y,a:p.a,status:v.status,passengerGone:!!v.passengerGone}}
 export function neighborhoodObjects(s){
  const out=[];
  for(let i=0;i<roster.length;i++){const a=roster[i],v=s.actors[i];if(v.phase==='away')continue;const p=routePose(a.route,v.d),active=v.phase==='active',time=s.time,face=p.a+(v.phase==='leaving'&&!a.loop?Math.PI:0);
-  if(a.role==='visitor'){out.push({id:a.id,name:a.name,scene:a.scene,status:v.status,x:p.x-plot.x,y:p.y-plot.y,z:0,a:face,kind:'limousine',layer:'actor',indoor:false,color:a.color,time,moving:v.moving,roofOpen:!s.wet&&active});continue}
+  if(a.role==='visitor'){out.push({id:a.id,name:a.name,scene:a.scene,status:v.status,x:p.x-plot.x,y:p.y-plot.y,z:0,a:face,kind:'limousine',layer:'actor',indoor:false,color:a.color,time,moving:v.moving,roofOpen:!s.wet&&active&&!v.passengerGone,hidePassenger:!!v.passengerGone});continue}
   const o={id:a.id,name:a.name,scene:a.scene,status:v.status,x:p.x-plot.x,y:p.y-plot.y,z:0,a:face,kind:'human',layer:'actor',indoor:false,civilian:true,color:a.color,time,moving:v.moving,carrying:a.role==='errand',seated:active&&!!a.seated,noChair:true,gesture:time*(a.role==='talk'?2.2:1.15),tool:active&&a.role==='sweep'?'broom':active&&a.role==='garden'?'watering':active&&a.role==='read'?'book':null};out.push(o);
   if(a.role==='dog'){const d=a.loop?((v.d-1.15+a.route.len)%a.route.len):Math.max(0,v.d-1.15),q=routePose(a.route,d);out.push({id:a.id+'-dog',name:'Tico',scene:a.scene,x:q.x-plot.x,y:q.y-plot.y,z:0,a:q.a,kind:'dog',color:'#b78c59',layer:'actor',indoor:false,time,moving:v.moving})}
   if(a.role==='sport'&&active){const bounce=Math.abs(Math.sin(time*4.4));out.push({id:a.id+'-ball',scene:a.scene,x:o.x+Math.cos(face)*.65,y:o.y+Math.sin(face)*.65,z:.10+bounce*.86,a:0,kind:'ball',color:'#c88042',layer:'actor',indoor:false})}
@@ -158,3 +159,4 @@ export function neighborhoodObjects(s){
  return out;
 }
 export function neighborhoodSnapshot(s){return{hour:s.hour,wet:s.wet,total:roster.length,visible:s.actors.filter(v=>v.phase!=='away').length,scenes:scenes.map(scene=>({id:scene.id,name:scene.name,town:scene.town,count:scene.actors.length,people:scene.actors.map(a=>{const v=s.actors[byId.get(a.id)];return{id:a.id,name:a.name,role:a.role,status:v.status,phase:v.phase}})}))}}
+
