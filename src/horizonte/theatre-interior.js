@@ -1,4 +1,5 @@
 import {recitalTiming,recitalPhase} from './recital-score.js';
+import {createRecitalMedia} from './recital-media.js';
 const clamp=x=>Math.max(0,Math.min(1,x));
 export function drawTheatreInterior(canvas,t=-1){
  const g=canvas.getContext('2d');g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;
@@ -61,16 +62,35 @@ export function drawTheatreInterior(canvas,t=-1){
  f(0,0,960,26,'#691b29');for(let i=0;i<960;i+=24)f(i,26,18,7,'#c08b52');
  if(closing){f(0,0,960,600,'rgba(13,10,20,'+(close*.62)+')')}
 }
-export function mountTheatre({getNight,onPlay,onStop,onExit}){
+export function mountTheatre({getNight,onExit}){
  const dialog=document.querySelector('#theatre-interior'),canvas=document.querySelector('#theatre-canvas'),status=document.querySelector('#theatre-status'),play=document.querySelector('#theatre-play');
- let started=null,frame=0,stopped=false;
- const paint=()=>{if(!dialog.open)return;const t=started===null?-1:(performance.now()-started)/1000,p=t<0?'waiting':recitalPhase(t);drawTheatreInterior(canvas,t);
+ const media=createRecitalMedia();dialog.append(media.audio);
+ let frame=0,attempt=0,state='waiting';
+ // Prepare only once, before the first interaction (or synchronously on click).
+ const prepare=()=>{try{media.prepare()}catch{}};
+ if(typeof requestIdleCallback==='function')requestIdleCallback(prepare,{timeout:1500});else setTimeout(prepare,300);
+ const paint=()=>{
+  if(!dialog.open)return;
+  const t=state==='playing'?media.audio.currentTime:state==='done'?recitalTiming.curtainEnd:-1,p=t<0?'waiting':recitalPhase(t);
+  drawTheatreInterior(canvas,t);
   const labels={waiting:'Sessão noturna · palco fechado',intro:'O recital vai começar…',playing:'Capricho nº 24 · passagem final',applause:'Aplausos!',curtain:'Encerramento',done:'Fim do recital'};
-  if(status.textContent!==labels[p])status.textContent=labels[p];play.textContent=p==='waiting'?'Assistir sessão noturna':'Repetir recital';if(p==='done'&&!stopped){stopped=true;onStop()}if(p!=='done'&&p!=='waiting')frame=setTimeout(paint,33);
+  const label=state==='loading'?'Ativando o áudio…':state==='blocked'?'Som não iniciado. Toque em Ouvir recital.':labels[p];
+  if(status.textContent!==label)status.textContent=label;
+  play.textContent=state==='blocked'?'Ouvir recital':state==='loading'?'Iniciando…':state==='waiting'?'Assistir sessão noturna':'Repetir recital';
+  play.disabled=state==='loading';
+  if(state==='playing'){if(p==='done'){state='done';media.audio.pause()}else frame=setTimeout(paint,33)}
  };
- const begin=()=>{clearTimeout(frame);started=performance.now();stopped=false;onStop();onPlay();paint()};
- document.querySelector('#enter-theatre').onclick=()=>{if(dialog.open)return;started=null;dialog.showModal();if(getNight())begin();else paint()};
+ const cancel=()=>{attempt++;clearTimeout(frame);media.stop()};
+ const begin=()=>{
+  cancel();const token=attempt;state='loading';paint();
+  // Call play directly from the actual click, before any await, for iOS/Android.
+  let result;try{result=media.play()}catch{state='blocked';paint();return}
+  Promise.resolve(result).then(()=>{if(token!==attempt||!dialog.open)return;state='playing';paint()}).catch(()=>{if(token!==attempt||!dialog.open)return;state='blocked';paint()})
+ };
+ media.audio.addEventListener('ended',()=>{if(state==='playing'){state='done';clearTimeout(frame);paint()}});
+ media.audio.addEventListener('error',()=>{if(dialog.open&&state!=='waiting'){state='blocked';clearTimeout(frame);paint()}});
+ document.querySelector('#enter-theatre').onclick=()=>{if(dialog.open)return;state='waiting';dialog.showModal();if(getNight())begin();else paint()};
  document.querySelector('#leave-theatre').onclick=()=>dialog.close();play.onclick=begin;
  dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});
- dialog.addEventListener('close',()=>{clearTimeout(frame);onStop();started=null;onExit()});
+ dialog.addEventListener('close',()=>{cancel();state='waiting';onExit()});
 }

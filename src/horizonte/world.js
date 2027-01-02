@@ -180,7 +180,7 @@ document.querySelector('#river-history-close').onclick=()=>riverHistoryDialog.cl
 riverHistoryDialog.addEventListener('close',()=>{if(playLegendAfterReading&&activeView==='mystery-river'){playLegend(legend);ambience.legendCue()}playLegendAfterReading=false;request()});
 document.querySelector('#legend-replay').onclick=()=>{playLegend(legend);ambience.legendCue();request()};
 const homeUI=mountPauloHome({getView:()=>activeView,getNight:()=>homeNight(life.hour,dayMode)});
-mountTheatre({getNight:()=>homeNight(life.hour,dayMode),onPlay:()=>ambience.playRecital(),onStop:()=>ambience.stopRecital(),onExit:request});
+mountTheatre({getNight:()=>homeNight(life.hour,dayMode),onExit:request});
 document.querySelector('#paulo-home').addEventListener('close',request);
 document.querySelector('#fishing-replay').onclick=()=>{routine.fishingTime=0;routine.fishingNear=false;request()};
 for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('click',()=>setView(b.dataset.view));
