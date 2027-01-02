@@ -60,9 +60,9 @@ Usar referências fotográficas de cada local, respeitar a posição no mapa e c
 
 ## Evolução da limusine e do mundo aberto
 
-- [x] Cena completa da limusine em 3D (V60): carroceria com materiais, rodas circulares e raios animados, suspensão, portas rotativas e teto solar. Alternativa pixel preservada.
-- [x] Visitante, motorista e público articulados em 3D (V60), com a mesma coreografia e voz da cena pixel.
-- [x] Balões individuais com cordas conectadas à mão e oscilação pelo vento, câmera seguindo a subida (V60).
+- [x] Cena completa da limusine em pixel com malha local e profundidade (V61): carroceria com materiais, rodas circulares e raios animados, suspensão, portas rotativas e teto solar. A cidade permanece sempre no renderizador pixel; botão 3D e troca automática removidos.
+- [x] Visitante, motorista e público articulados com malha pixel local (V61), close do rosto, nova silhueta e a mesma coreografia e voz.
+- [x] Balões individuais com cordas conectadas à mão e oscilação pelo vento, câmera seguindo a subida (V61).
 - [ ] Conferência visual em celular físico e ajuste fino após feedback; não constitui simulação física de tensão das cordas.
 - [ ] Ampliar as rotinas individuais e os estabelecimentos com atividades por bairro e horário.
 - [ ] Integrar as quatro cenas restantes ao diário conforme forem publicadas. Testar descoberta, repetição e saída em cada entrega.

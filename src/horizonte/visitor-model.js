@@ -59,27 +59,27 @@ export function visitorPersonModel(o,wind=0){
  for(const side of [-1,1]){
   const x=.18*swing*side+(flying?-.12*side:0),y=side*(performer?.18:.135),foot=[x+.07,y,.09+footZ],knee=[x*.55,y,.45+footZ/2];
   limb([hip[0],side*.115,hip[2]],knee,performer?.21:.18,denim);
-  limb(knee,foot,performer?.17:.15,denim,performer?.35:.16);
-  oval(foot[0]+.10,foot[1],foot[2]-.01,.34,performer?.34:.22,.13,performer?'#9b4951':'#30373d');
+  limb(knee,foot,performer?.17:.15,denim,performer?.40:.16);
+  oval(foot[0]+.10,foot[1],foot[2]-.01,.34,performer?.40:.22,.13,performer?'#9b4951':'#30373d');
   box(foot[0]+.10,foot[1],foot[2]-.044,.30,performer?.33:.21,.043,'#e3dfd3');
  }
  oval(...chest,.35,performer?.63:.49,.55,shirt);
  oval(lean,0,1.39,.34,performer?.59:.47,.22,sleeve);
  if(performer){box(lean+.184,0,1.16,.025,.023,.40,'#e5b76b');box(lean+.16,0,.99,.04,.42,.07,'#513d55');for(const y of [-.16,.16])box(lean+.175,y,1.10,.025,.13,.035,'#733551')}
  limb([lean,0,1.38],[lean,0,1.55],.19,skin);
- const head=performer?[lean+.025,0,1.72]:[lean,0,1.66];
- oval(...head,.38,.38,.42,skin);
+ const head=performer?[lean+.025,0,1.73]:[lean,0,1.66];
+ oval(...head,performer?.49:.38,performer?.49:.38,performer?.51:.42,skin);
  // Rounded bowl fringe, separate ears, jaw and curved head silhouette.
  const hair=performer?'#30231f':driver?'#49413a':'#543b30';
- oval(head[0]-.045,0,head[2]+.155,.46,.45,.24,hair);
- oval(head[0]-.15,0,head[2]+.03,.23,.43,.24,hair);
- for(const y of [-.19,.19])oval(head[0]-.02,y,head[2]-.015,.10,.075,.12,skin);
- oval(head[0]+.20,0,head[2]-.015,.09,.085,.10,skin);
+ oval(head[0]-.045,0,head[2]+.155,performer?.57:.46,performer?.57:.45,performer?.29:.24,hair);
+ oval(head[0]-.15,0,head[2]+.03,performer?.32:.23,performer?.54:.43,.24,hair);if(performer){oval(head[0]+.12,0,head[2]+.16,.30,.54,.15,'#392923');oval(head[0]-.07,0,head[2]+.245,.39,.40,.11,'#504036');}
+ for(const y of performer?[-.245,.245]:[-.19,.19])oval(head[0]-.02,y,head[2]-.015,.10,.075,.12,skin);
+ oval(head[0]+(performer?.255:.20),0,head[2]-.015,.10,.085,.10,skin);
  if(performer){
-  for(const y of [-.105,.105]){box(head[0]+.19,y,head[2]+.025,.065,.17,.09,'#a63547');box(head[0]+.225,y,head[2]+.025,.025,.125,.060,'#20232c');box(head[0]+.24,y-.025,head[2]+.042,.012,.036,.017,'#d8dad2')}
-  box(head[0]+.22,0,head[2]+.025,.025,.065,.025,'#a63547');
+  for(const y of [-.125,.125]){oval(head[0]+.235,y,head[2]+.045,.085,.235,.125,'#b53b52');oval(head[0]+.27,y,head[2]+.045,.045,.185,.088,'#20232c');box(head[0]+.293,y-.033,head[2]+.066,.012,.057,.016,'#b6c3c6');}
+  box(head[0]+.27,0,head[2]+.045,.025,.075,.025,'#a63547');oval(head[0]+.225,0,head[2]-.105,.075,.14,.035,'#974e42');
  }else{for(const y of [-.075,.075])oval(head[0]+.18,y,head[2]+.025,.035,.038,.04,'#302927')}
- box(head[0]+.18,0,head[2]-.10,.025,.105,o.talking?.04+.025*Math.abs(Math.sin(t*19)):.024,'#794f40');
+ box(head[0]+(performer?.25:.18),0,head[2]-.10,.025,.105,o.talking?.04+.025*Math.abs(Math.sin(t*19)):.024,'#794f40');
  if(driver){oval(head[0]-.015,0,1.83,.41,.45,.11,'#374653');box(head[0]+.21,0,1.80,.20,.39,.055,'#29323a')}
  let balloonHand;
  for(const side of [-1,1]){

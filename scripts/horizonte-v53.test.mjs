@@ -24,7 +24,8 @@ test('scene attempts audio immediately without its own permission buttons; close
  assert.match(world,/if\(ambience.audible\)ambience.showCue/);
  assert.doesNotMatch(html,/visitor-start|visitor-silent/);
  assert.doesNotMatch(world,/Som aguardando liberação do navegador/);
- assert.match(world,/portrait=Math.min\(48/);
+ assert.match(world,/visitorFrame\(p,w,h\)/);
  assert.match(art,/Rounded sculpted fringe/);
  assert.match(art,/Saturated slim sunglasses/);
 });
+

@@ -4,12 +4,12 @@ import {readFileSync} from 'node:fs';
 import {visitorPersonModel,limousineModel} from '../src/horizonte/visitor-model.js';
 import {visitorShowPose,visitorShowObjects,createVisitorShow,startVisitorShow,advanceVisitorShow,pickupAt,departureAt,driverBoardedAt,showDuration} from '../src/horizonte/visitor-show.js';
 const world=readFileSync(new URL('../src/horizonte/world.js',import.meta.url),'utf8'),renderer=readFileSync(new URL('../src/horizonte/world-3d.js',import.meta.url),'utf8');
-test('3D uses the same choreography and isolated render pool with no duplicate limousine',()=>{
+test('Local pixel mesh uses the same choreography with no duplicate limousine or global 3D switch',()=>{
  assert.match(world,/visitorShowObjects\(visitorShow\),\.\.\.commuteObjects/);
  assert.match(world,/\.\.\.neighborhoodObjects\(neighborhood\)\.filter\(o=>!visitorShow\.active\|\|visitorShow\.age>=showDuration\|\|o\.kind!=='limousine'\)/);
  assert.match(renderer,/visitorRenderer\.draw\(localActors\.filter/);
- assert.match(world,/if\(!mode3D&&!terrainPending\)setTerrainMode\(true\)/);
- assert.match(world,/restorePixel=visitorReturn&&!visitorReturn\.terrain3D/);
+ assert.doesNotMatch(world,/setTerrainMode|renderTerrain/);
+ assert.match(world,/visitorFrame\(p,w,h\)/);
 });
 test('limousine has round wheels and opening doors without advancing before the driver boards',()=>{
  const carAt=t=>limousineModel({...visitorShowPose(t).car,time:t,id:'show-limousine'});

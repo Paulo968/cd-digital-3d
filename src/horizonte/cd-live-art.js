@@ -1,5 +1,5 @@
 import {limousineParts} from './limousine-art.js';
-import {drawVisitorShowActor} from './visitor-show-art.js';
+import {paintVisitorPixel} from './visitor-pixel.js';
 import {mesh} from './scenic-art.js';
 import {personMesh,chair} from './tech-detail.js';
 // Original articulated pixel-dimetric machinery. All mesh parts use world metres.
@@ -30,12 +30,12 @@ export function operationObjects(op){
  for(const b of op.bundles){if(b.support==='truck')continue;const p=bundlePose(op,b);out.push({...p,a:p.a||0,kind:'cartons',layer:'cargo',indoor:inside(building,p.x,p.y),checked:b.checked,index:b.index,support:b.support})}
  return out;
 }
-export function drawOperationObject(g,screen,scale,o,vw,vh){
+export function drawOperationObject(g,screen,scale,o,vw,vh,wind=.4){
  const P=(x,y,z=0)=>{const p=screen(...world(x,y));return [p[0],p[1]-z*scale*Math.sqrt(3)/2]};
  const [sx,sy]=P(o.x,o.y,o.z||0),margin=Math.max(8,scale*(o.kind==='truck'?10:9));if(sx<-margin||sx>vw+margin||sy<-margin||sy>vh+margin)return;
  // At overview, small moving entities remain visible without scaling their physics.
  if(scale<.35){if(o.kind==='limousine'){g.fillStyle='#f5eddf';g.fillRect(Math.round(sx)-4,Math.round(sy)-1,8,3);return}if(o.layer==='actor'&&o.kind!=='truck'&&scale>.12){g.fillStyle=o.color||'#e6c86f';g.fillRect(Math.round(sx),Math.round(sy)-1,2,2)}if(o.kind==='truck'){g.fillStyle='#e5b457';g.fillRect(Math.round(sx)-2,Math.round(sy)-1,4,3)}return}
- if(['visitor-performer','visitor-driver','visitor-spectator'].includes(o.kind)){drawVisitorShowActor(g,screen,scale,o);return}
+ if(o.id==='show-limousine'||o.kind==='limousine'&&scale>=2||['visitor-performer','visitor-driver','visitor-spectator'].includes(o.kind)){paintVisitorPixel(g,screen,scale,o,vw,vh,wind);return}
  const m=model(g,P,o,scale),b=m.box;
  if(o.kind==='trans'||o.kind==='reach'){
   const reach=o.kind==='reach',l=reach?1.9:1.65,w=reach?1.14:.87;shadow(g,P,o,l+1.5,w,scale);
@@ -88,4 +88,5 @@ export function drawOperationObject(g,screen,scale,o,vw,vh){
  }
  m.draw();
 }
+
 
