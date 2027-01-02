@@ -43,6 +43,8 @@ test('V57 phone menus fit in portrait and landscape and close without reaching t
  const verify=()=>{
    const $=s=>document.querySelector(s);
    const check=(ok,why)=>{if(!ok)throw Error(innerWidth+'x'+innerHeight+' '+why)};
+   document.documentElement.classList.remove('horizon-booting');
+   $('#world').removeAttribute('inert');$('#city-loader').hidden=true;
    const dock=mountDock();
    let taps=0;
    $('#land').onclick=()=>taps++;
@@ -52,7 +54,7 @@ test('V57 phone menus fit in portrait and landscape and close without reaching t
     dock.context(mode);
     $('#cd-tools').hidden=mode!=='cd';
     const buttons=[...document.querySelectorAll('#world-dock>button:not([hidden])')];
-    check(buttons.length===(mode==='ceres'?6:7),mode+' count');
+    check(buttons.length===(mode==='ceres'?5:6),mode+' count');
     const bar=$('#world-dock').getBoundingClientRect();
     for(const b of buttons){
      const id=b.dataset.menu,r=b.getBoundingClientRect();
@@ -159,3 +161,4 @@ test('V57 render both churches on the terrain, check actual WebGL frames',async 
   assert.equal(status,'ok');
  }finally{rmSync(dir,{recursive:true,force:true,maxRetries:3})}
 });
+

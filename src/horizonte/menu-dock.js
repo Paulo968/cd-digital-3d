@@ -2,7 +2,7 @@
 export function mountDock(){
  const root=document.querySelector('#world'),dock=document.createElement('div');dock.id='world-dock';dock.setAttribute('role','group');dock.setAttribute('aria-label','Menu do Horizonte');
  const panels=document.createElement('div');panels.id='dock-panels';
- const groups=[['locais','⌖','Locais',['nav','#home-tools']],['setores','▦','Setores',['#cd-tools','#tech-tools']],['operacao','▤','Gestão',['#operation','#tech-metrics']],['vida','♧','Vida',['#life-panel']],['ambiente','☀','Ambiente',['.environment']],['camera','⊕','Câmera',['.bottom']],['eggs','✦','Easter eggs',['#egg-list']],['projeto','ⓘ','Projeto',['#panel']]];
+ const groups=[['locais','⌖','Locais',['nav','#home-tools']],['setores','▦','Setores',['#cd-tools','#tech-tools']],['operacao','▤','Gestão',['#operation','#tech-metrics']],['vida','♧','Vida',['#life-panel']],['ambiente','☀','Ambiente',['.environment']],['eggs','✦','Easter eggs',['#egg-list']],['projeto','ⓘ','Projeto',['#panel']]];
  const backdrop=document.createElement('div');backdrop.id='dock-backdrop';backdrop.hidden=true;backdrop.setAttribute('aria-hidden','true');panels.hidden=true;let active=null;
  const set=id=>{
    const previous=active;
@@ -39,4 +39,5 @@ export function mountDock(){
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&active&&!document.querySelector('dialog[open]')){e.preventDefault();e.stopImmediatePropagation();set(null)}},true);
  return {context:view=>{const tech=view.startsWith('tech'),cd=view==='cd';document.querySelector('#tech-tools').hidden=!tech;document.querySelector('#tech-metrics').hidden=!tech;document.querySelector('#operation').hidden=tech;const b=dock.querySelector('[data-menu="setores"]');b.hidden=!(tech||cd);if(b.hidden&&active==='setores')set(null)},open:id=>{if(active!==id)(id==='projeto'?document.querySelector('#info'):dock.querySelector('[data-menu="'+id+'"]')).click()},close:()=>{if(active)set(null)}};
 }
+
 

@@ -114,3 +114,10 @@ Usar referências fotográficas de cada local, respeitar a posição no mapa e c
 - [x] Ciclo de 32 segundos com caminhada pela sala, mãe brincando com os filhos e retorno à cozinha, câmera acompanhando a família sem renderizar a cidade.
 - [x] Modo dia/repetir usam relógio de rotina independente; à noite o recital e o abraço mantêm o áudio sincronizado da V68.
 - [ ] Próxima etapa: Casa da Camila.
+
+## V70 · Inicialização da cidade e menu
+- [x] Menu inferior sem aba Câmera; gestos continuam disponíveis, controles opcionais de acessibilidade e água ficam em Ambiente.
+- [x] Tela de preparação com cubo de 27 peças em CSS, sem biblioteca, textura ou tempo mínimo artificial.
+- [x] Cidade e controles antigos ficam invisíveis e inertes desde o HTML inicial; revelação única depois que o menu, as três texturas, a cena solicitada e seu primeiro quadro real estão prontos.
+- [x] Falha de carregamento mostra opção de recarregar, sem liberar uma cidade parcialmente preparada.
+- [x] Não altera as casas, os Easter eggs ou os CDs.

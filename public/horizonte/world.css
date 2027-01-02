@@ -362,3 +362,9 @@
  #bridge-visit #bridge-story{flex-basis:auto}
 }
 
+
+
+/* Camera is no longer a dock tab; accessibility controls live with Ambiente. */
+#environment-controls .map-controls{display:flex;flex-wrap:wrap;align-items:center;gap:5px;width:100%;padding-top:7px;border-top:1px solid #c7d5b033}
+.map-controls #scale{min-width:42px;color:#c4d6c4;font-size:11px;margin-right:auto}
+.map-controls button{min-width:44px;min-height:44px;font-size:13px}
