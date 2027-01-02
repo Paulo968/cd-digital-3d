@@ -1,6 +1,6 @@
 // Original pixel-dimetric stretch car and fictional eccentric musician.
 // Shared geometry keeps the roof and passenger consistent in 2D and experimental 3D.
-export function limousineParts(time=0,open=true,moving=true){
+export function limousineParts(time=0,open=true,moving=true,showDoor=0,frontDoor=0,hidePassenger=false){
  const parts=[],b=(x,y,z,l,w,h,color)=>parts.push({x,y,z,l,w,h,color});
  const cream='#f9f6eb',glass='#425c65',chrome='#aab6b3';
  for(const x of [-3.35,3.4])for(const y of [-.96,.96]){b(x,y,.035,.74,.32,.72,'#303b3c');b(x,y*1.065,.19,.40,.09,.40,chrome)}
@@ -21,7 +21,7 @@ export function limousineParts(time=0,open=true,moving=true){
  // Opening spans -1.79 to -.89; visible dark sliding panel if weather closes it.
  b(-1.34,0,1.48,.94,1.24,.06,'#27363b');
  if(!open)b(-1.34,0,1.54,.95,1.25,.10,'#68828c');
- if(open){
+ if(open&&!hidePassenger){
   // Original blocky retro outfit and bowl-shaped hair. Torso emerges above roof.
   const x=-1.34,sk='#e5b391',hair='#483026',jacket='#df7852',shirt='#e7d6ad';
   b(x,0,1.3,.43,.53,.36,'#658ba5');b(x,0,1.62,.43,.66,.49,jacket);
@@ -34,6 +34,8 @@ export function limousineParts(time=0,open=true,moving=true){
   b(x,.43,1.79,.24,.23,.30,jacket);b(x+.06,.62,1.86,.22,.30,.19,jacket);b(x+.11,.76,1.84,.20,.16,.17,sk);
   b(x,-.42,1.81,.24,.23,.34,jacket);b(x+.05,-.56,2.06+wave,.19,.20,.42,jacket);b(x+.05,-.56,2.45+wave,.20,.20,.18,sk);
  }
+ // Stepped hinged door overlays for the original staged event (left side).
+ for(const [x,q] of [[-1.55,showDoor],[2.55,frontDoor]])if(q>.02){b(x,-1.075,.55,.88,.065,.89,'#34454a');const angle=q*1.19;for(let i=0;i<7;i++){const u=(i+.5)/7*.88;b(x-.44+u*Math.cos(angle),-1.09-u*Math.sin(angle),.55,.15,.13,.56,cream);b(x-.44+u*Math.cos(angle),-1.09-u*Math.sin(angle),1.11,.15,.10,.33,glass)}}
  b(3.03,0,.99,2.35,1.87,.10,'#fffbec');b(-4.03,0,1.03,1.1,1.85,.09,'#fff9ed');
  b(4.71,0,.50,.10,2.04,.15,chrome);b(-4.71,0,.50,.10,2.04,.15,chrome);
  for(const y of [-.75,.75]){b(4.69,y,.78,.06,.39,.17,'#ffefb1');b(-4.69,y,.78,.06,.37,.17,'#b2524d')}

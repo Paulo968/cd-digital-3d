@@ -5,7 +5,7 @@ Uma etapa por vez. Não iniciar a próxima sem validação da anterior com Paulo
 | 1. Iluminação atmosférica | Concluída · V40 publicada e aprovada por Paulo em 01/01/2027 |
 | 2. Vida e comportamento dos moradores | Concluída · V43 aprovada por Paulo; ajuste final V44 publicado e verificado |
 | 3. Identidade arquitetônica | Concluída tecnicamente · V47, validação visual de Paulo pendente |
-| 4. Segredos e easter eggs | Em andamento · V51 |
+| 4. Segredos e easter eggs | Em andamento · V52 |
 | 5. Realismo operacional dos CDs | Pendente |
 ## Etapa 1 — iluminação
 - [x] Perfis contínuos de amanhecer, dia, poente, hora azul e noite; nuvens influenciam a luz.
@@ -100,3 +100,10 @@ A limusine é um veículo cenográfico com espera por tráfego próximo, não um
 - [x] História anterior preservada com as três versões populares, distinção entre tradição e fato e links das fontes; cena de ficção explícita.
 - [x] Reprodução por proximidade noturna ou visita guiada, botão rever, cancelamento ao sair. Duração preservada de 18 segundos.
 - [ ] Validar V51 no celular de Paulo.
+
+### V52 — visitante excêntrico
+- [x] Cena guiada de 32 segundos em trecho livre validado à margem da via; limusine branca existente chega, porta abre, motorista e personagem original desembarcam.
+- [x] Moradores reagem e fotografam, roupa voxel original, pequena dança e trilha eletrônica independente pelo sintetizador já existente.
+- [x] Balões coloridos, voo fantástico com câmera acompanhando a subida, desfecho de humor gravado em português e legenda sincronizada.
+- [x] Voltar e rever sem alterar permanentemente horário, clima, conteúdo musical protegido ou geometria urbana.
+- [ ] Conferência de V52 no celular de Paulo; revisão final da etapa 4.

@@ -4,8 +4,9 @@ import {alienVoice} from './alien-voice.js';
 import {reporterVoice} from './reporter-voice.js';
 import {fisherVoice} from './fisher-voice.js';
 import {legendVoice} from './legend-voice.js';
+import {driverVoice} from './driver-voice.js';
 export function makeAmbience(){
- let homeMusic=null,visitorMusic=null,ctx=null,gain=null,wind=null,rain=null,thunder=null,lastBird=-100,lastBolt=0,enabled=false,water=null,waterBuffer=null,speechBuffer=null,reporterBuffer=null,speechReady=null,reporterReady=null,speechSource=null,pressToken=0,fisherBuffer=null,fisherReady=null,fisherSource=null,fisherToken=0,legendBuffer=null,legendReady=null,legendSource=null,legendToken=0;
+ let homeMusic=null,visitorMusic=null,ctx=null,gain=null,wind=null,rain=null,thunder=null,lastBird=-100,lastBolt=0,enabled=false,water=null,waterBuffer=null,speechBuffer=null,reporterBuffer=null,speechReady=null,reporterReady=null,speechSource=null,pressToken=0,fisherBuffer=null,fisherReady=null,fisherSource=null,fisherToken=0,legendBuffer=null,legendReady=null,legendSource=null,legendToken=0,driverBuffer=null,driverReady=null,driverSource=null,driverToken=0;
  function start(){
   if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;ctx=new AC();gain=ctx.createGain();gain.gain.value=0;gain.connect(ctx.destination);homeMusic=makeHomeMusic(ctx,gain);visitorMusic=makeVisitorMusic(ctx,gain);
    const noise=(type,freq)=>{const src=ctx.createBufferSource(),buf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=buf.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){v=.85*v+.15*(Math.random()*2-1);d[i]=v}src.buffer=buf;src.loop=true;const filter=ctx.createBiquadFilter();filter.type=type;filter.frequency.value=freq;const vol=ctx.createGain();vol.gain.value=0;src.connect(filter).connect(vol).connect(gain);src.start();return vol};
@@ -16,6 +17,7 @@ export function makeAmbience(){
   if(!reporterReady)reporterReady=decode(reporterVoice).then(b=>{reporterBuffer=b}).catch(()=>{});
   if(!fisherReady)fisherReady=decode(fisherVoice).then(b=>{fisherBuffer=b}).catch(()=>{});
   if(!legendReady)legendReady=decode(legendVoice).then(b=>{legendBuffer=b}).catch(()=>{});
+  if(!driverReady)driverReady=decode(driverVoice).then(b=>{driverBuffer=b}).catch(()=>{});
   ctx.resume().catch(()=>{});enabled=true;gain.gain.setTargetAtTime(.25,ctx.currentTime,.15);return true
  }
  function silencePress(){pressToken++;if(speechSource){try{speechSource.stop()}catch{}speechSource=null}}
@@ -36,7 +38,9 @@ export function makeAmbience(){
  function playFisher(level){silenceFishing();const token=fisherToken,at=ctx.currentTime;const play=()=>{if(!enabled||!fisherBuffer||token!==fisherToken)return;const offset=ctx.currentTime-at;if(offset>=fisherBuffer.duration)return;const src=ctx.createBufferSource(),vol=ctx.createGain();src.buffer=fisherBuffer;vol.gain.value=2.6*level;src.connect(vol).connect(gain);fisherSource=src;src.onended=()=>{if(fisherSource===src)fisherSource=null};src.start(0,offset)};if(fisherBuffer)play();else fisherReady?.then(play)}
  function silenceLegend(){legendToken++;if(legendSource){try{legendSource.stop()}catch{}legendSource=null}}
  function narrateLegend(offset=0){if(!enabled||!ctx)return;silenceLegend();const token=legendToken,at=ctx.currentTime;const play=()=>{if(!enabled||!legendBuffer||token!==legendToken)return;const elapsed=Math.max(0,offset+ctx.currentTime-at);if(elapsed>=legendBuffer.duration)return;const src=ctx.createBufferSource(),vol=ctx.createGain();src.buffer=legendBuffer;vol.gain.value=2.9;src.connect(vol).connect(gain);legendSource=src;src.onended=()=>{if(legendSource===src)legendSource=null};src.start(0,elapsed)};if(legendBuffer)play();else legendReady?.then(play)}
- function stop(){homeMusic?.stop();visitorMusic?.stop();enabled=false;silenceLegend();silenceFishing();silencePress();if(ctx)gain.gain.setTargetAtTime(0,ctx.currentTime,.12)}
+ function silenceVisitorShow(){driverToken++;if(driverSource){try{driverSource.stop()}catch{}driverSource=null}visitorMusic?.stop()}
+ function showCue(id,offset=0){if(!enabled||!ctx)return;const t=ctx.currentTime+.012;if(id==='driver'){silenceVisitorShow();const token=driverToken,at=ctx.currentTime;const play=()=>{if(!enabled||!driverBuffer||token!==driverToken)return;const elapsed=Math.max(0,offset+ctx.currentTime-at);if(elapsed>=driverBuffer.duration)return;const src=ctx.createBufferSource(),vol=ctx.createGain();src.buffer=driverBuffer;vol.gain.value=2.7;src.connect(vol).connect(gain);driverSource=src;src.onended=()=>{if(driverSource===src)driverSource=null};src.start(0,elapsed)};if(driverBuffer)play();else driverReady?.then(play)}else if(id==='camera'){burst(t,.07,2800,.14,'highpass');burst(t+.11,.055,2100,.09,'highpass')}else if(id==='door'){burst(t,.16,420,.19,'lowpass');burst(t+.09,.08,1300,.09)}else if(id==='brake'){burst(t,.48,720,.16,'bandpass')}else if(id==='balloons'||id==='lift'){burst(t,.70,680,.14,'bandpass');burst(t+.35,.4,1050,.07,'highpass')}}
+ function stop(){homeMusic?.stop();silenceVisitorShow();enabled=false;silenceLegend();silenceFishing();silencePress();if(ctx)gain.gain.setTargetAtTime(0,ctx.currentTime,.12)}
  function update(weather,day,nearRiver=0,legendQuiet=0){
   if(!enabled||!ctx)return;
   const t=ctx.currentTime,duck=1-.78*Math.max(0,Math.min(1,legendQuiet));water.gain.setTargetAtTime(nearRiver*.42*duck,t,.35);wind.gain.setTargetAtTime((.11+weather.wind*.36)*duck,t,.35);rain.gain.setTargetAtTime(weather.rain*.85*duck,t,.35);
@@ -63,6 +67,6 @@ export function makeAmbience(){
  // A quiet supernatural breath, not music or a jumpscare. Only after user enables sound.
  function legendCue(){silenceLegend();if(!enabled||!ctx)return;const t=ctx.currentTime+.03;burst(t,1.6,360,.11,'bandpass');burst(t+.8,1.25,520,.07,'lowpass')}
  function pressCue(offset=0){if(!enabled||!ctx)return;playPressVoice('visitor',offset);const t=ctx.currentTime;for(let i=0;i<4;i++)burst(t+i*.48,.09,2500,.12,'highpass')}
- return {start,stop,update,quietExterior:()=>{if(ctx)for(const v of [wind,rain,water,thunder]){v.gain.cancelScheduledValues(ctx.currentTime);v.gain.setTargetAtTime(0,ctx.currentTime,.12)}},updateVisitor:level=>{if(enabled&&ctx?.state==='running')visitorMusic?.update(level);else visitorMusic?.stop()},updateHome:source=>{if(enabled&&ctx?.state==='running')homeMusic?.update(source);else homeMusic?.stop()},fishingCue,silenceFishing,legendCue,narrateLegend,silenceLegend,reporterCue,pressCue,silencePress,get enabled(){return enabled},get audible(){return enabled&&ctx?.state==='running'}};
+ return {start,stop,update,quietExterior:()=>{if(ctx)for(const v of [wind,rain,water,thunder]){v.gain.cancelScheduledValues(ctx.currentTime);v.gain.setTargetAtTime(0,ctx.currentTime,.12)}},updateVisitor:(level,show=false)=>{if(enabled&&ctx?.state==='running')visitorMusic?.update(level,show);else visitorMusic?.stop()},updateHome:source=>{if(enabled&&ctx?.state==='running')homeMusic?.update(source);else homeMusic?.stop()},showCue,silenceVisitorShow,fishingCue,silenceFishing,legendCue,narrateLegend,silenceLegend,reporterCue,pressCue,silencePress,get enabled(){return enabled},get audible(){return enabled&&ctx?.state==='running'}};
 }
 

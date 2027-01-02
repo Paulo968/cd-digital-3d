@@ -1,4 +1,5 @@
 import {limousineParts} from './limousine-art.js';
+import {drawVisitorShowActor} from './visitor-show-art.js';
 import {mesh} from './scenic-art.js';
 import {personMesh,chair} from './tech-detail.js';
 // Original articulated pixel-dimetric machinery. All mesh parts use world metres.
@@ -34,6 +35,7 @@ export function drawOperationObject(g,screen,scale,o,vw,vh){
  const [sx,sy]=P(o.x,o.y,o.z||0),margin=Math.max(8,scale*(o.kind==='truck'?10:9));if(sx<-margin||sx>vw+margin||sy<-margin||sy>vh+margin)return;
  // At overview, small moving entities remain visible without scaling their physics.
  if(scale<.35){if(o.kind==='limousine'){g.fillStyle='#f5eddf';g.fillRect(Math.round(sx)-4,Math.round(sy)-1,8,3);return}if(o.layer==='actor'&&o.kind!=='truck'&&scale>.12){g.fillStyle=o.color||'#e6c86f';g.fillRect(Math.round(sx),Math.round(sy)-1,2,2)}if(o.kind==='truck'){g.fillStyle='#e5b457';g.fillRect(Math.round(sx)-2,Math.round(sy)-1,4,3)}return}
+ if(['visitor-performer','visitor-driver','visitor-spectator'].includes(o.kind)){drawVisitorShowActor(g,screen,scale,o);return}
  const m=model(g,P,o,scale),b=m.box;
  if(o.kind==='trans'||o.kind==='reach'){
   const reach=o.kind==='reach',l=reach?1.9:1.65,w=reach?1.14:.87;shadow(g,P,o,l+1.5,w,scale);
@@ -76,7 +78,7 @@ export function drawOperationObject(g,screen,scale,o,vw,vh){
   b(0,0,.33,4.45,1.85,.58,o.color||'#b16e82');b(-.15,0,.91,2.22,1.6,.49,o.color||'#b16e82');b(.98,0,1.05,.07,1.35,.33,'#7eabb7');for(const y of [-.82,.82])b(-.15,y,1.04,1.72,.05,.34,'#72939e');for(const y of [-.67,.67])b(2.23,y,.64,.06,.32,.18,'#f9eabd');
  }else if(o.kind==='limousine'){
   shadow(g,P,o,9.7,2.15,scale);
-  for(const p of limousineParts(o.time||0,o.roofOpen!==false,o.moving))b(p.x,p.y,p.z,p.l,p.w,p.h,p.color);
+  for(const p of limousineParts(o.time||0,o.roofOpen!==false,o.moving,o.open||0,o.frontDoor||0,o.id==='show-limousine'&&o.time>=6.35))b(p.x,p.y,p.z,p.l,p.w,p.h,p.color);
  }else if(o.kind==='truck'){
   shadow(g,P,o,8,2.5,scale);for(const x of [-2.75,2.6])for(const y of [-1.00,1.00]){b(x,y,.08,.65,.36,.85,colors.rubber);b(x,y*1.09,.27,.31,.09,.30,colors.metal)}
   b(0,0,.94,7.9,2.35,o.inbound?.18:.25,colors.fork);if(o.inbound){b(-1.35,-1.18,1.12,5.1,.10,.34,'#b4c5b8');b(-1.35,1.18,1.12,5.1,.10,.34,'#b4c5b8');b(1.2,0,1.12,.12,2.40,1.4,'#688680')}else b(-1.30,0,1.12,5.15,2.48,2.60,'#d5d8c9');

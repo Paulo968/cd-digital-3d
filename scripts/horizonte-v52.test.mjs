@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {visitorStage,visitorShowPose,createVisitorShow,startVisitorShow,advanceVisitorShow,stopVisitorShow,visitorShowObjects,showDuration,showCues,driverAt,driverEnd,visitorDialogue} from '../src/horizonte/visitor-show.js';
+import {city} from '../src/horizonte/city-art.js';
+import {roadDistance,plot} from '../src/horizonte/geography.js';
+import {driverVoice} from '../src/horizonte/driver-voice.js';
+import {dancePhrase,phrase} from '../src/horizonte/visitor-music.js';
+import {limousineParts} from '../src/horizonte/limousine-art.js';
+test('street stage is on the existing route and its spectators stand outside the road and buildings',()=>{assert.ok(visitorStage);for(let t=0;t<showDuration;t+=.2){const p=visitorShowPose(t);assert.ok(roadDistance(p.car.x,p.car.y,20)<-1);for(const s of p.crowd.filter(c=>c.visible)){assert.ok(roadDistance(s.x,s.y)>.1);assert.equal(city.at(s.x,s.y,.2),undefined)}if(t>=9.5&&t<15.4)assert.ok(roadDistance(p.performer.x,p.performer.y)>.1)}});
+test('arrives, opens doors, performs, gets balloons and flies; turns back to driver punchline',()=>{assert.ok(visitorShowPose(2).car.moving);assert.ok(visitorShowPose(6.8).car.open>.8);assert.ok(visitorShowPose(11).performer.dance>.8);assert.ok(visitorShowPose(18).performer.balo>.95);assert.ok(visitorShowPose(24).performer.z>8);assert.ok(visitorShowPose(26.5).driver.talking);assert.equal(visitorDialogue(29),null);assert.ok(driverEnd-driverAt>=1.824);assert.ok(Buffer.from(driverVoice,'base64').length>10000);assert.notDeepEqual(dancePhrase,phrase);assert.notDeepEqual(limousineParts(0,false,false,1),limousineParts(0,false,false,0));});
+test('scene triggers each cue once and resets without duplicates',()=>{const s=createVisitorShow();startVisitorShow(s);let events=[];for(let i=0;i<400;i++)events.push(...advanceVisitorShow(s,.1));assert.equal(events.length,showCues.length);assert.equal(events.filter(e=>e.id==='driver').length,1);assert.equal(s.age,showDuration);stopVisitorShow(s);assert.equal(visitorShowObjects(s).length,0);startVisitorShow(s);advanceVisitorShow(s,12);const o=visitorShowObjects(s);assert.equal(new Set(o.map(v=>v.id)).size,o.length);assert.ok(o.some(v=>v.kind==='visitor-performer'));assert.ok(o.some(v=>v.kind==='visitor-spectator'));});
