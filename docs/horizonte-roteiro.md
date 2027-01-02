@@ -5,7 +5,7 @@ Uma etapa por vez. Não iniciar a próxima sem validação da anterior com Paulo
 | 1. Iluminação atmosférica | Concluída · V40 publicada e aprovada por Paulo em 01/01/2027 |
 | 2. Vida e comportamento dos moradores | Concluída · V43 aprovada por Paulo; ajuste final V44 publicado e verificado |
 | 3. Identidade arquitetônica | Concluída tecnicamente · V47, validação visual de Paulo pendente |
-| 4. Segredos e easter eggs | Em andamento · V48 |
+| 4. Segredos e easter eggs | Em andamento · V51 |
 | 5. Realismo operacional dos CDs | Pendente |
 ## Etapa 1 — iluminação
 - [x] Perfis contínuos de amanhecer, dia, poente, hora azul e noite; nuvens influenciam a luz.
@@ -92,4 +92,11 @@ A limusine é um veículo cenográfico com espera por tráfego próximo, não um
 - [x] Chapéu voa até o cachorro e retorna ao pescador; cachorro sentado, abana o rabo e reage às tentativas de recuperar a pesca.
 - [x] Gotas de água, detalhes visuais nos personagens e falas/som sincronizados; frase cômica original gravada em português brasileiro.
 - [x] Botão Rever pescaria aceita toque, interrompe áudio anterior e reinicia; legenda estável.
-- [ ] Validar V50 no celular de Paulo.
+- [x] Paulo aprovou a pescaria V50 no celular.
+
+### V51 — lenda do Rio das Almas
+- [x] Visita noturna temporária, sem alterar o horário escolhido para a cidade; névoa localizada, canoa vazia seguindo a linha do rio no sentido contrário à correnteza e glimmers discretos.
+- [x] Narração original em português brasileiro e quatro legendas sincronizadas com a gravação. Sons externos suavizados e retomados ao final.
+- [x] História anterior preservada com as três versões populares, distinção entre tradição e fato e links das fontes; cena de ficção explícita.
+- [x] Reprodução por proximidade noturna ou visita guiada, botão rever, cancelamento ao sair. Duração preservada de 18 segundos.
+- [ ] Validar V51 no celular de Paulo.
