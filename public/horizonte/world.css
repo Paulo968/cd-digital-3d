@@ -201,4 +201,4 @@
 @media(max-width:600px){#visitor-controls{bottom:calc(91px + env(safe-area-inset-bottom));left:8px;max-width:calc(100% - 16px)}#visitor-caption{top:76px;max-width:calc(100% - 24px);font-size:15px;padding:8px 12px 10px}}
 
 
-#visitor-controls button[hidden]{display:none}#visitor-start{background:#d4b77c!important;color:#172f38!important;border-color:#f2d9a6!important}
+

@@ -120,3 +120,7 @@ A limusine é um veículo cenográfico com espera por tráfego próximo, não um
 - [x] Cena dura 34 segundos; no final o carro é devolvido à simulação de tráfego na mesma posição e continua a rota, sem duplicatas e sem passageiro no teto solar.
 - [x] Câmera acompanha a limusine depois da partida; retorno à cidade e replay preservados.
 - [ ] Validar a sequência visual no celular.
+### V55 — áudio uniforme dos easter eggs
+- [x] Removida a escolha exclusiva de assistir à limusine com ou sem som.
+- [x] A cena começa imediatamente, com tentativa automática de áudio e primeiro gesto normal da cidade liberando o mixer compartilhado.
+- [x] Se o navegador bloquear autoplay em um link direto, a cena não congela nem exibe solicitação própria; o primeiro gesto normal libera a trilha e reinicia a apresentação uma única vez se ela ainda estiver em andamento.

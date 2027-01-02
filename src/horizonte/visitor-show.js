@@ -10,7 +10,7 @@ const point=(u,v,z=0)=>({x:visitorStage.x+Math.cos(visitorStage.a)*u+Math.sin(vi
 const turn=(a,b,q)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*q;
 export const showCues=Object.freeze([[4.6,'brake'],[6.4,'door'],[9.8,'camera'],[12,'camera'],[15.0,'camera'],[pickupAt,'balloons'],[20.1,'lift'],[23.2,'camera'],[driverAt,'driver'],[29.5,'door'],[30.7,'door']]);
 export function showEvents(previous,next){return showCues.filter(([at])=>at>previous&&at<=next).map(([at,id])=>({at,id}))}
-export const visitorAudioReady=(age,audible,silent=false)=>age>=showDuration||audible||silent;
+export const visitorAudioRestart=(age,pending,audible)=>pending&&audible&&age>.35&&age<showDuration;
 export function createVisitorShow(){return {age:showDuration,active:false}}
 export function startVisitorShow(s){if(!visitorStage)return false;s.age=0;s.active=true;return true}
 export function stopVisitorShow(s){s.age=showDuration;s.active=false}
