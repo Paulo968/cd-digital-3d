@@ -80,3 +80,9 @@ A limusine é um veículo cenográfico com espera por tráfego próximo, não um
 - [x] Legendas por interlocutor, microfone animado e áudio anterior do visitante preservado; voz do repórter via síntese de fala do navegador, quando disponível.
 - [x] Repetição da entrevista e cancelamento de fala ao sair.
 - [ ] Validação da voz do repórter em celular.
+
+### V49 — voz e legenda da entrevista
+- [x] MP3 de fala em português brasileiro integrado ao bundle; usa o mixer Web Audio existente, sem síntese nativa do navegador.
+- [x] Uma legenda estável por interlocutor, com contraste, quebra de linha e tempos ajustados à duração das gravações.
+- [x] Botão Rever entrevista aceita toque; reprodução reinicia e cancela áudio anterior.
+- [ ] Conferência final no aparelho de Paulo.
