@@ -171,3 +171,11 @@
 .river-history-foot{display:flex;justify-content:flex-end;margin-top:10px}
 #river-history-continue{background:#dfc995;color:#23392e;border-color:#f6e1aa}
 @media(max-width:760px){#river-history{padding:14px;max-height:calc(100dvh - 24px)}.river-history-head h2{font-size:20px}#fishing-controls{max-width:calc(100% - 16px)}#fishing-controls [data-river-history]{margin:4px 0}}
+
+
+#theatre-interior{width:min(1000px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:14px;border:1px solid #c7a67980;border-radius:12px;background:#231b22;color:#f3e1c6;overflow:auto;box-shadow:0 20px 90px #000b}
+#theatre-interior::backdrop{background:#090c12ee}
+#theatre-canvas{display:block;width:100%;height:auto;max-height:calc(100dvh - 150px);object-fit:contain;background:#18141b;image-rendering:pixelated}
+#theatre-interior button{background:#d4b17a;color:#292128}
+#home-canvas{image-rendering:pixelated}
+@media(max-width:600px){#theatre-interior{padding:9px}#theatre-interior .home-head{gap:8px}#theatre-interior .home-head h2{font-size:18px}#theatre-interior .home-foot,#paulo-home .home-foot{flex-wrap:wrap}}

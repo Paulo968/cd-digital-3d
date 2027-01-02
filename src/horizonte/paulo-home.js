@@ -1,6 +1,7 @@
+import {homeRecitalDuration} from './night-life.js';
 // Original cutaway residence, rendered only while the home dialog is open.
 export function drawPauloHome(canvas,lit=true,time=0){
- const g=canvas.getContext('2d');if(canvas.width!==720)canvas.width=720;if(canvas.height!==530)canvas.height=530;g.imageSmoothingEnabled=false;
+ const g=canvas.getContext('2d');if(canvas.width!==1440)canvas.width=1440;if(canvas.height!==1060)canvas.height=1060;g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
  const p=(x,y,z=0)=>[Math.round(352+(x-y)*25),Math.round(110+(x+y)*13-z*29)];
  const poly=(v,c,stroke)=>{g.beginPath();v.forEach((a,i)=>{const q=p(...a);if(i)g.lineTo(...q);else g.moveTo(...q)});g.closePath();g.fillStyle=c;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1;g.stroke()}};
  const line=(v,c,w=1)=>{g.beginPath();v.forEach((a,i)=>{const q=p(...a);if(i)g.lineTo(...q);else g.moveTo(...q)});g.strokeStyle=c;g.lineWidth=w;g.stroke()};
@@ -9,7 +10,7 @@ export function drawPauloHome(canvas,lit=true,time=0){
  const wood=['#bb8254','#8f5238','#68432f'],brown=['#986042','#6b4033','#50362e'],cream=['#e4bd90','#b9885e','#a57854'],teal=['#538d81','#36655f','#294e49'],metal=['#c4c6c4','#8b9293','#60696e'],dark=['#444b4d','#252d33','#1b2428'];
  const plant=(x,y,z=0)=>{box(x,y,.42,.42,z,.3,['#bb7649','#965033','#673b2e']);for(const [dx,dy,h] of [[0,0,.65],[.23,.03,.45],[-.12,.19,.38],[.09,.25,.52]])box(x+dx,y+dy,.25,.25,z+.25,h,['#6b9a50','#39713f','#275438'])};
  const rug=(x,y,w,d,c)=>{top(x,y,w,d,.014,'#8f5138');top(x+.1,y+.1,w-.2,d-.2,.018,'#dbab71');top(x+.23,y+.23,w-.46,d-.46,.02,c);for(let xx=x+.45;xx<x+w-.36;xx+=.5)for(let yy=y+.45;yy<y+d-.36;yy+=.5){if((Math.round((xx+yy)*2)%2)===0)top(xx,yy,.18,.18,.026,'#c17e53')}};
- g.fillStyle='#20282d';g.fillRect(0,0,720,530);
+ g.fillStyle='#20282d';g.fillRect(0,0,720,530);if(!lit){g.translate(360,265);g.scale(1.55,1.55);g.translate(-345,-205)}
  box(0,0,12,10,-.32,.32,wood);
  for(let y=0;y<10;y+=.38){top(0,y,12,.36,.003,Math.floor(y*7)%3===0?'#bd8a5b':Math.floor(y*7)%3===1?'#b17b4e':'#c79464');for(let x=(Math.floor(y*3)%2)*1.1;x<12;x+=2.2)line([[x,y,.008],[x,y+.36,.008]],'#80513477')}
  // Kitchen tiles.
@@ -65,19 +66,27 @@ export function drawPauloHome(canvas,lit=true,time=0){
  poly([[4.2,.79,.2],[5.55,.79,.2],[5.55,.79,1.52],[4.2,.79,1.52]],'#211c1e');
  const fire=(o,h,c)=>poly([[4.25+o,.83,.24],[4.43+o,.83,.36+h],[4.64+o,.83,.18],[4.8+o,.83,.23]],c);
  if(!lit){fire(.05,.74+.12*Math.sin(time*8),'#f17a35');fire(.42,.9+.16*Math.sin(time*11),'#fda943');fire(.3,.46+.09*Math.cos(time*9),'#ffe184')}
+ if(!lit){g.fillStyle='#13273f50';g.fillRect(-250,-200,1200,1000);glow(4.85,.86,.85);glow(2.2,7.4,1.9);glow(9.5,6.4,2.4);glow(8.7,.75,1.5)}
  function person(x,y,z,h,shirt,skin,hair,player=false){
   const k=h/1.7;box(x-.18*k,y-.15*k,.36*k,.3*k,z,.55*k,['#49525c','#303c45','#28323b']);
   box(x-.25*k,y-.17*k,.5*k,.34*k,z+.55*k,.64*k,[shirt,shirt,'#334448']);
   box(x-.20*k,y-.16*k,.4*k,.32*k,z+1.19*k,.36*k,[skin,skin,'#a46b4b']);
   box(x-.23*k,y-.18*k,.46*k,.36*k,z+1.51*k,.16*k,[hair,hair,hair]);
-  if(player){const bow=Math.sin(time*3.4)*.38;line([[x-.44,y+.15,z+1.12],[x+.44,y+.15,z+1.35]],'#b87c40',8);line([[x-.42,y+.20,z+1.15],[x+.62,y+.20,z+1.34]],'#f9c27e',2);line([[x+.1+bow,y+.23,z+.85],[x+.1+bow,y+.23,z+1.72]],'#e7d0a0',2);line([[x-.24,y+.10,z+.8],[x-.43,y+.19,z+1.15]],skin,6);line([[x+.24,y+.1,z+.8],[x+.1+bow,y+.23,z+1.03]],skin,6)}
+  const [fx,fy]=p(x,y,z+1.35*k);g.fillStyle='#513b35';g.fillRect(fx+2,fy-1,2,2);g.fillRect(fx-3,fy-2,2,2);
+  if(player){const playing=time<homeRecitalDuration,bow=playing?Math.sin(time*6)*.38:0;line([[x-.24,y+.10,z+.8],[x-.43,y+.19,z+1.15]],skin,5);line([[x+.24,y+.1,z+.8],[x+.1+bow,y+.23,z+1.03]],skin,5);
+  const [vx,vy]=p(x-.04,y+.22,z+(playing?1.22:.68));g.save();g.translate(vx,vy);g.rotate(playing?-.32:.8);
+  g.fillStyle='#713723';g.fillRect(-14,-2,28,9);g.fillStyle='#bb733d';g.fillRect(-12,-5,11,12);g.fillRect(1,-4,9,10);g.fillStyle='#e4a960';g.fillRect(-10,-3,6,3);g.fillStyle='#493128';g.fillRect(10,-1,10,3);g.fillRect(19,-3,4,6);g.fillStyle='#f0d0a6';g.fillRect(-10,0,30,1);g.fillRect(-10,2,30,1);g.fillStyle='#4b332b';g.fillRect(1,-4,2,10);g.restore();
+  if(playing)line([[x+.1+bow,y+.23,z+.85],[x+.1+bow,y+.23,z+1.72]],'#f5d9b1',2)}
  }
- if(!lit){person(4.6,2.8,0,1.75,'#527c80','#c78d63','#382d28',true);person(3.2,6.1,.63,1.4,'#a75b73','#d6a275','#6c4330');person(4.4,6.1,.63,1.05,'#d3a54d','#c99169','#4e3b2a');person(5.55,6.1,.63,.94,'#8278ad','#e3b084','#795436');}
- if(!lit){g.fillStyle='#13273f65';g.fillRect(0,0,720,530);glow(4.85,.86,.85);glow(2.2,7.4,1.9);glow(9.5,6.4,2.4);glow(8.7,.75,1.5)}
+ if(!lit){person(4.6,2.8,0,1.75,'#527c80','#c78d63','#382d28',true);
+ const q=Math.max(0,Math.min(1,(time-homeRecitalDuration)/3.5));const ease=q*q*(3-2*q);
+ for(const [x,h,shirt,skin,hair,tx,ty] of [[3.2,1.4,'#a75b73','#d6a275','#6c4330',3.35,3.25],[4.4,1.05,'#d3a54d','#c99169','#4e3b2a',4.1,3.48],[5.55,.94,'#8278ad','#e3b084','#795436',5.4,3.35]]){const walk=Math.max(0,(q-.15)/.85),side=x<4?3.15:6.03,xx=q<.5?x+(side-x)*Math.min(1,q*2):side+(tx-side)*(q-.5)*2,yy=6.1+(ty-6.1)*walk;person(xx,yy,.63*(1-Math.min(1,q*5)),h,shirt,skin,hair)}
+ }
+
 }
 // A separate modern apartment, not a reskin of the family home.
 export function drawCamilaHome(canvas,lit=true,time=0){
- const g=canvas.getContext('2d');if(canvas.width!==720)canvas.width=720;if(canvas.height!==530)canvas.height=530;
+ const g=canvas.getContext('2d');if(canvas.width!==720)canvas.width=720;if(canvas.height!==530)canvas.height=530;g.setTransform(1,0,0,1,0,0);
  const pt=(x,y,z=0)=>[360+(x-y)*31,115+(x+y)*16-z*34];
  const poly=(a,c)=>{g.fillStyle=c;g.beginPath();a.forEach((v,i)=>i?g.lineTo(...pt(...v)):g.moveTo(...pt(...v)));g.closePath();g.fill()};
  const box=(x,y,w,d,z,h,c)=>{poly([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]],c[1]);poly([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],c[2]);poly([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],c[0])};
@@ -108,14 +117,14 @@ export function drawCamilaHome(canvas,lit=true,time=0){
  }
 }
 export function mountPauloHome({getView,getNight}){
- const dialog=document.querySelector('#paulo-home'),canvas=document.querySelector('#home-canvas'),toggle=document.querySelector('#home-light'),title=document.querySelector('#home-title'),sub=document.querySelector('#home-subtitle'),activity=document.querySelector('#home-activity');let override=null,frame=0,started=0,view='ipe';
+ const dialog=document.querySelector('#paulo-home'),canvas=document.querySelector('#home-canvas'),toggle=document.querySelector('#home-light'),title=document.querySelector('#home-title'),sub=document.querySelector('#home-subtitle'),activity=document.querySelector('#home-activity');let override=null,frame=0,started=0,view='ipe',session=0;
  const night=()=>override??getNight();
  const paint=()=>{const n=night(),camila=view==='camila-home',t=(performance.now()-started)/1000;
   (camila?drawCamilaHome:drawPauloHome)(canvas,!n,t);toggle.textContent=n?'Modo dia':'Modo noite';toggle.setAttribute('aria-pressed',String(n));
-  const status=n?(camila?(t<2.4?'Camila ligando o rádio…':'Rádio · Luzes de Rialma (original)'):'Violino · Mais Perto, Meu Deus, de Ti'):'Rotina diurna';if(activity.textContent!==status)activity.textContent=status;
+  const status=n?(camila?(t<2.4?'Camila ligando o rádio…':'Rádio · Luzes de Rialma (original)'):(t<homeRecitalDuration?'Violino · Mais Perto, Meu Deus, de Ti':'A família se aproxima de Saulo')):'Rotina diurna';if(activity.textContent!==status)activity.textContent=status;
  };
  const loop=()=>{if(!dialog.open)return;paint();frame=setTimeout(loop,100)};
- document.querySelector('#enter-home').onclick=()=>{if(dialog.open)return;view=getView();override=null;started=performance.now();title.textContent=view==='camila-home'?'Casa da Camila':'Casa do Saulo';sub.textContent=view==='camila-home'?'Rialma · sala de estar':'Ceres · sala, cozinha e jantar';dialog.showModal();loop()};
+ document.querySelector('#enter-home').onclick=()=>{if(dialog.open)return;view=getView();override=null;started=performance.now();session++;title.textContent=view==='camila-home'?'Casa da Camila':'Casa do Saulo';sub.textContent=view==='camila-home'?'Rialma · sala de estar':'Ceres · sala, cozinha e jantar';dialog.showModal();loop()};
  document.querySelector('#leave-home').onclick=()=>dialog.close();
  // A tap on the backdrop dismisses only the interior. No pointer event reaches the map.
  let backdropDown=false;const outside=e=>{const r=dialog.getBoundingClientRect();return e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
@@ -123,6 +132,8 @@ export function mountPauloHome({getView,getNight}){
  dialog.addEventListener('click',e=>{if(backdropDown&&outside(e)){e.stopPropagation();dialog.close()}backdropDown=false});
  dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});
  dialog.addEventListener('close',()=>{clearTimeout(frame);override=null});
- toggle.onclick=()=>{override=!night();started=performance.now();paint()};
- return {get open(){return dialog.open},get night(){return night()},get playing(){return night()&&(view!=='camila-home'||performance.now()-started>=2400)},get view(){return view}};
+ toggle.onclick=()=>{override=!night();started=performance.now();session++;paint()};
+ document.querySelector('#home-replay').onclick=()=>{started=performance.now();session++;paint()};
+ return {get open(){return dialog.open},get night(){return night()},get playing(){return night()&&(view==='camila-home'?performance.now()-started>=2400:(performance.now()-started)/1000<homeRecitalDuration)},get session(){return session},get view(){return view}};
 }
+

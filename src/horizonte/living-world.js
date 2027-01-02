@@ -23,7 +23,7 @@ export function advanceRoutine(s,dt,hour,dispatch,weather){
   st.status=st.distance<=.001?'Em casa':st.distance>=c.len-.001?'No CD':delta>0?'Indo ao CD':'Voltando para casa';
  }
  if(weather.storm<.5)s.flightTime+=dt;
- if(hour>=6&&hour<19&&weather.rain<.45)s.boatTime+=dt;
+
  return s;
 }
 export const driverAvailable=s=>s.people.find(p=>p.id==='leandro')?.status==='No CD';
@@ -36,7 +36,7 @@ const nearest=apEdges.flatMap(e=>[projection(apGate,...e.points).p]).sort((a,b)=
 export function paintAirport(g,scale){airportGround(g,scale,airport,nearest)}
 export function drawAirportBuildings(g,screen,scale,day,weather){airportBuildings(g,screen,scale,airport,day,weather)}
 export const fishingSegment=[river[33],river[34]];
-export function boatPose(s){const t=.5+.045*Math.sin(s.boatTime*.012),a=fishingSegment[0],b=fishingSegment[1];return {x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,a:Math.atan2(b[1]-a[1],b[0]-a[0])+.15*Math.sin(s.boatTime*.012)}}
+export function boatPose(s){const t=.5+.045*Math.sin(s.boatTime*.12),a=fishingSegment[0],b=fishingSegment[1];return {x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,a:Math.atan2(b[1]-a[1],b[0]-a[0])+.15*Math.sin(s.boatTime*.12)}}
 // One continuous loop: parked, taxi, ground roll, climb, circuit, approach,
 // touchdown, exit and return. Coordinates are metres relative to the airfield.
 export const flightLegs=[
@@ -55,10 +55,11 @@ export const flightLegs=[
  [355,-48,-59,0,0,'Estacionado'],[380,-48,-59,0,0,'Estacionado']
 ];
 export function flightPose(s){const t=((s.flightTime%380)+380)%380;let i=1;while(flightLegs[i][0]<t)i++;const a=flightLegs[i-1],b=flightLegs[i],q=(t-a[0])/(b[0]-a[0]),lerp=j=>a[j]+(b[j]-a[j])*q,turn=Math.atan2(Math.sin(b[4]-a[4]),Math.cos(b[4]-a[4]));return{x:airport.x+lerp(1),y:airport.y+lerp(2),z:lerp(3),a:a[4]+turn*q,phase:a[5]}}
-export function drawBoat(g,screen,scale,s,day,weather){if(scale<.3||day<.18||weather.storm>.5)return;boatArt(g,screen,scale,boatPose(s),s.boatTime,day,weather,s.fishingTime||0)}
+export function drawBoat(g,screen,scale,s,day,weather){if(scale<.3)return;boatArt(g,screen,scale,boatPose(s),s.boatTime,day,weather,s.fishingTime||0)}
 export function drawFlight(g,w,h,screen,scale,s,weather,day=1){const p=flightPose(s);if(scale<.08)return;const [x,y]=screen(p.x,p.y);if(x<-100||x>w+100||y-p.z*scale*.866<-100||y-p.z*scale*.866>h+100)return;planeArt(g,screen,scale,p,s.flightTime,day)}
 export function economyLedger(d,w){
  const delivered=d.stores.reduce((n,m)=>n+m.received,0),sold=d.stores.reduce((n,m)=>n+m.sold,0),unmet=d.stores.reduce((n,m)=>n+Object.values(m.demand).reduce((a,b)=>a+b,0),0);
  const km=d.ships.reduce((n,s)=>n+(s.received===null?0:(stores.find(m=>m.id===s.store)?.distance||0)*2/1000),0),revenue=sold*35,transport=km*4.5,handling=delivered*1.2;
  return {delivered,sold,unmet,km,revenue,transport,handling,net:revenue-transport-handling,fillRate:sold+unmet?sold/(sold+unmet):0,waiting:w.orders.filter(o=>o.status==='fila').length};
 }
+
