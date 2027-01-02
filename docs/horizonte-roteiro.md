@@ -85,4 +85,11 @@ A limusine é um veículo cenográfico com espera por tráfego próximo, não um
 - [x] MP3 de fala em português brasileiro integrado ao bundle; usa o mixer Web Audio existente, sem síntese nativa do navegador.
 - [x] Uma legenda estável por interlocutor, com contraste, quebra de linha e tempos ajustados à duração das gravações.
 - [x] Botão Rever entrevista aceita toque; reprodução reinicia e cancela áudio anterior.
-- [ ] Conferência final no aparelho de Paulo.
+- [x] Paulo aprovou a cena V49 no celular.
+
+### V50 — o capitão de quatro patas
+- [x] Mantida a sequência de 30 segundos: fisgada, equilíbrio perdido, queda, nado, subida e recuperação.
+- [x] Chapéu voa até o cachorro e retorna ao pescador; cachorro sentado, abana o rabo e reage às tentativas de recuperar a pesca.
+- [x] Gotas de água, detalhes visuais nos personagens e falas/som sincronizados; frase cômica original gravada em português brasileiro.
+- [x] Botão Rever pescaria aceita toque, interrompe áudio anterior e reinicia; legenda estável.
+- [ ] Validar V50 no celular de Paulo.

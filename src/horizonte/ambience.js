@@ -2,8 +2,9 @@ import {makeHomeMusic} from './night-life.js';
 import {makeVisitorMusic} from './visitor-music.js';
 import {alienVoice} from './alien-voice.js';
 import {reporterVoice} from './reporter-voice.js';
+import {fisherVoice} from './fisher-voice.js';
 export function makeAmbience(){
- let homeMusic=null,visitorMusic=null,ctx=null,gain=null,wind=null,rain=null,thunder=null,lastBird=-100,lastBolt=0,enabled=false,water=null,waterBuffer=null,speechBuffer=null,reporterBuffer=null,speechReady=null,reporterReady=null,speechSource=null,pressToken=0;
+ let homeMusic=null,visitorMusic=null,ctx=null,gain=null,wind=null,rain=null,thunder=null,lastBird=-100,lastBolt=0,enabled=false,water=null,waterBuffer=null,speechBuffer=null,reporterBuffer=null,speechReady=null,reporterReady=null,speechSource=null,pressToken=0,fisherBuffer=null,fisherReady=null,fisherSource=null,fisherToken=0;
  function start(){
   if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;ctx=new AC();gain=ctx.createGain();gain.gain.value=0;gain.connect(ctx.destination);homeMusic=makeHomeMusic(ctx,gain);visitorMusic=makeVisitorMusic(ctx,gain);
    const noise=(type,freq)=>{const src=ctx.createBufferSource(),buf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=buf.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){v=.85*v+.15*(Math.random()*2-1);d[i]=v}src.buffer=buf;src.loop=true;const filter=ctx.createBiquadFilter();filter.type=type;filter.frequency.value=freq;const vol=ctx.createGain();vol.gain.value=0;src.connect(filter).connect(vol).connect(gain);src.start();return vol};
@@ -12,6 +13,7 @@ export function makeAmbience(){
   const decode=clip=>ctx.decodeAudioData(Uint8Array.from(atob(clip),v=>v.charCodeAt(0)).buffer);
   if(!speechReady)speechReady=decode(alienVoice).then(b=>{speechBuffer=b}).catch(()=>{});
   if(!reporterReady)reporterReady=decode(reporterVoice).then(b=>{reporterBuffer=b}).catch(()=>{});
+  if(!fisherReady)fisherReady=decode(fisherVoice).then(b=>{fisherBuffer=b}).catch(()=>{});
   ctx.resume().catch(()=>{});enabled=true;gain.gain.setTargetAtTime(.25,ctx.currentTime,.15);return true
  }
  function silencePress(){pressToken++;if(speechSource){try{speechSource.stop()}catch{}speechSource=null}}
@@ -28,7 +30,9 @@ export function makeAmbience(){
   if(isReporter?reporterBuffer:speechBuffer)play();else (isReporter?reporterReady:speechReady)?.then(play);
  }
  function reporterCue(offset=0){playPressVoice('reporter',offset)}
- function stop(){homeMusic?.stop();visitorMusic?.stop();enabled=false;silencePress();if(ctx)gain.gain.setTargetAtTime(0,ctx.currentTime,.12)}
+ function silenceFishing(){fisherToken++;if(fisherSource){try{fisherSource.stop()}catch{}fisherSource=null}}
+ function playFisher(level){silenceFishing();const token=fisherToken,at=ctx.currentTime;const play=()=>{if(!enabled||!fisherBuffer||token!==fisherToken)return;const offset=ctx.currentTime-at;if(offset>=fisherBuffer.duration)return;const src=ctx.createBufferSource(),vol=ctx.createGain();src.buffer=fisherBuffer;vol.gain.value=2.6*level;src.connect(vol).connect(gain);fisherSource=src;src.onended=()=>{if(fisherSource===src)fisherSource=null};src.start(0,offset)};if(fisherBuffer)play();else fisherReady?.then(play)}
+ function stop(){homeMusic?.stop();visitorMusic?.stop();enabled=false;silenceFishing();silencePress();if(ctx)gain.gain.setTargetAtTime(0,ctx.currentTime,.12)}
  function update(weather,day,nearRiver=0){
   if(!enabled||!ctx)return;
   const t=ctx.currentTime;water.gain.setTargetAtTime(nearRiver*.42,t,.22);wind.gain.setTargetAtTime(.11+weather.wind*.36,t,.2);rain.gain.setTargetAtTime(weather.rain*.85,t,.15);
@@ -41,7 +45,10 @@ export function makeAmbience(){
  }
  function tone(at,duration,freq,end,volume,type='triangle'){const o=ctx.createOscillator(),v=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,at);o.frequency.exponentialRampToValueAtTime(end,at+duration);v.gain.setValueAtTime(.0001,at);v.gain.exponentialRampToValueAtTime(volume,at+.015);v.gain.exponentialRampToValueAtTime(.0001,at+duration);o.connect(v).connect(gain);o.start(at);o.stop(at+duration+.02)}
  function fishingCue(id,level=1){if(!enabled||!ctx||level<=0)return;const t=ctx.currentTime+.012;
-  if(id==='bark'){// short noisy glottal pulses and descending resonances for a small dog
+  if(id==='joke'){playFisher(level)}
+  else if(id==='hat'||id==='hat-return'){burst(t,.16,1200,.12*level,'bandpass');burst(t+.11,.10,650,.10*level,'lowpass')}
+  else if(id==='shake'){for(let i=0;i<4;i++)burst(t+i*.12,.15,850+i*140,.13*level)}
+  else if(id==='bark'){// short noisy glottal pulses and descending resonances for a small dog
    tone(t,.19,310,145,.27*level,'sawtooth');burst(t,.18,960,.42*level);burst(t+.025,.19,1850,.30*level);
   }else if(id==='splash'){burst(t,.82,1250,.9*level);burst(t,.45,255,.7*level,'lowpass');for(let i=0;i<6;i++)burst(t+.12+i*.09,.14,1800-i*130,.12*level)}
   else if(id==='fish'||id==='bite'){burst(t,.28,1250,.32*level);tone(t,.14,520,190,.12*level);if(id==='fish')burst(t+.25,.2,1800,.24*level)}
@@ -52,6 +59,6 @@ export function makeAmbience(){
  // A quiet supernatural breath, not music or a jumpscare. Only after user enables sound.
  function legendCue(){if(!enabled||!ctx)return;const t=ctx.currentTime+.02;burst(t,1,560,.24,'bandpass');tone(t,.85,220,142,.09,'sine');for(let i=0;i<5;i++){burst(t+.7+i*.29,.65,780+i*75,.10,'bandpass');tone(t+.74+i*.29,.48,420+i*18,300+i*12,.035,'sine')}}
  function pressCue(offset=0){if(!enabled||!ctx)return;playPressVoice('visitor',offset);const t=ctx.currentTime;for(let i=0;i<4;i++)burst(t+i*.48,.09,2500,.12,'highpass')}
- return {start,stop,update,quietExterior:()=>{if(ctx)for(const v of [wind,rain,water,thunder]){v.gain.cancelScheduledValues(ctx.currentTime);v.gain.setTargetAtTime(0,ctx.currentTime,.12)}},updateVisitor:level=>{if(enabled&&ctx?.state==='running')visitorMusic?.update(level);else visitorMusic?.stop()},updateHome:source=>{if(enabled&&ctx?.state==='running')homeMusic?.update(source);else homeMusic?.stop()},fishingCue,legendCue,reporterCue,pressCue,silencePress,get enabled(){return enabled},get audible(){return enabled&&ctx?.state==='running'}};
+ return {start,stop,update,quietExterior:()=>{if(ctx)for(const v of [wind,rain,water,thunder]){v.gain.cancelScheduledValues(ctx.currentTime);v.gain.setTargetAtTime(0,ctx.currentTime,.12)}},updateVisitor:level=>{if(enabled&&ctx?.state==='running')visitorMusic?.update(level);else visitorMusic?.stop()},updateHome:source=>{if(enabled&&ctx?.state==='running')homeMusic?.update(source);else homeMusic?.stop()},fishingCue,silenceFishing,legendCue,reporterCue,pressCue,silencePress,get enabled(){return enabled},get audible(){return enabled&&ctx?.state==='running'}};
 }
 
