@@ -202,3 +202,15 @@
 
 
 
+
+/* V56: menu dismissal is a separate hit target, never a map gesture. */
+#dock-backdrop{position:absolute;inset:0;z-index:10;touch-action:manipulation;background:transparent}
+#dock-backdrop[hidden],#dock-panels[hidden]{display:none!important}
+#dock-panels{pointer-events:none}
+#dock-panels .dock-popover{pointer-events:auto;overscroll-behavior:contain}
+#terrain-toggle[aria-busy=true]{opacity:.65}
+@media(max-width:760px){.dock-popover{max-height:min(65dvh,calc(100dvh - 155px));overscroll-behavior:contain}}
+#world.dock-ready>header{z-index:11;pointer-events:none}
+#world.dock-ready>header .header-actions{pointer-events:auto}
+.mystery-wms{border-left:2px solid #d8c38a;background:#cfbe8410;padding:9px;border-radius:5px}
+.mystery-wms button{margin-top:5px;min-height:32px;padding:5px 9px;font-size:11px}

@@ -82,7 +82,7 @@ export function drawOperationObject(g,screen,scale,o,vw,vh){
  }else if(o.kind==='truck'){
   shadow(g,P,o,8,2.5,scale);for(const x of [-2.75,2.6])for(const y of [-1.00,1.00]){b(x,y,.08,.65,.36,.85,colors.rubber);b(x,y*1.09,.27,.31,.09,.30,colors.metal)}
   b(0,0,.94,7.9,2.35,o.inbound?.18:.25,colors.fork);if(o.inbound){b(-1.35,-1.18,1.12,5.1,.10,.34,'#b4c5b8');b(-1.35,1.18,1.12,5.1,.10,.34,'#b4c5b8');b(1.2,0,1.12,.12,2.40,1.4,'#688680')}else b(-1.30,0,1.12,5.15,2.48,2.60,'#d5d8c9');
-  if(!o.inbound)b(-1.25,0,2.25,5.05,2.51,.16,'#67938b');b(2.65,0,1.15,2.4,2.42,2.3,o.inbound?o.color:'#dca149');b(3.87,0,2.43,.055,2.15,.61,'#587a86');
+  if(!o.inbound)b(-1.25,0,2.25,5.05,2.51,.16,o.ghost?'#b6bdc4':'#67938b');b(2.65,0,1.15,2.4,2.42,2.3,o.ghost?'#dce0dc':o.inbound?o.color:'#dca149');b(3.87,0,2.43,.055,2.15,.61,'#587a86');
   for(const y of [-1.23,1.23])b(2.73,y,2.43,1.4,.06,.63,'#62828a');b(3.88,0,1.16,.12,2.4,.18,colors.fork);
   for(const y of [-.80,.80])b(3.94,y,1.45,.065,.35,.18,'#f9eabd')
  }
