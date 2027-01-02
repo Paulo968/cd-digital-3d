@@ -16,11 +16,14 @@ export function limousineModel(o){
   cream='#f9f6eb',chrome='#b9c6c9',glass='#47646e';
  // Reuse the existing details and sunroof, but replace wheel cubes and door strips.
  const rear=o.open||0,front=o.frontDoor||0;
- for(const p of limousineParts(t,o.roofOpen!==false,o.moving,0,0,o.hidePassenger||o.id==='show-limousine'&&t>=6.35).slice(8)){
+ for(const p of limousineParts(t,o.roofOpen!==false,o.moving,0,0,true).slice(8)){
   if(p.l===9.35&&p.z===.38)continue;
   // Remove the stationary left-side window where a hinged door is open.
   if(p.y<-.8&&p.z>=1.1&&p.z<1.5&&((rear>.02&&Math.abs(p.x+1.55)<.52)||(front>.02&&Math.abs(p.x-2.55)<.52)))continue;
   box(p.x,p.y,p.z+p.h/2+ride,p.l,p.w,p.h,p.color,{finish:p.color===cream||p.color==='#f0ebdb'?'paint':p.color===glass?'glass':p.color==='#aab6b3'?'chrome':undefined});
+ }
+ if(o.roofOpen!==false&&!o.hidePassenger&&!(o.id==='show-limousine'&&t>=6.35)){
+  for(const p of visitorPersonModel({kind:'visitor-performer',time:t,gesture:.7,dance:o.moving?.17:0})){if(p.center[2]<.90)continue;parts.push({...p,center:[p.center[0]-1.34,p.center[1],p.center[2]+.76+ride]})}
  }
  // Hollow cabin with segmented side panels; openings are not painted over the shell.
  box(0,0,.52+ride,9.35,2.05,.28,cream,{finish:'paint'});box(-3.96,0,.85+ride,1.42,2.05,.39,cream,{finish:'paint'});box(3.83,0,.85+ride,1.64,2.05,.39,cream,{finish:'paint'});
@@ -56,6 +59,9 @@ export function visitorPersonModel(o,wind=0){
   shirt=performer?'#ad416b':driver?'#3e4b58':o.color||'#829eaf',sleeve=performer?'#574d8b':shirt,denim=performer?'#375d83':'#3a4c60',flying=!!o.flying;
  const hip=[lean,0,.82],chest=[lean,0,1.19];
  const footZ=flying?.04:0;
+ // Join hip, jacket hem and trousers with an actual continuous pelvis.
+ oval(lean,0,.85,.34,performer?.43:.35,.29,denim);
+ oval(lean,0,.98,.35,performer?.46:.38,.25,shirt);
  for(const side of [-1,1]){
   const x=.18*swing*side+(flying?-.12*side:0),y=side*(performer?.18:.135),foot=[x+.07,y,.09+footZ],knee=[x*.55,y,.45+footZ/2];
   limb([hip[0],side*.115,hip[2]],knee,performer?.21:.18,denim);

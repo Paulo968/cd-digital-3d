@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {visitorFrame} from '../src/horizonte/visitor-camera.js';
+import {visitorPersonModel,limousineModel} from '../src/horizonte/visitor-model.js';
 import {visitorTriangles} from '../src/horizonte/visitor-pixel.js';
 import {visitorShowPose,showDuration} from '../src/horizonte/visitor-show.js';
 test('the city stays pixel-only even on devices with WebGL and old 3d links',()=>{
@@ -27,4 +28,9 @@ test('sculpted visitor renders finite shaded triangles, including the balloons',
   assert.ok(faces.length>1000);
   assert.ok(faces.every(f=>f.p.flat().every(Number.isFinite)&&f.rgb.every(Number.isFinite)));
  }
+});
+
+test('spectators have a solid pelvis and the roof passenger uses round sculpted geometry',()=>{
+ const p=visitorPersonModel({kind:'visitor-spectator',time:11});assert.ok(p.some(x=>x.kind==='oval'&&x.center[2]===.85&&x.size[2]>=.29));
+ const car=limousineModel({kind:'limousine',roofOpen:true,time:1});assert.ok(car.some(x=>x.kind==='oval'&&x.center[2]>2.4));
 });
