@@ -2,7 +2,7 @@ import {bridgeFaces,crossings,bridgeAt,oldBridge,deckHeight,traffic} from './bri
 import {makeFishingBuffer,bakeFishing} from './fishing-render.js';
 import {fishingPose} from './fishing.js';
 import {churchModel} from './church-model.js';
-import {limousineParts} from './limousine-art.js';
+import {createVisitorRenderer} from './visitor-render3d.js';
 // Optional WebGL renderer. Same metric map, same live simulation, loaded only on request.
 import * as T from 'three';
 import {atmosphereProfile} from './lighting.js';
@@ -165,7 +165,7 @@ export function createWorld3D(canvas){
  scene.add(ribbon(ordinary,roadMat,(x,y)=>meshHeight(x,y)+.65),ribbon(bridges,roadMat,(x,y)=>actorHeight(x,y)+.8),ribbon([{points:river,width:46,bridge:true}],waterMat,(x,y)=>riverSurface(x,y).level-originHeight));
  scene.add(campus(plot,'#d8d4c8'),campus(techPlot,'#b5c3c5'));const glass=material({vertexColors:true,side:T.DoubleSide,emissive:'#ffc866',emissiveIntensity:0});
  for(const l of mappedLandmarks)scene.add(church(l,glass));
- const chunks=new Map(),live=new T.Group();scene.add(live);
+ const chunks=new Map(),live=new T.Group();scene.add(live);const visitorRenderer=createVisitorRenderer(scene);
  const liveMat=material(),moving=new T.InstancedMesh(cube,liveMat,640);moving.count=0;moving.frustumCulled=false;moving.castShadow=true;live.add(moving);
  // Low resolution region uses only coarse mesh. Local tiles are built lazily.
  for(let y=DEM.y0;y<DEM.y0+(DEM.ny-1)*DEM.step;y+=TILE)for(let x=DEM.x0;x<DEM.x0+(DEM.nx-1)*DEM.step;x+=TILE){
@@ -176,9 +176,9 @@ export function createWorld3D(canvas){
  const trees=cellRange({x0:p.x,y0:p.y,x1:p.x+TILE,y1:p.y+TILE},CHUNK).flatMap(([x,y])=>(high?treeCandidates:regionalTrees)(x,y)).filter(t=>t.x>=p.x&&t.x<p.x+TILE&&t.y>=p.y&&t.y<p.y+TILE&&!landmarkExcludes(t.x,t.y)&&!city.at(t.x,t.y,1.8));p.buildings=buildingBatches(lots,trees);scene.add(p.buildings)}
  };
  let topology='',lastW=0,lastH=0,fishing=null;
- function draw({cam,w,h,day,hour,weather,actors,quality,refined=false,boat=null,bridgeTime=0}){
+ function draw({cam,w,h,day,hour,weather,actors,quality,refined=false,boat=null,bridgeTime=0,visitor=null}){
   const [cx,cy]=unproject(cam.u,cam.v),waterZ=boat?riverSurface(boat.x,boat.y).level-originHeight:0,
-    cz=boat&&Math.hypot(boat.x-cx,boat.y-cy)<15?waterZ:meshHeight(cx,cy),r=viewRect(cam,w,h,600),visible=cam.scale>.28;
+    cz=boat&&Math.hypot(boat.x-cx,boat.y-cy)<15?waterZ:visitor?meshHeight(visitor.x,visitor.y)+.65:meshHeight(cx,cy),r=viewRect(cam,w,h,600),visible=cam.scale>.28;
   if(boat&&!fishing){fishing=createFishingMesh();scene.add(fishing.boat)}
   if(fishing){
    fishing.boat.visible=!!boat;
@@ -207,11 +207,15 @@ export function createWorld3D(canvas){
     localActors.push({kind:m.walker?'human':'car',x,y,a,color:m.color});
    }
   }
-  moving.count=0;for(const a of localActors){if(moving.count>=640||a.x<r.x0||a.x>r.x1||a.y<r.y0||a.y>r.y1)continue;if(a.kind==='limousine'){const base=actorHeight(a.x,a.y),angle=a.a||0,cs=Math.cos(angle),sn=Math.sin(angle);for(const p of limousineParts(a.time||0,a.roofOpen!==false,a.moving,a.open||0,a.frontDoor||0,a.hidePassenger)){if(moving.count>=640)break;obj.position.set(a.x+p.x*cs-p.y*sn,base+p.z+p.h/2,-(a.y+p.x*sn+p.y*cs));obj.rotation.set(0,angle,0);obj.scale.set(p.l,p.h,p.w);obj.updateMatrix();moving.setMatrixAt(moving.count,obj.matrix);col.set(p.color);moving.setColorAt(moving.count++,col)}continue}const truck=a.kind==='truck',human=a.kind==='human',car=a.kind==='car',dog=a.kind==='dog',ball=a.kind==='ball',limo=a.kind==='limousine',z=actorHeight(a.x,a.y),h=human?1.7:truck?3.7:dog?.58:ball?.26:limo?1.65:1.5;obj.position.set(a.x,z+h/2+(a.z||0),-a.y);obj.rotation.set(0,a.a||0,0);obj.scale.set(truck?9:limo?9.35:car?4.2:human?.55:dog?1:ball?.26:2,h,truck?2.5:limo?2.05:car?1.8:human?.45:dog?.35:ball?.26:1);obj.updateMatrix();moving.setMatrixAt(moving.count,obj.matrix);col.set(a.color||'#dfb66c');moving.setColorAt(moving.count++,col)}
+  const special=a=>a.kind==='limousine'||['visitor-performer','visitor-driver','visitor-spectator'].includes(a.kind);
+  const nearby=a=>a.x>=r.x0&&a.x<=r.x1&&a.y>=r.y0&&a.y<=r.y1;
+  visitorRenderer.draw(localActors.filter(a=>special(a)&&nearby(a)),(x,y)=>Math.max(actorHeight(x,y),meshHeight(x,y)+.72),weather.wind||0);
+  moving.count=0;for(const a of localActors){if(moving.count>=640)break;if(!nearby(a)||special(a))continue;const truck=a.kind==='truck',human=a.kind==='human',car=a.kind==='car',dog=a.kind==='dog',ball=a.kind==='ball',limo=a.kind==='limousine',z=actorHeight(a.x,a.y),h=human?1.7:truck?3.7:dog?.58:ball?.26:limo?1.65:1.5;obj.position.set(a.x,z+h/2+(a.z||0),-a.y);obj.rotation.set(0,a.a||0,0);obj.scale.set(truck?9:limo?9.35:car?4.2:human?.55:dog?1:ball?.26:2,h,truck?2.5:limo?2.05:car?1.8:human?.45:dog?.35:ball?.26:1);obj.updateMatrix();moving.setMatrixAt(moving.count,obj.matrix);col.set(a.color||'#dfb66c');moving.setColorAt(moving.count++,col)}
   moving.instanceMatrix.needsUpdate=true;if(moving.instanceColor)moving.instanceColor.needsUpdate=true;renderer.render(scene,view);
   return {elevation:Math.round(elevationAt(cx,cy)),drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,tiles:[...chunks.values()].filter(p=>p.high?.visible||p.low.visible).length};
  }
  return {draw};
 }
 if(typeof window!=='undefined')window.Horizonte3D={createWorld3D};
+
 

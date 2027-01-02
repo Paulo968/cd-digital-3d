@@ -60,8 +60,10 @@ Usar referências fotográficas de cada local, respeitar a posição no mapa e c
 
 ## Evolução da limusine e do mundo aberto
 
-- [ ] Levar a cena completa da limusine ao 3D, com suspensão, rodas, pintura, reflexos, portas e teto solar.
-- [ ] Articular o visitante, o motorista e o público. Sincronizar os gestos com a dança, os celulares e as reações.
-- [ ] Simular o vento em cada balão, com tensão nas cordas e câmera seguindo o voo sobre as cidades.
+- [x] Cena completa da limusine em 3D (V60): carroceria com materiais, rodas circulares e raios animados, suspensão, portas rotativas e teto solar. Alternativa pixel preservada.
+- [x] Visitante, motorista e público articulados em 3D (V60), com a mesma coreografia e voz da cena pixel.
+- [x] Balões individuais com cordas conectadas à mão e oscilação pelo vento, câmera seguindo a subida (V60).
+- [ ] Conferência visual em celular físico e ajuste fino após feedback; não constitui simulação física de tensão das cordas.
 - [ ] Ampliar as rotinas individuais e os estabelecimentos com atividades por bairro e horário.
 - [ ] Integrar as quatro cenas restantes ao diário conforme forem publicadas. Testar descoberta, repetição e saída em cada entrega.
+
