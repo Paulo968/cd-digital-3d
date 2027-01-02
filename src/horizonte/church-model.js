@@ -9,7 +9,7 @@ export function churchModel(id) {
   const ceres = id === 'matriz-ceres';
   const angle = ceres ? .21 : 1.50;
   const a = Math.cos(angle), b = Math.sin(angle);
-  const point = ([u,v,z]) => [a*u-b*v+(ceres?1:-4), b*u+a*v+(ceres?0:2), z];
+  const point = ([u,v,z]) => [a*u-b*v+(ceres?1:-5.6), b*u+a*v+(ceres?0:2), z];
   const faces = [];
   const side = ceres ? 1 : -1;
   function face(color, points, lit=false) {
@@ -66,11 +66,20 @@ export function churchModel(id) {
     }
   }
   // Low plinth with stone joints, entrance steps and planted islands.
-  const width=ceres?39:22,depth=ceres?37:35;
-  block(0,0,-.55,width,depth,.6,'#928671','#928671','#d6c6ac');
+  // The east street cuts diagonally behind the church in Ceres.
+  const left=ceres?-19.5:-11,right=ceres?18:11,near=ceres?-18.5:-17.5;
+  const rear=u=>ceres?Math.min(17,5+(18-u)*2.4):17.5;
+  const outline=[[left,near],[right,near],[right,rear(right)]];
+  if(ceres)outline.push([13,17]);
+  outline.push([left,rear(left)]);
+  for(let i=0;i<outline.length;i++){
+    const p=outline[i],q=outline[(i+1)%outline.length];
+    face(i?'#928671':'#ad987c',[[...p,-.55],[...q,-.55],[...q,.05],[...p,.05]]);
+  }
+  face('#d6c6ac',outline.map(p=>[...p,.05]));
   const foundation=faces.at(-1).points;
-  for(let i=-width/2+2;i<width/2;i+=2)
-    face('#b9ad97',[[i,-depth/2,.06],[i+.08,-depth/2,.06],[i+.08,depth/2,.06],[i,depth/2,.06]]);
+  for(let i=left+2;i<right;i+=2)
+    face('#b9ad97',[[i,near,.06],[i+.08,near,.06],[i+.08,rear(i+.08),.06],[i,rear(i),.06]]);
   if(ceres) {
     const white='#f4f6ef',cool='#cedee1',edge='#9eafb4',glass='#283840';
     // Stepped white nave, high screened clerestory and a lower east wing.

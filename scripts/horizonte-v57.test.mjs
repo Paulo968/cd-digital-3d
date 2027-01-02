@@ -6,14 +6,16 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {churchModel} from '../src/horizonte/church-model.js';
-import {mappedLandmarks} from '../src/horizonte/landmark-art.js';
+import {roadDistance} from '../src/horizonte/geography.js';
+import {mappedLandmarks,landmarkCenter} from '../src/horizonte/landmark-art.js';
 
 test('V57 church geometry fits the sprite, has night glass and distinct silhouettes',()=>{
  const heights={};
- for(const {id} of mappedLandmarks){
+ for(const l of mappedLandmarks){
+  const {id}=l,[x0,y0]=landmarkCenter(l);
   const model=churchModel(id);
   assert.equal(churchModel(id),model);
-  assert.equal(model.foundation.length,4);
+  for(const [u,v] of model.foundation)assert.ok(roadDistance(x0+u,y0+v)>1,id+' pavement clearance');
   assert.ok(model.faces.some(f=>f.lit));
   heights[id]=0;
   for(const f of model.faces){
@@ -84,5 +86,38 @@ test('V57 phone menus fit in portrait and landscape and close without reaching t
   const result=spawnSync(chrome,['--headless','--disable-gpu','--no-first-run','--user-data-dir='+dir+'/profile','--dump-dom',pathToFileURL(file).href],{encoding:'utf8',timeout:20000,maxBuffer:2000000});
   assert.equal(result.status,0,result.stderr?.slice(-350));
   assert.equal(result.stdout.match(/<output>(.*?)<\/output>/)?.[1],'ok|'.repeat(6));
+ }finally{rmSync(dir,{recursive:true,force:true,maxRetries:3})}
+});
+
+test('V57 render both churches on the terrain, check actual WebGL frames',async t=>{
+ const chrome=['google-chrome','chromium','chromium-browser'].find(bin=>spawnSync(bin,['--version']).status===0);
+ if(!chrome)return t.skip('Chrome unavailable');
+ const {buildSync}=await import('esbuild');
+ const dir=mkdtempSync(join(tmpdir(),'hz-church-'));
+ try{
+  const file=join(dir,'terrain.html');
+  buildSync({entryPoints:['src/horizonte/world-3d.js'],bundle:true,minify:true,outfile:join(dir,'terrain.js')});
+  const centres=mappedLandmarks.map(landmarkCenter);
+  const render=locations=>{
+   const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl2',{antialias:false});
+   if(!gl)return 'unavailable';
+   const world=window.Horizonte3D.createWorld3D(canvas);
+   const w=256,h=360,pixels=new Uint8Array(w*h*4);
+   for(const [x,y] of locations){
+    const cam={u:(x+y)*Math.SQRT1_2,v:(x-y)*Math.SQRT1_2*.5-5,scale:4};
+    for(const day of [1,0]){
+     const frame=world.draw({w,h,cam,day,hour:day?12:0,weather:{rain:0,cloud:0},actors:[],quality:'economy'});
+     gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+     if(!frame.triangles||gl.getError()!==gl.NO_ERROR||new Set(new Uint32Array(pixels.buffer)).size<16)throw Error('Empty or invalid frame');
+    }
+   }
+   return 'ok';
+  };
+  writeFileSync(file,'<!doctype html><output></output><script src="terrain.js"></script><script>try{document.querySelector("output").textContent=('+render.toString()+')('+JSON.stringify(centres)+')}catch(e){document.querySelector("output").textContent=e.message}</script>');
+  const result=spawnSync(chrome,['--headless','--use-angle=swiftshader','--no-first-run','--user-data-dir='+dir+'/profile','--dump-dom',pathToFileURL(file).href],{encoding:'utf8',timeout:45000});
+  assert.equal(result.status,0,result.stderr?.slice(-400));
+  const status=result.stdout.match(/<output>(.*?)<\/output>/)?.[1];
+  if(status==='unavailable')return t.skip('WebGL2 unavailable');
+  assert.equal(status,'ok');
  }finally{rmSync(dir,{recursive:true,force:true,maxRetries:3})}
 });

@@ -4,7 +4,7 @@ import {mappedLandmarks} from './dem-data.js';
 export {mappedLandmarks};
 export const landmarkCenter=l=>l.points.reduce((p,[x,y])=>[p[0]+x/l.points.length,p[1]+y/l.points.length],[0,0]);
 export const landmarkBounds=(l,p=0)=>({x0:Math.min(...l.points.map(q=>q[0]))-p,y0:Math.min(...l.points.map(q=>q[1]))-p,x1:Math.max(...l.points.map(q=>q[0]))+p,y1:Math.max(...l.points.map(q=>q[1]))+p});
-export const landmarkExcludes=(x,y)=>mappedLandmarks.some(l=>{const b=landmarkBounds(l,6);return x>=b.x0&&x<=b.x1&&y>=b.y0&&y<=b.y1});
+export const landmarkExcludes=(x,y)=>mappedLandmarks.some(l=>{const b=landmarkBounds(l,12);return x>=b.x0&&x<=b.x1&&y>=b.y0&&y<=b.y1});
 export const visibleLandmarks=r=>mappedLandmarks.filter(l=>{const b=landmarkBounds(l,35);return b.x0<=r.x1&&b.x1>=r.x0&&b.y0<=r.y1&&b.y1>=r.y0});
 
 export function paintLandmarkGround(g,l){
