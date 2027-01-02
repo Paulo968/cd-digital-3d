@@ -87,3 +87,11 @@ Usar referências fotográficas de cada local, respeitar a posição no mapa e c
 - [ ] Conferir volume, fluidez e enquadramento em celular físico.
 
 - [x] V65: vegetação arredondada mais baixa à frente, rosto visível, feixe mais luminoso, subida mais longa e relógio coerente com o crepúsculo da cena.
+
+
+## V66 · Áudio da Estação 07
+
+- [x] Faixa MP3 nativa com as duas vozes existentes, normalização independente (visitante ligeiramente mais alto), murmúrios não verbais, câmeras, nave, feixe e partida.
+- [x] A cena segue o relógio da faixa; a reprodução é solicitada diretamente ao entrar ou rever. Se o navegador bloquear o som, a abertura aguarda um toque em vez de prosseguir silenciosamente.
+- [x] Saída e replay cancelam a faixa anterior. O motor antigo não duplica as falas ou efeitos da cena.
+- [ ] Verificar volume no alto-falante do celular físico.

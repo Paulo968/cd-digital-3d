@@ -40,8 +40,9 @@ test('FX trigger once, original speech order and one WMS incident per play are p
 });
 test('world uses explicit return, camera, one-shot sound, and local mesh renderer',()=>{
  const src=readFileSync(new URL('../src/horizonte/world.js',import.meta.url),'utf8'),html=readFileSync(new URL('../public/horizonte/index.html',import.meta.url),'utf8'),audio=readFileSync(new URL('../src/horizonte/ambience.js',import.meta.url),'utf8');
- assert.match(src,/aimPress\(/);assert.match(src,/ambience\.pressFx\(cue\.id/);assert.match(html,/id="press-back"/);
+ assert.match(src,/aimPress\(/);assert.match(src,/syncStationMediaAge\(pressScene,pressMedia,pressDuration\)/);assert.match(src,/pressMedia\.start\(\)/);assert.match(html,/id="press-back"/);
  assert.match(audio,/function pressFx/);assert.match(audio,/ufoBus=null/);assert.doesNotMatch(html,/id="terrain-toggle"/);
 });
 
 test('organic foreground leaves stay below the visitor face and do not obscure dialogue',()=>{const leaves=bushParts(3,8,true);assert.ok(leaves.every(p=>p.kind==='oval'&&p.center[2]+p.size[2]/2<.8));assert.ok(saucerPose(speechAt).alienZ>.25);assert.ok(boardedAt-liftAt>4)});
+
