@@ -43,7 +43,7 @@ export function violinRig(t,hips=-23){
 // individually shaded, and rendered in pixel clusters rather than voxels.
 export function drawFamilyPerson(g,p,o,t,player=false){
  const [sx,sy]=p(o.x,o.y,o.z||0),k=o.size,seated=o.seated,walk=o.walk||0,embrace=o.embrace||0,phase=sauloPhase(t);
- g.save();g.translate(Math.round(sx),Math.round(sy));g.scale((player&&['prepare','recital','finish'].includes(phase))||(o.mirror&&embrace>.05)?-k:k,k);
+ g.save();g.translate(Math.round(sx),Math.round(sy));g.scale((player&&['prepare','recital','finish'].includes(phase))||(o.mirror&&(embrace>.05||o.action==='play'))||o.lookLeft?-k:k,k);
  const f=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
  const poly=(pts,c)=>{g.fillStyle=c;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(Math.round(x),Math.round(y)):g.moveTo(Math.round(x),Math.round(y)));g.closePath();g.fill()};
  const limb=(a,b,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='square';g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()};
@@ -137,6 +137,22 @@ export function drawFamilyPerson(g,p,o,t,player=false){
   }else{
    arm([-11,hips-20],[-16-5*embrace,hips-10],[-12-7*embrace,hips-4+1*embrace]);arm([11,hips-20],[17+4*embrace,hips-10],[12+8*embrace,hips-4+1*embrace]);
   }
+ }else if(o.action==='cook'){
+  // Apron and a spoon aligned with the pot on the stove.
+  poly([[-6,hips-21],[5,hips-21],[8,hips-4],[-8,hips-4]],'#e5c89f');
+  f(-5,hips-18,10,3,'#f3ddbd');f(-4,hips-10,8,4,'#bd9672');
+  const [px,py]=p(8.44,.97,1.34),tx=(px-sx)/k,ty=(py-sy)/k,sw=Math.sin(t*5)*2.3;
+  const hand=[tx-5,ty-6+sw];
+  arm([-10,hips-20],[-5,hips-10],[6,hips-8]);
+  arm([10,hips-20],[18,hips-21],hand);
+  limb(hand,[tx+sw,ty+2],'#775036',2);f(hand[0]-2,hand[1]-2,4,4,o.light);
+ }else if(o.action==='play'){
+  const reach=2+Math.sin(t*4+o.x)*3;
+  arm([-10,hips-20],[-13,hips-10],[-13-reach,hips-7]);
+  arm([10,hips-20],[14,hips-12],[14+reach,hips-13]);
+ }else if(o.action==='join'){
+  arm([-10,hips-20],[-14,hips-11],[-18,hips-5]);
+  arm([10,hips-20],[15,hips-11],[20,hips-5]);
  }else if(seated){arm([-10,hips-20],[-13,hips-10],[-10,hips]);arm([10,hips-20],[11,hips-9],[4,hips+1])}
  else if(embrace>.05){arm([-10,hips-20],[-6,hips-12],[7+8*embrace,hips-14]);arm([10,hips-20],[15,hips-16],[16+4*embrace,hips-18])}
  else{arm([-10,hips-20],[-11-walk,hips-10],[-11-walk,hips-5]);arm([10,hips-20],[11+walk,hips-9],[11+walk,hips-5])}
@@ -147,4 +163,43 @@ export function drawSauloFamily(g,p,t){
  const main={...saulo,x:4.77,y:2.47,z:0,embrace:smooth((t-sauloTiming.embrace)/.6)};
  const actors=[{...main,player:true},...family.map((_,i)=>familyPose(i,t))].sort((a,b)=>a.x+a.y-b.x-b.y);
  for(const o of actors)drawFamilyPerson(g,p,o,t,!!o.player);
+}
+
+// Separate, repeating day routine. No recital media or city clock required.
+// The wife cooks and walks around the furniture to the children on the rug.
+export const dayCycle=32;
+const dayRoute=[[8.28,1.99],[7.8,2.2],[6.75,3.4],[6.8,5.35],[6.75,7.45],[4.8,7.85]];
+function routeAt(q){
+ const u=clamp(q)*(dayRoute.length-1),i=Math.min(dayRoute.length-2,Math.floor(u)),f=u-i;
+ const a=dayRoute[i],b=dayRoute[i+1];return [mix(a[0],b[0],f),mix(a[1],b[1],f)];
+}
+export function sauloDayPose(time){
+ const t=((time%dayCycle)+dayCycle)%dayCycle;
+ const cooking=t<11,going=t>=11&&t<16,joining=t>=16&&t<26;
+ const [x,y]=routeAt(cooking?0:going?(t-11)/5:joining?1:1-(t-26)/6);
+ const actor={...family[0],size:.97,x,y,z:0,seated:false,action:cooking?'cook':joining?'join':'walk',lookLeft:joining&&Math.sin(t*.9)<0,walk:going||(!cooking&&!joining)?Math.sin(t*12)*2:0};
+ const a={...family[1],x:3.23+.22*Math.sin(t*1.7),y:8.25+.15*Math.cos(t*2.5),z:0,seated:false,action:'play',walk:Math.sin(t*4)*.55};
+ const b={...family[2],x:5.76+.22*Math.cos(t*1.7),y:8.4+.15*Math.sin(t*2.5),z:0,seated:false,action:'play',walk:Math.cos(t*4)*.55};
+ // The ball passes from one child to the other, with a small bounce.
+ const q=(Math.sin(t*2.1-Math.PI/2)+1)/2;
+ const ball={x:mix(a.x+.37,b.x-.37,q),y:mix(a.y,b.y,q)-.03,z:.15+Math.sin(q*Math.PI)*.13};
+ return {t,phase:cooking?'cook':going?'walk':joining?'play':'return',actors:[actor,a,b],ball};
+}
+export function sauloDayStatus(time){
+ const phase=sauloDayPose(time).phase;
+ return {cook:'Preparando o almoço · crianças brincando',walk:'Ela vai brincar com os filhos',play:'Brincadeira em família',return:'De volta à cozinha'}[phase];
+}
+export function drawSauloDay(g,p,time){
+ const {actors,ball,t}=sauloDayPose(time);
+ const [x,y]=p(ball.x,ball.y,ball.z),[sx,sy]=p(ball.x,ball.y,0);
+ g.fillStyle='#523d3655';g.beginPath();g.ellipse(sx,sy,4,2,0,0,Math.PI*2);g.fill();
+ g.fillStyle='#ae573c';g.beginPath();g.ellipse(x,y,5,5,0,0,Math.PI*2);g.fill();
+ g.fillStyle='#edac65';g.fillRect(x-3,y-3,4,2);g.fillStyle='#c56b42';g.fillRect(x-3,y+1,7,2);
+ for(const o of actors.sort((a,b)=>a.x+a.y-b.x-b.y))drawFamilyPerson(g,p,o,t);
+}
+
+export function sauloDayCamera(time,mobile=false){
+ const t=((time%dayCycle)+dayCycle)%dayCycle;
+ const q=smooth((t-12)/4)*(1-smooth((t-25)/6));
+ return {zoom:mix(mobile?1.18:1.05,mobile?1.46:1.27,q),x:mix(365,303,q),y:mix(235,252,q)};
 }

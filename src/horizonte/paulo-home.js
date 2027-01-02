@@ -1,5 +1,5 @@
 import {createStationMedia} from './station-media.js';
-import {drawSauloFamily,sauloCamera,sauloPhase,sauloTiming} from './saulo-art.js';
+import {drawSauloFamily,sauloCamera,sauloPhase,sauloTiming,drawSauloDay,sauloDayPose,sauloDayStatus,sauloDayCamera} from './saulo-art.js';
 export const sauloAudioSource='./saulo-violin-v67.mp3';
 export function createSauloMedia(audio=document.createElement('audio')){return createStationMedia(audio,{id:'saulo-audio',src:sauloAudioSource});}
 // Original cutaway residence, rendered only while the home dialog is open.
@@ -13,7 +13,7 @@ export function drawPauloHome(canvas,lit=true,time=0,mobile=false){
  const wood=['#bb8254','#8f5238','#68432f'],brown=['#986042','#6b4033','#50362e'],cream=['#e4bd90','#b9885e','#a57854'],teal=['#538d81','#36655f','#294e49'],metal=['#c4c6c4','#8b9293','#60696e'],dark=['#444b4d','#252d33','#1b2428'];
  const plant=(x,y,z=0)=>{box(x,y,.42,.42,z,.3,['#bb7649','#965033','#673b2e']);for(const [dx,dy,h] of [[0,0,.65],[.23,.03,.45],[-.12,.19,.38],[.09,.25,.52]])box(x+dx,y+dy,.25,.25,z+.25,h,['#6b9a50','#39713f','#275438'])};
  const rug=(x,y,w,d,c)=>{top(x,y,w,d,.014,'#8f5138');top(x+.1,y+.1,w-.2,d-.2,.018,'#dbab71');top(x+.23,y+.23,w-.46,d-.46,.02,c);for(let xx=x+.45;xx<x+w-.36;xx+=.5)for(let yy=y+.45;yy<y+d-.36;yy+=.5){if((Math.round((xx+yy)*2)%2)===0)top(xx,yy,.18,.18,.026,'#c17e53')}};
- g.fillStyle='#20282d';g.fillRect(0,0,W,H);const cam=lit?{zoom:mobile?.86:1,x:365,y:235}:sauloCamera(time,mobile);g.translate(W/2,H/2);g.scale(cam.zoom,cam.zoom);g.translate(-cam.x,-cam.y);
+ g.fillStyle='#20282d';g.fillRect(0,0,W,H);const cam=lit?sauloDayCamera(time,mobile):sauloCamera(time,mobile);g.translate(W/2,H/2);g.scale(cam.zoom,cam.zoom);g.translate(-cam.x,-cam.y);
  box(0,0,12,10,-.32,.32,wood);
  for(let y=0;y<10;y+=.38){top(0,y,12,.36,.003,Math.floor(y*7)%3===0?'#bd8a5b':Math.floor(y*7)%3===1?'#b17b4e':'#c79464');for(let x=(Math.floor(y*3)%2)*1.1;x<12;x+=2.2)line([[x,y,.008],[x,y+.36,.008]],'#80513477')}
  // Kitchen tiles.
@@ -33,6 +33,26 @@ export function drawPauloHome(canvas,lit=true,time=0,mobile=false){
  box(5.9,.18,1.05,1.05,0,2.38,metal);line([[5.9,1.24,1.46],[6.95,1.24,1.46]],'#4b555b',2);line([[6.73,1.25,1.58],[6.73,1.25,2.07]],'#e0e7e5',2);
  for(let x=7.1;x<11.5;x+=1.1){box(x,.16,1.04,.95,0,.94,wood);box(x-.025,.12,1.1,1.06,.94,.08,cream);line([[x+.12,1.12,.72],[x+.42,1.12,.72]],'#e6b87f',2)}
  box(8.2,.12,1.05,1.08,0,1.03,metal);top(8.28,.22,.84,.84,1.04,'#343739');for(const x of [8.35,8.77])for(const y of [.28,.71])top(x,y,.25,.25,1.05,'#777d7b');
+ if(lit){
+  const [px,py]=p(8.44,.97,1.15),[tx,ty]=p(8.44,.97,1.34);
+  // Stainless saucepan, two handles and food visible inside.
+  g.fillStyle='#484f51';g.fillRect(px-7,ty,14,py-ty+2);
+  g.fillStyle='#3c4549';g.beginPath();g.ellipse(px,py+1,7,3,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#99a3a0';g.fillRect(px-5,ty+1,3,py-ty);
+  g.fillStyle='#b7c3be';g.beginPath();g.ellipse(tx,ty,8,4,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#9d6036';g.beginPath();g.ellipse(tx,ty,6,2.6,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#e4b95c';g.fillRect(tx-3,ty-1,2,2);g.fillStyle='#79a455';g.fillRect(tx+1,ty-1,2,2);
+  g.fillStyle='#374246';g.fillRect(tx-11,ty-1,4,2);g.fillRect(tx+7,ty-1,5,2);
+  const cooking=sauloDayPose(time).phase==='cook';
+  if(!cooking){g.fillStyle='#9ca7a4';g.beginPath();g.ellipse(tx,ty-1,8,4,0,0,Math.PI*2);g.fill();g.fillStyle='#4b5454';g.fillRect(tx-2,ty-5,4,3)}
+  if(cooking)for(let i=0;i<4;i++){
+   const a=(time*.65+i*.25)%1;g.strokeStyle='rgba(245,243,226,'+(1-a)*.5+')';g.lineWidth=1.4;
+   const xx=tx-3+i*2+Math.sin(time*2+i)*1.7,yy=ty-3-a*19;
+   g.beginPath();g.moveTo(xx,yy);g.lineTo(xx+2,yy-3);g.lineTo(xx+1,yy-6);g.stroke();
+  }
+  top(7.35,.39,.55,.46,1.025,'#af784d');
+  for(const [x,y,c] of [[7.43,.47,'#d26a42'],[7.65,.5,'#77a955'],[7.57,.68,'#df9c48']])box(x,y,.13,.13,1.03,.12,[c,c,'#80533a']);
+ }
  top(9.48,.29,.7,.58,1.025,'#5d777b');top(9.55,.36,.56,.43,1.03,'#a8c4bf');line([[9.8,.37,1.03],[9.8,.37,1.39],[9.8,.55,1.39]],'#94a29f',3);
  for(const x of [7.1,10.3]){box(x,.13,1.1,.57,1.85,.82,wood);line([[x+.55,.72,1.89],[x+.55,.72,2.62]],'#6c3f30',2)}
  plant(10.8,.48,1.02);
@@ -80,6 +100,7 @@ export function drawPauloHome(canvas,lit=true,time=0,mobile=false){
   for(let i=0;i<11;i++){const a=(time*.7+i*.23)%1,[x,y]=p(4.3+(i%7)*.16+.09*Math.sin(time+i),.88,.28+a*.96);g.fillStyle=a<.65?'#ffe1a1':'#d98245';g.fillRect(x,y,1.5,1.5)}
  }
  if(!lit){g.fillStyle='#13273f50';g.fillRect(-250,-200,1200,1000);glow(4.85,.86,.85);glow(2.2,7.4,1.9);glow(9.5,6.4,2.4);glow(8.7,.75,1.5)}
+ if(lit)drawSauloDay(g,p,time);
  if(!lit){
   drawSauloFamily(g,p,time);
   // The high backrest is in front of the seated characters from this camera.
@@ -133,15 +154,15 @@ export function mountPauloHome({getView,getNight,onEnter=()=>{}}){
  let override=null,frame=0,started=0,view='ipe',session=0;
  const night=()=>override??getNight();
  const paint=()=>{if(!dialog.open)return;const n=night(),camila=view==='camila-home';
-  const t=camila?(performance.now()-started)/1000:media.state==='ended'?sauloTiming.end:media.state==='playing'?Math.min(media.time,sauloTiming.end):0;
+  const t=camila||!n?(performance.now()-started)/1000:media.state==='ended'?sauloTiming.end:media.state==='playing'?Math.min(media.time,sauloTiming.end):0;
   (camila?drawCamilaHome:drawPauloHome)(canvas,!n,t,window.innerWidth<=600);toggle.textContent=n?'Modo dia':'Modo noite';toggle.setAttribute('aria-pressed',String(n));
   const phase=sauloPhase(t),labels={prepare:'Saulo prepara o violino…',recital:'Violino · Mais Perto, Meu Deus, de Ti',finish:'A última nota…',approach:'A família se aproxima de Saulo',embrace:'Um abraço em família',done:'Um abraço em família'};
-  const status=!n?'Rotina diurna':camila?(t<2.4?'Camila ligando o rádio…':'Rádio · Luzes de Rialma (original)'):media.state==='starting'?'Carregando o recital…':media.needsGesture?'Som não iniciado. Toque em Repetir cena.':labels[phase];
+  const status=!n?(camila?'Rotina diurna':sauloDayStatus(t)):camila?(t<2.4?'Camila ligando o rádio…':'Rádio · Luzes de Rialma (original)'):media.state==='starting'?'Carregando o recital…':media.needsGesture?'Som não iniciado. Toque em Repetir cena.':labels[phase];
   if(activity.textContent!==status)activity.textContent=status;
  };
  const loop=()=>{if(!dialog.open)return;paint();frame=setTimeout(loop,view==='camila-home'?100:50)};
  const restart=()=>{started=performance.now();session++;media.stop();if(view==='ipe'&&night())media.start();paint()};
- const enter=e=>{e?.stopPropagation();if(dialog.open)return;view=getView();override=null;title.textContent=view==='camila-home'?'Casa da Camila':'Casa do Saulo';sub.textContent=view==='camila-home'?'Rialma · sala de estar':'Ceres · sala, cozinha e jantar';dialog.dataset.home=view;canvas.setAttribute('aria-label',view==='camila-home'?'Sala de estar da Camila':'Interior da residência de Saulo, família reunida à lareira');onEnter(view);dialog.showModal();restart();loop()};
+ const enter=e=>{e?.stopPropagation();if(dialog.open)return;view=getView();override=null;title.textContent=view==='camila-home'?'Casa da Camila':'Casa do Saulo';sub.textContent=view==='camila-home'?'Rialma · sala de estar':'Ceres · sala, cozinha e jantar';dialog.dataset.home=view;canvas.setAttribute('aria-label',view==='camila-home'?'Sala de estar da Camila':'Interior da residência de Saulo, rotina familiar e recital à lareira');onEnter(view);dialog.showModal();restart();loop()};
  document.querySelector('#enter-home').onclick=enter;
  document.querySelector('#scene-enter').onclick=enter;
  document.querySelector('#leave-home').onclick=()=>dialog.close();
@@ -153,6 +174,6 @@ export function mountPauloHome({getView,getNight,onEnter=()=>{}}){
  dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});
  dialog.addEventListener('close',()=>{clearTimeout(frame);media.stop();override=null;backdropDown=false});
  toggle.onclick=()=>{override=!night();restart()};
- replay.onclick=()=>{if(view==='ipe'&&!night())override=true;restart()};
+ replay.onclick=restart;
  return {get open(){return dialog.open},get night(){return night()},get playing(){return night()&&(view==='camila-home'?performance.now()-started>=2400:media.state==='playing')},get session(){return session},get view(){return view},get media(){return media}};
 }

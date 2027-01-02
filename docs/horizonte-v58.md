@@ -108,3 +108,9 @@ Usar referências fotográficas de cada local, respeitar a posição no mapa e c
 - [x] Família sentada olhando para a lareira e Saulo, com vista de costas em três quartos e encosto do sofá em primeiro plano.
 - [x] Saulo de frente para a família; violino compacto apoiado sob o queixo, mão no braço do instrumento, arco com crina e vareta alinhadas à ponte durante todas as notas.
 - [x] Música, final do abraço, entrada e saída mantidos.
+
+## V69 · Rotina diurna de Saulo
+- [x] Casa habitada durante o dia: esposa preparando o almoço, panela, ingredientes, colher e vapor; filhos brincam de passar a bola sobre o tapete.
+- [x] Ciclo de 32 segundos com caminhada pela sala, mãe brincando com os filhos e retorno à cozinha, câmera acompanhando a família sem renderizar a cidade.
+- [x] Modo dia/repetir usam relógio de rotina independente; à noite o recital e o abraço mantêm o áudio sincronizado da V68.
+- [ ] Próxima etapa: Casa da Camila.
