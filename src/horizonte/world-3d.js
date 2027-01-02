@@ -1,3 +1,4 @@
+import {churchModel} from './church-model.js';
 import {limousineParts} from './limousine-art.js';
 // Optional WebGL renderer. Same metric map, same live simulation, loaded only on request.
 import * as T from 'three';
@@ -58,14 +59,28 @@ function buildingBatches(lots,trees){
  for(const t of trees){const h=t.size*.9,z=meshHeight(t.x,t.y),c=['#527b43','#759145','#71974f','#477d4d','#b884a2','#568765'][t.variant];trunks.push({x:t.x,y:t.y,z:z+h*.24,w:h*.09,d:h*.09,h:h*.48,color:'#765944'});leaves.push({x:t.x,y:t.y,z:z+h*.69,w:h*.44,d:h*.44,h:h*.44,color:c})}
  const g=new T.Group();if(walls.length)g.add(instance(walls,cube,matWall),instance(roofs,roof,matRoof));if(windows.length){const w=instance(windows,cube,matDark,false);w.name='detail';g.add(w)}if(leaves.length)g.add(instance(leaves,canopy,matTree),instance(trunks,cube,matTree));return g;
 }
-function church(l){
- const g=new T.Group(),[x,y]=landmarkCenter(l),base=meshHeight(x,y),shape=new T.Shape(l.points.map(([a,b])=>new T.Vector2(a-x,b-y)));
- // Actual plan extruded. Heights, roofs and tower interpretation are original, not surveyed.
- const ext=new T.ExtrudeGeometry(shape,{depth:7.6,bevelEnabled:false});ext.rotateX(-Math.PI/2);
- const m=new T.Mesh(ext,material({color:l.id==='matriz-ceres'?'#e6d6b7':'#f1e1ca'}));m.position.set(x,base-.2,-y);m.castShadow=m.receiveShadow=true;g.add(m);
- const sx=Math.max(...l.points.map(p=>p[0]))-Math.min(...l.points.map(p=>p[0])),sy=Math.max(...l.points.map(p=>p[1]))-Math.min(...l.points.map(p=>p[1]));
- const rm=new T.Mesh(roof,matRoof.clone());rm.material.color.set('#a15f49');rm.position.set(x,base+7.4,-y);rm.scale.set(sx*.75,7,sy*.7);rm.castShadow=true;g.add(rm);
- const tx=x-sx*.31,ty=y-sy*.11;box(g,tx,ty,base,5,5,12,'#e4d1af');const sp=new T.Mesh(new T.ConeGeometry(3.5,5,4),material({color:'#92624e'}));sp.position.set(tx,base+14.5,-ty);sp.rotation.y=Math.PI/4;g.add(sp);box(g,tx,ty,base+17,0.25,.25,2.5,'#735342');box(g,tx,ty,base+18.4,1.6,.25,.22,'#735342');
+// Flat, convex faces share a single vertex-colour mesh per material.
+// The plinth follows the high side of the local terrain to prevent clipping.
+function church(l,glass){
+ const g=new T.Group(),[x,y]=landmarkCenter(l),{faces,foundation}=churchModel(l.id);
+ const base=Math.max(...foundation.map(([u,v])=>meshHeight(x+u,y+v)),meshHeight(x,y));
+ g.position.set(x,base,-y);
+ for(const windows of [false,true]){
+  const P=[],C=[],c=new T.Color();
+  for(const {points,color,lit} of faces){
+   if(lit!==windows)continue;
+   c.set(color);
+   for(let i=1;i<points.length-1;i++){
+    for(const [u,v,z] of [points[0],points[i],points[i+1]]){
+     P.push(u,z<0?meshHeight(x+u,y+v)-base-.4:z,-v);
+     C.push(c.r,c.g,c.b);
+    }
+   }
+  }
+  const mesh=new T.Mesh(geometry(P,C),windows?glass:material({side:T.DoubleSide,vertexColors:true}));
+  mesh.castShadow=mesh.receiveShadow=!windows;
+  g.add(mesh);
+ }
  return g;
 }
 function campus(s,color){
@@ -81,7 +96,8 @@ export function createWorld3D(canvas){
  const allRoads=[...roads.map(r=>({...r,width:widthOf(r.kind)})),{points:access,width:10},{points:techAccess,width:10}];
  const ordinary=allRoads.filter(r=>!r.bridge),bridges=allRoads.filter(r=>r.bridge);
  scene.add(ribbon(ordinary,roadMat,(x,y)=>meshHeight(x,y)+.65),ribbon(bridges,roadMat,(x,y)=>actorHeight(x,y)+.8),ribbon([{points:river,width:46,bridge:true}],waterMat,(x,y)=>riverSurface(x,y).level-originHeight));
- scene.add(campus(plot,'#d8d4c8'),campus(techPlot,'#b5c3c5'));for(const l of mappedLandmarks)scene.add(church(l));
+ scene.add(campus(plot,'#d8d4c8'),campus(techPlot,'#b5c3c5'));const glass=material({vertexColors:true,side:T.DoubleSide,emissive:'#ffc866',emissiveIntensity:0});
+ for(const l of mappedLandmarks)scene.add(church(l,glass));
  const chunks=new Map(),live=new T.Group();scene.add(live);
  const liveMat=material(),moving=new T.InstancedMesh(cube,liveMat,640);moving.count=0;moving.frustumCulled=false;moving.castShadow=true;live.add(moving);
  // Low resolution region uses only coarse mesh. Local tiles are built lazily.
@@ -105,6 +121,7 @@ export function createWorld3D(canvas){
    if(!near&&p.high){scene.remove(p.high);p.high.geometry.dispose();p.high=null}
    if(!near&&p.buildings){scene.remove(p.buildings);p.buildings.traverse(o=>{if(o.isInstancedMesh)o.dispose()});p.buildings=null}
   }}
+  glass.emissiveIntensity=clamp((.4-day)*2.5,0,1);
   const ang=(hour-6)*Math.PI/12;sun.position.set(cx+Math.cos(ang)*600,Math.max(160,Math.sin(ang)*900)+cz,-cy-500);sun.target.position.set(cx,cz,-cy);sun.intensity=.12+day*1.75;ambient.intensity=.68+day*.76;ambient.color.set(day<.25?'#8ba7d5':'#d9e8ff');sun.color.set(day<.4?'#f2bd83':'#fff1d1');scene.background.set(day<.25?'#394e68':'#aabfab');scene.fog.color.copy(scene.background);roadMat.color.set(weather.rain>.3?'#40555e':'#606967');
   if(refined){const a=atmosphereProfile(hour,weather.cloud);sun.intensity=.08+a.day*1.7*(1-.7*weather.cloud);ambient.intensity=.45+a.day*.9+weather.cloud*.12;ambient.color.set('#849fda').lerp(new T.Color('#e5eeff'),a.day);sun.color.set(a.sunColor);scene.background.set('#293d60').lerp(new T.Color('#aabfab'),a.day).lerp(new T.Color('#daac8c'),a.twilight);scene.fog.color.copy(scene.background)}
   renderer.shadowMap.enabled=cam.scale>2.5&&quality!=='economy'&&day>.3;sun.shadow.camera.left=sun.shadow.camera.bottom=-160;sun.shadow.camera.right=sun.shadow.camera.top=160;sun.shadow.camera.near=5;sun.shadow.camera.far=2200;sun.shadow.camera.updateProjectionMatrix();

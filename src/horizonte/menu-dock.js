@@ -1,10 +1,24 @@
 // Move the existing controls, preserving their IDs and handlers. One submenu at a time.
 export function mountDock(){
- const root=document.querySelector('#world'),dock=document.createElement('div');dock.id='world-dock';dock.setAttribute('aria-label','Menu do Horizonte');
+ const root=document.querySelector('#world'),dock=document.createElement('div');dock.id='world-dock';dock.setAttribute('role','group');dock.setAttribute('aria-label','Menu do Horizonte');
  const panels=document.createElement('div');panels.id='dock-panels';
  const groups=[['locais','⌖','Locais',['nav','#home-tools']],['setores','▦','Setores',['#cd-tools','#tech-tools']],['operacao','▤','Gestão',['#operation','#tech-metrics']],['vida','♧','Vida',['#life-panel']],['ambiente','☀','Ambiente',['.environment']],['camera','⊕','Câmera',['.bottom']],['projeto','ⓘ','Projeto',['#panel']]];
  const backdrop=document.createElement('div');backdrop.id='dock-backdrop';backdrop.hidden=true;backdrop.setAttribute('aria-hidden','true');panels.hidden=true;let active=null;
- const set=id=>{active=id;backdrop.hidden=panels.hidden=!active;for(const p of panels.children)p.hidden=p.dataset.menu!==active;for(const b of dock.children)b.setAttribute('aria-expanded',String(b.dataset.menu===active));};
+ const set=id=>{
+   const previous=active;
+   active=id;
+   root.classList.toggle('dock-open',!!id);
+   backdrop.hidden=panels.hidden=!id;
+   for(const p of panels.children){
+     p.hidden=p.dataset.menu!==id;
+     if(!p.hidden&&previous!==id)p.scrollTop=0;
+   }
+   for(const b of dock.children)b.setAttribute('aria-expanded',String(b.dataset.menu===id));
+   document.querySelector('#info').setAttribute('aria-expanded',String(id==='projeto'));
+   if(!id&&previous&&panels.contains(document.activeElement)){
+     dock.querySelector('[data-menu="'+previous+'"]')?.focus({preventScroll:true});
+   }
+ };
  for(const [id,icon,name,selectors] of groups){
   const section=document.createElement('section');section.className='dock-popover';section.dataset.menu=id;section.hidden=true;section.id='dock-'+id;section.setAttribute('aria-label',name);
   const title=document.createElement('div');title.className='dock-heading';title.textContent=name;const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Fechar '+name);close.onclick=()=>set(null);title.append(close);section.append(title);
@@ -16,6 +30,7 @@ export function mountDock(){
  document.querySelector('nav').addEventListener('click',e=>{if(e.target.dataset.view&&!['ipe','camila-home'].includes(e.target.dataset.view)&&active==='locais')set(null)});
  document.querySelector('#tech-tools').addEventListener('click',e=>{if(e.target.dataset.view&&active==='setores')set(null)});
  document.querySelector('#cd-zone').addEventListener('change',()=>{if(active==='setores')set(null)});
+ document.querySelector('#info').setAttribute('aria-controls','dock-projeto');
  document.querySelector('#info').onclick=()=>{document.querySelector('#panel').hidden=false;set(active==='projeto'?null:'projeto');if(active)document.querySelector('#wave-panel').hidden=true};
  document.querySelector('#close').onclick=()=>{if(active==='projeto')set(null)};
  backdrop.addEventListener('click',e=>{e.stopPropagation();set(null)});
