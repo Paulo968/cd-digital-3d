@@ -3,6 +3,7 @@ import {local,styles,corners,indexLots} from './urban.js';
 import {lotRows} from './urban-data.js';
 import {architectureAtlas as A} from './architecture-atlas.js';
 import {hash,project} from './geography.js';
+import {districtStyle,streetPalettes} from './street-art.js';
 export const city=indexLots(lotRows);
 const yardColors=['#9aa96b','#a6b67b','#8da465','#aab67c','#b5b680'];
 const paving=['#cdc2a8','#c4bba3','#d8c8a5','#b7bcaa'];
@@ -10,13 +11,13 @@ const rect=(lot,x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(([x,y])=>loc
 function polygon(g,p,color){g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=color;g.fill()}
 export function paintLot(g,l,scale){
  const type=l.kind,style=styles[l.style],w=l.w/2,d=l.d/2,bw=style.w/2,bd=style.d/2,hy=-l.rear/2,front=hy-bd,back=hy+bd;
- const seed=hash(l.id,17,88);
- polygon(g,corners(l),type==='residencial'?yardColors[Math.floor(seed*yardColors.length)]:'#b9b6a4');
+ const seed=hash(l.id,17,88),district=districtStyle(l.x,l.y),traditional=district==='ceres',palette=streetPalettes[district],yards=traditional?yardColors:['#8da69a','#a7b69c','#94aa83','#a7b8a9','#b0baa6'];
+ polygon(g,corners(l),type==='residencial'?yards[Math.floor(seed*yards.length)]:traditional?'#c3b79e':'#aebdb8');
  if(scale>.25){g.strokeStyle='#727d5366';g.lineWidth=.22;g.stroke()}
  if(scale<.12)return; // subpixel details only; the building and lot remain identical.
- const gate=local(l,-bw*.45,-d);g.beginPath();g.moveTo(...gate);g.lineTo(l.roadX,l.roadY);g.strokeStyle='#c4bba3';g.lineWidth=1.35;g.stroke();
+ const gate=local(l,-bw*.45,-d);g.beginPath();g.moveTo(...gate);g.lineTo(l.roadX,l.roadY);g.strokeStyle=palette.walk;g.lineWidth=1.35;g.stroke();
  if(type==='residencial'){
-   polygon(g,rect(l,-bw*.65,-d,-bw*.26,front),paving[l.id%4]);
+   polygon(g,rect(l,-bw*.65,-d,-bw*.26,front),traditional?paving[l.id%4]:['#b3c4be','#c8d0c9','#9daead','#c0c8bf'][l.id%4]);
    if(l.id%3===0)polygon(g,rect(l,bw*.50,-d,w-.45,front+.65),'#b4b2a1');
    if(scale>.6){
       polygon(g,rect(l,-w+.35,back+.8,w-.35,d-.35),'#769354');
@@ -25,7 +26,7 @@ export function paintLot(g,l,scale){
       if(l.id%4===0){const p=rect(l,-w+.3,-d+.25,w-.3,-d+.48);polygon(g,p,'#69775b')}
    }
  }else{
-   polygon(g,rect(l,-w+.35,-d,w-.35,front+.3),'#c8c3b3');
+   polygon(g,rect(l,-w+.35,-d,w-.35,front+.3),traditional?'#d0c1a2':'#bdcac4');
    if(scale>.5&&type==='mercado'){for(let x=-w+1;x<w-1;x+=2.5)polygon(g,rect(l,x,-d+.5,x+.08,front+.05),'#ebe3cd')}
  }
 }
@@ -40,7 +41,7 @@ export function yardTree(l){if(l.kind!=='residencial'||l.rear<5||hash(l.id,22,14
  return{x,y,px,py,size:4.5+hash(l.id,31,14)*2.1,variant:l.id%6};
 }
 export function spriteRect(l,sx,sy,scale){
- const page=hash(l.id,17,93)>.53?1:0,[x0,y0,x1,y1]=A.pages[page][l.style][l.turn],f=scale/A.ppm;
+ const page=hash(l.id,17,93)>(districtStyle(l.x,l.y)==='ceres'?.73:.28)?1:0,[x0,y0,x1,y1]=A.pages[page][l.style][l.turn],f=scale/A.ppm;
  return {page,src:[l.turn*A.tile+x0,l.style*A.tile+y0,x1-x0,y1-y0],dst:[sx+(x0-A.pivot[0])*f,sy+(y0-A.pivot[1])*f,(x1-x0)*f,(y1-y0)*f]};
 }
 export function drawBuilding(g,image,rect){
@@ -73,4 +74,17 @@ const nodeMap=new Map();
 for(const r of roads){if(r.bridge||r.kind<1)continue;for(let i=1;i<r.points.length;i++){const a=r.points[i-1],b=r.points[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<.1)continue;for(const [p,q] of [[a,b],[b,a]]){const key=p.join(',');if(!nodeMap.has(key))nodeMap.set(key,{p,edges:new Map()});const n=nodeMap.get(key);n.edges.set(q.join(','),{q,r,len})}}}
 export const crosswalks=[];
 for(const {p,edges} of nodeMap.values()){const e=[...edges.values()];if(e.length<3||!e.some(v=>v.r.kind>=2)||riverDistance(...p,50)<halfRiver+10)continue;for(const v of e){if(v.r.kind<1||v.r.kind>3||v.len<14)continue;const [x,y]=p,dx=(v.q[0]-x)/v.len,dy=(v.q[1]-y)/v.len,w=widthOf(v.r.kind),off=9,center=[x+dx*off,y+dy*off];crosswalks.push({x:center[0],y:center[1],dx,dy,w})}}
-export function paintCrosswalk(g,c){for(let k=-c.w/2+.65;k<c.w/2-.45;k+=1.25){const p=[[ -1.6,k],[1.6,k],[1.6,k+.66],[-1.6,k+.66]].map(([u,v])=>[c.x+c.dx*u-c.dy*v,c.y+c.dy*u+c.dx*v]);polygon(g,p,'#e8e6d9')}}
+export function crosswalkGeometry(c){
+ const d=(u,v)=>[c.x+c.dx*u-c.dy*v,c.y+c.dy*u+c.dx*v],half=c.w/2,inner=half-.38;
+ const bar=(u0,v0,u1,v1)=>[d(u0,v0),d(u1,v0),d(u1,v1),d(u0,v1)];
+ const stripes=[],count=Math.max(5,Math.round((inner*2)/1.18)),step=inner*2/count;
+ for(let i=0;i<count;i++){const v=-inner+i*step;stripes.push(bar(-1.72,v+.14,1.72,v+step-.23))}
+ return {stripes,base:bar(-1.87,-inner,1.87,inner),stop:bar(2.45,-inner,2.66,inner),ramps:[bar(-1.58,-half-1.04,1.58,-half-.13),bar(-1.58,half+.13,1.58,half+1.04)]};
+}
+export function paintCrosswalk(g,c,scale=1,wet=false){
+ const q=crosswalkGeometry(c),pal=streetPalettes[districtStyle(c.x,c.y)];
+ polygon(g,q.base,wet?pal.wet:pal.asphalt);
+ for(let i=0;i<q.stripes.length;i++)polygon(g,q.stripes[i],i%3===0?'#f1e8d2':'#e1e3db');
+ if(scale>.85){polygon(g,q.stop,'#eeeae0');for(const ramp of q.ramps)polygon(g,ramp,pal.walk)}
+ if(scale>2){for(const sign of [-1,1]){const d=(u,v)=>[c.x+c.dx*u-c.dy*v,c.y+c.dy*u+c.dx*v],v=sign*(c.w/2+.58);for(let u=-1.3;u<1.35;u+=.39){polygon(g,[d(u,v-.1),d(u+.12,v-.1),d(u+.12,v+.1),d(u,v+.1)],'#dbb65e')}}}
+}

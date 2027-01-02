@@ -29,11 +29,11 @@ export function paintStreetLights(g,w,h,profile,lights,screen,scale,mask,wet=0){
  if(profile.streetGlow<.015||scale<.25)return;
  g.save();g.beginPath();g.rect(0,0,w,h);for(const p of masks(mask))tracePolygon(g,p);g.clip('evenodd');
  const candidates=profile.refined?lights.map(l=>({l,p:screen(l.x,l.y)})).filter(({p:[x,y]})=>x>=-50&&x<=w+50&&y>=-50&&y<=h+50).sort((a,b)=>Math.hypot(a.p[0]-w/2,a.p[1]-h/2)-Math.hypot(b.p[0]-w/2,b.p[1]-h/2)).slice(0,profile.lightBudget||110).map(v=>v.l):lights;
- for(const l of candidates){const [x,y]=screen(l.x,l.y),r=Math.min(45,Math.max(3,scale*(l.radius||6)));if(x<-r||x>w+r||y<-r||y>h+r)continue;
+ for(const l of candidates){const cool=l.tint==='cool',pool=cool?'196,230,255':'255,211,136',edge=cool?'180,220,255':'255,192,102',core=cool?'227,249,255':'255,241,193';const [x,y]=screen(l.x,l.y),r=Math.min(45,Math.max(3,scale*(l.radius||6)));if(x<-r||x>w+r||y<-r||y>h+r)continue;
   // Ground pool in the same 2:1 projection rather than a giant floating light.
-  g.save();g.translate(x,y);g.scale(1,.55);const floor=g.createRadialGradient(0,0,0,0,0,r);floor.addColorStop(0,'rgba(255,211,136,'+profile.streetGlow*.46+')');floor.addColorStop(1,'rgba(255,192,102,0)');g.fillStyle=floor;g.fillRect(-r,-r,r*2,r*2);g.restore();
-  if(wet>.08){g.save();g.translate(x,y);g.scale(1,.42);const rr=r*1.7,reflection=g.createRadialGradient(0,0,0,0,0,rr);reflection.addColorStop(0,'rgba(255,213,147,'+(profile.streetGlow*wet*.19)+')');reflection.addColorStop(1,'rgba(255,213,147,0)');g.fillStyle=reflection;g.fillRect(-rr,-rr,rr*2,rr*2);g.restore()}
-  const yy=y-(l.z||0)*scale*.866,small=Math.max(1.3,Math.min(5,scale*.7)),halo=g.createRadialGradient(x,yy,0,x,yy,small*2.6);halo.addColorStop(0,'rgba(255,241,193,'+profile.streetGlow+')');halo.addColorStop(1,'rgba(255,215,150,0)');g.fillStyle=halo;g.fillRect(x-small*2.6,yy-small*2.6,small*5.2,small*5.2);g.fillStyle='rgba(255,242,211,'+profile.night*.9+')';g.fillRect(Math.round(x)-small*.36,Math.round(yy)-small*.36,Math.max(1,small*.72),Math.max(1,small*.72))
+  g.save();g.translate(x,y);g.scale(1,.55);const floor=g.createRadialGradient(0,0,0,0,0,r);floor.addColorStop(0,'rgba('+pool+','+profile.streetGlow*.46+')');floor.addColorStop(1,'rgba('+edge+',0)');g.fillStyle=floor;g.fillRect(-r,-r,r*2,r*2);g.restore();
+  if(wet>.08){g.save();g.translate(x,y);g.scale(1,.42);const rr=r*1.7,reflection=g.createRadialGradient(0,0,0,0,0,rr);reflection.addColorStop(0,'rgba('+pool+','+(profile.streetGlow*wet*.19)+')');reflection.addColorStop(1,'rgba('+pool+',0)');g.fillStyle=reflection;g.fillRect(-rr,-rr,rr*2,rr*2);g.restore()}
+  const yy=y-(l.z||0)*scale*.866,small=Math.max(1.3,Math.min(5,scale*.7)),halo=g.createRadialGradient(x,yy,0,x,yy,small*2.6);halo.addColorStop(0,'rgba('+core+','+profile.streetGlow+')');halo.addColorStop(1,'rgba('+pool+',0)');g.fillStyle=halo;g.fillRect(x-small*2.6,yy-small*2.6,small*5.2,small*5.2);g.fillStyle='rgba('+core+','+profile.night*.9+')';g.fillRect(Math.round(x)-small*.36,Math.round(yy)-small*.36,Math.max(1,small*.72),Math.max(1,small*.72))
  }
  g.restore();
 }
@@ -79,3 +79,4 @@ export function windowLit(id,component,hour){
  const h=((hour%24)+24)%24,occupancy=h>=23||h<5?.29:h>=19||h<7?.72:.47;
  return n<occupancy;
 }
+

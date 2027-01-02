@@ -4,8 +4,8 @@ Uma etapa por vez. Não iniciar a próxima sem validação da anterior com Paulo
 |---|---|
 | 1. Iluminação atmosférica | Concluída · V40 publicada e aprovada por Paulo em 01/01/2027 |
 | 2. Vida e comportamento dos moradores | Concluída · V43 aprovada por Paulo; ajuste final V44 publicado e verificado |
-| 3. Identidade arquitetônica | Em andamento · V45: teatro e interiores |
-| 4. Segredos e easter eggs | Pendente |
+| 3. Identidade arquitetônica | Concluída tecnicamente · V47, validação visual de Paulo pendente |
+| 4. Segredos e easter eggs | Próxima etapa · após validação da V47 |
 | 5. Realismo operacional dos CDs | Pendente |
 ## Etapa 1 — iluminação
 - [x] Perfis contínuos de amanhecer, dia, poente, hora azul e noite; nuvens influenciam a luz.
@@ -66,3 +66,11 @@ A limusine é um veículo cenográfico com espera por tráfego próximo, não um
 - [x] Personagem original em pixel art, maior e detalhado, com arco vinculado às notas e reverência após o recital.
 - [x] Violino solo renderizado localmente com banco de amostras TimGM6mb (licença GPL-2), em MP3 leve; fonte e créditos em docs/horizonte-paganini-audio.md.
 - [ ] Validar o novo timbre no celular de Paulo.
+
+### V47 — fechamento arquitetônico
+- [x] Pavimentos, remendos, marcas de desgaste, sarjetas, grelhas e juntas de calçada em escala métrica e detalhe limitado por zoom.
+- [x] Faixas de pedestres com listras dimensionadas, linhas de aproximação e rampas ilustrativas.
+- [x] Ceres: postes clássicos e iluminação quente; Rialma: postes de LED e iluminação fria, posições verificadas junto às vias.
+- [x] Variedade regional de jardins, calçadas, cercas e variantes dos modelos; margens com pedras e vegetação.
+- [x] Preservação das vias reais, CDs e locais interativos; nenhum easter egg novo nesta etapa.
+- [ ] Validação de Paulo no celular antes de iniciar a etapa 4.

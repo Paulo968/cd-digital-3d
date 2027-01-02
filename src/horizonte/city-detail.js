@@ -1,6 +1,7 @@
 // Original small-scale landscaping, street furniture and stationary cars.
 // Everything is anchored to the same lot geometry; no visual tile substitutes the map.
 import {local,styles} from './urban.js';
+import {districtStyle} from './street-art.js';
 import {hash,project,roads,widthOf,roadDistance,riverDistance,halfRiver,cellRange,cellKey,inLot,distanceToSegment} from './geography.js';
 const pt=(l,x,y)=>local(l,x,y);
 const poly=(g,p,c)=>{g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=c;g.fill()};
@@ -16,7 +17,7 @@ export function lotPlan(l){
  const wall=(x0,y0,x1,y1,style)=>{const len=Math.hypot(x1-x0,y1-y0),n=Math.ceil(len/2.8);for(let i=0;i<n;i++){const a=pt(l,x0+(x1-x0)*i/n,y0+(y1-y0)*i/n),b=pt(l,x0+(x1-x0)*(i+1)/n,y0+(y1-y0)*(i+1)/n);const x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,[px,py]=project(x,y);fences.push({kind:'wall',x,y,px,py,a,b,style,post:i===0})}};
  const home=l.kind==='residencial';
  if(home){
-  const border=rng(1)>.48?'stucco':'rail';
+  const border=rng(1)>(districtStyle(l.x,l.y)==='ceres'?.25:.75)?'stucco':'rail';
   // Segment walls so draw ordering follows each physical footing rather than one giant polygon.
   if(rng(2)>.10){wall(-w+.25,-d+.18,-bw*.65-1,-d+.18,border);wall(-bw*.22+.9,-d+.18,w-.25,-d+.18,border)}
   if(rng(3)>.27){wall(-w+.25,-d+.18,-w+.25,d-.25,'stucco');wall(w-.25,-d+.18,w-.25,d-.25,'stucco');wall(-w+.25,d-.25,w-.25,d-.25,'stucco')}
@@ -95,10 +96,16 @@ function paintProp(g,screen,scale,o){
 }
 // Static indexed street lamps on arterial verges. Actual street geometry is retained.
 const lampGrid=new Map(),LAMP_CELL=128;
-for(const r of roads){if(r.kind<2||r.bridge)continue;for(let i=1;i<r.points.length;i++){const a=r.points[i-1],b=r.points[i],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<35)continue;for(let k=18;k<len-12;k+=29){const side=hash(r.id,i,7)>.5?1:-1,off=widthOf(r.kind)/2+1.2,x=a[0]+dx/len*k-dy/len*off*side,y=a[1]+dy/len*k+dx/len*off*side;
- if(roadDistance(x,y,25)<.4||riverDistance(x,y,50)<halfRiver+7||inLot(x,y,5))continue;const [px,py]=project(x,y),o={kind:'lamp',x,y,px,py,a:Math.atan2(dy,dx)-side*Math.PI/2};const key=cellKey(Math.floor(x/LAMP_CELL),Math.floor(y/LAMP_CELL));if(!lampGrid.has(key))lampGrid.set(key,[]);lampGrid.get(key).push(o)
-}}}
-export const lampsIn=r=>cellRange(r,LAMP_CELL).flatMap(([x,y])=>lampGrid.get(cellKey(x,y))||[]);
+for(const r of roads){if(r.kind<1||r.bridge)continue;let along=0,next=9+(r.id%5)*2,serial=0;const step=r.kind>=2?26:35;
+ for(let i=1;i<r.points.length;i++){const a=r.points[i-1],b=r.points[i],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<.01)continue;
+  while(next<along+len){const k=next-along;next+=step;serial++;if(k<1||k>len-1)continue;const side=(serial+r.id)%2?1:-1,off=widthOf(r.kind)/2+1.03,x=a[0]+dx/len*k-dy/len*off*side,y=a[1]+dy/len*k+dx/len*off*side;
+   if(roadDistance(x,y,25)<.55||riverDistance(x,y,50)<halfRiver+7||inLot(x,y,5))continue;
+   const gx=Math.floor(x/LAMP_CELL),gy=Math.floor(y/LAMP_CELL);
+   let near=false;for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++)if((lampGrid.get(cellKey(gx+ox,gy+oy))||[]).some(o=>Math.hypot(o.x-x,o.y-y)<12))near=true;if(near)continue;
+   const [px,py]=project(x,y),o={kind:'lamp',x,y,px,py,a:Math.atan2(dy,dx)-side*Math.PI/2};const key=cellKey(gx,gy);if(!lampGrid.has(key))lampGrid.set(key,[]);lampGrid.get(key).push(o);
+  }along+=len;
+ }}
+export const lampsIn=r=>cellRange(r,LAMP_CELL).flatMap(([x,y])=>lampGrid.get(cellKey(x,y))||[]).filter(o=>o.x>=r.x0&&o.x<=r.x1&&o.y>=r.y0&&o.y<=r.y1);
 
 // Rasterize stationary furniture once, then reuse the pixel sprites. Fence lengths
 // remain metric and are drawn directly because their depth anchors vary.
@@ -128,7 +135,7 @@ for(const p of civicSpaces){
  }
  const add=(kind,dx,dy,extra={})=>{const x=p.x+dx,y=p.y+dy,[px,py]=project(x,y);civicProps.push({kind,x,y,px,py,a:0,...extra})};
  for(const [x,y,a] of [[-5,-7,0],[5,7,Math.PI],[-5,7,0],[5,-7,Math.PI]])add('parkbench',x,y,{a});
- for(const [x,y] of [[-6,0],[6,0],[0,-10],[0,10]])add('lamp',x,y,{a:Math.PI/2});
+ for(const [x,y] of [[-6,0],[6,0],[0,-10],[0,10]])add('lamp',x,y,{a:Math.PI/2,civic:true});
  if(p.kind==='garden')add('fountain',0,0,{size:3.9});
  else for(const x of [-7.5,7.5])add('hoop',x,0,{a:x<0?0:Math.PI});
 }
@@ -154,3 +161,4 @@ export function paintCivic(g,p,scale){
   r(-2,-12.5,2,-6.7,'#d1c5a9');r(-2,6.7,2,12.5,'#d1c5a9')
  }
 }
+
