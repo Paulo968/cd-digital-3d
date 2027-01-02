@@ -153,7 +153,7 @@ function banks(g,w,h,horizon,water,past){
   for(let i=0;i<68;i++){
    const q=i/68,r=Math.min(w,h)*(.014+.064*q)*(.58+seed(i,side,32));
    const x=X((.345-q*.25)*seed(i,side,44)),y=horizon+(water-horizon)*q;
-   if(i%5===1&&(!past||i%20===1))house(g,x,y,r*1.18,i,past);
+   if(i%5===1&&i<40&&(!past||i%20===1))house(g,x+side*r,y,r*.93,i,past);
    else tree(g,x,y,r,i+(side>0?70:0));
   }
  }
@@ -284,13 +284,22 @@ export function createBridgePainter(makeCanvas){
    if(!nova){
     const [a,b]=proj(...(side<0?oldBridge.path[0]:oldBridge.path[1]),oldBridge.height);
     const end=side<0?0:w;
-    if(!past)polygon(g,'#996847',[[end,b-6],[a,b],[a,b+scale*9],[end,b+scale*14]]);
+    if(!past){
+     polygon(g,'#996847',[[end,b-6],[a,b],[a,b+scale*9],[end,b+scale*14]]);
+     polygon(g,'#626968',[[end,b-scale],[a,b-scale*.4],[a,b],[end,b]]);
+    }
     for(let i=0;i<8;i++){
      const r=Math.min(w,h)*(.023+.044*hash(i,37));
      tree(g,end-side*w*(.02+hash(i,side)*.084),past?water+h*.035:b+scale*5,r,27+i);
     }
    }
    const px=side<0?0:w,py=water+h*.04;
+   const shoreX=px-side*w*.108;
+   polygon(g,'#324d3d',[[px,py-h*.08],[shoreX,py],[px-side*w*.082,py+h*.22],[px,py+h*.33]]);
+   for(let j=0;j<14;j++){
+    const k=Math.min(w,h)*(.009+hash(j,72)*.023);
+    oval(g,j%2?'#50613d':'#948452',shoreX+side*w*(.024*j/14+.014*hash(j,62)),py+h*.219*j/14,k,k*.57);
+   }
    for(let i=0;i<8;i++)tree(g,px-side*hash(i,45)*w*.064,py+h*.2*hash(i,16),Math.min(w,h)*(.038+.05*hash(i,31)),34+i);
    g.restore();
   }

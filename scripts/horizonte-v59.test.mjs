@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {crossings,oldBridge,newBridge,bridgeAt,bridgeFaces,mapRise,traffic} from '../src/horizonte/bridge-model.js';
-import {moment,duration,linger,story} from '../src/horizonte/bridge-visit.js';
+import {moment,duration,linger,story,advanceVisit} from '../src/horizonte/bridge-visit.js';
 import {roads,riverDistance} from '../src/horizonte/geography.js';
 import {createBridgePainter} from '../src/horizonte/bridge-art.js';
 import {readFileSync} from 'node:fs';
@@ -70,4 +70,12 @@ test('V59 portrait and landscape projection has finite vertices in both eras',()
  }
  const html=readFileSync(new URL('../public/horizonte/index.html',import.meta.url),'utf8');
  for(const route of ['ponte-do-passado','pontes','pescaria','segredos'])assert.ok(html.includes("local==='"+route+"'"));
+});
+
+test('V59 clock keeps the visit at 30 seconds when drawing is throttled',()=>{
+ let time=0;
+ for(let i=1;i<=30;i++)time=advanceVisit(time,i*1000,(i+1)*1000,false);
+ assert.equal(time,duration);
+ assert.equal(advanceVisit(5,100,5500,true),5);
+ assert.equal(advanceVisit(5,0,15000,false),5);
 });

@@ -10,6 +10,11 @@ export const story=[
  [22,'Na outra margem da colônia, crescia o povoado que se tornaria Rialma.'],
  [27,'O rio continua aqui.']
 ];
+// Use elapsed foreground time even when the device skips a frame.
+// On pause, hide or return from another tab, the starting timestamp resets.
+export function advanceVisit(age,last,now,paused){
+ return paused||!last?age:age+Math.max(0,now-last)/1000;
+}
 export function moment(t){
  const past=t>=3.5&&t<26.5;
  return {past,night:t<3.5,line:story.filter(([s])=>s<=t).length-1,
@@ -43,7 +48,13 @@ export function mountBridgeVisit({discover,onReturn,showMap}){
    const local=synth.getVoices().find(v=>v.lang.replace('_','-').toLowerCase()==='pt-br'&&v.localService);
    if(local)u.voice=local;
    speech=u;
-   u.onerror=()=>{if(speech===u){speech=null;voiceOn=false;voice.textContent='Ativar voz';voice.setAttribute('aria-pressed','false')}};
+   u.onerror=e=>{
+    if(speech!==u)return;
+    speech=null;voiceOn=false;
+    if(['language-unavailable','voice-unavailable','synthesis-unavailable'].includes(e.error)){
+     canSpeak=false;voice.hidden=true;
+    }else{voice.textContent='Ativar voz';voice.setAttribute('aria-pressed','false')}
+   };
    u.onend=()=>{if(speech===u)speech=null};synth.speak(u);
   }catch{voiceOn=false;voice.hidden=true}
  }
@@ -75,7 +86,7 @@ export function mountBridgeVisit({discover,onReturn,showMap}){
   if(document.hidden){last=0;return}
   if(last&&now-last<48)return;
   if(paused&&last&&canvas.width>1){last=now;return}
-  if(!paused&&last)age+=Math.min(.17,(now-last)/1000);
+  age=advanceVisit(age,last,now,paused);
   last=now;
   if(playing&&age>=duration){completed=true;select('old')}
   const {past,line,fade,night:midnight}=moment(age);
@@ -101,8 +112,12 @@ export function mountBridgeVisit({discover,onReturn,showMap}){
  }
  for(const b of buttons)b.onclick=()=>select(b.dataset.crossing);
  nightButton.onclick=()=>{night=!night;sync()};
- voice.onclick=()=>{voiceOn=!voiceOn;silence();spoken=-1;sync()};
- $('bridge-pause').onclick=()=>{paused=!paused;silence();spoken=-1;sync()};
+ voice.onclick=()=>{
+  voiceOn=!voiceOn;silence();spoken=-1;sync();
+  // Start in the trusted tap so a browser that blocked autoplay can retry.
+  if(voiceOn&&!paused)narrate(moment(age).line);
+ };
+ $('bridge-pause').onclick=()=>{paused=!paused;last=0;silence();spoken=-1;sync()};
  $('bridge-skip').onclick=()=>select('old');
  $('bridge-close').onclick=()=>dialog.close();
  $('bridge-map').onclick=()=>dialog.close('map');
