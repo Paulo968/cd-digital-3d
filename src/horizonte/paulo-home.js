@@ -66,7 +66,7 @@ export function drawPauloHome(canvas,lit=true,time=0){
  poly([[4.2,.79,.2],[5.55,.79,.2],[5.55,.79,1.52],[4.2,.79,1.52]],'#211c1e');
  const fire=(o,h,c)=>poly([[4.25+o,.83,.24],[4.43+o,.83,.36+h],[4.64+o,.83,.18],[4.8+o,.83,.23]],c);
  if(!lit){fire(.05,.74+.12*Math.sin(time*8),'#f17a35');fire(.42,.9+.16*Math.sin(time*11),'#fda943');fire(.3,.46+.09*Math.cos(time*9),'#ffe184')}
- if(!lit){g.fillStyle='#13273f50';g.fillRect(-250,-200,1200,1000);glow(4.85,.86,.85);glow(2.2,7.4,1.9);glow(9.5,6.4,2.4)}
+ if(!lit){g.fillStyle='#13273f50';g.fillRect(-250,-200,1200,1000);glow(4.85,.86,.85);glow(2.2,7.4,1.9);glow(9.5,6.4,2.4);glow(8.7,.75,1.5)}
  function person(x,y,z,h,shirt,skin,hair,player=false){
   const k=h/1.7;box(x-.18*k,y-.15*k,.36*k,.3*k,z,.55*k,['#49525c','#303c45','#28323b']);
   box(x-.25*k,y-.17*k,.5*k,.34*k,z+.55*k,.64*k,[shirt,shirt,'#334448']);
