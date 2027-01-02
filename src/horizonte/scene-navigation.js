@@ -1,5 +1,5 @@
 // Local visits are transient: preserve the exact map position rather than loading the whole region.
-export const sceneViews=new Set(['mystery-station','mystery-river','river','aircraft','airport','ipe','camila-home','theatre']);
+export const sceneViews=new Set(['bridge-night','mystery-station','mystery-river','river','aircraft','airport','ipe','camila-home','theatre']);
 export const isSceneView=view=>sceneViews.has(view);
 export const isHomeView=view=>view==='ipe'||view==='camila-home';
 export const homeCity=view=>view==='camila-home'?'rialma':'ceres';

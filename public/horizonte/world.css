@@ -291,3 +291,39 @@
   #world.dock-ready #wave-content{flex:none;overflow:visible}
   #scene-exit,#visitor-controls,#press-controls,#fishing-controls,#mystery-controls,#tech-controls{bottom:var(--pop)}
 }
+
+/* V58 · One list for special visits. Keep the main dock at six shortcuts. */
+.visits-heading,#egg-list button{display:flex;align-items:center;gap:10px}
+.visits-heading{justify-content:space-between;color:#eee1bd;font-size:13px;margin:13px 2px}
+#visit-count,#egg-list small,#egg-list p{font-size:11px;font-weight:500;color:#b6cabb}
+#egg-list button{width:100%;border-radius:0;background:none;text-align:left;min-height:60px;padding:9px 3px;border:0;border-top:1px solid #ffffff1c;font-size:13px}
+#egg-list button.selected{color:#f4eee0}
+#egg-list button:hover,#egg-list button:focus-visible{background:#29433a}
+#egg-list small{display:block;margin-top:3px}
+#egg-list p{margin:8px 2px 2px}
+.egg-symbol{font-size:21px;width:31px;text-align:center}
+.visit-action{margin-left:auto;color:#f8d897;font-size:12px;white-space:nowrap}
+.visited .visit-action{color:#abd9b5}
+#dock-panels .roadmap{display:inline-block;padding:12px 0;color:#f5d799;font-weight:700}
+#world-dock button[data-menu=eggs] span:last-child{line-height:1.05;max-width:100%}
+@media(max-width:480px){
+ #world-dock button[data-menu=eggs]{gap:1px;white-space:normal}
+ #world-dock button[data-menu=eggs] .dock-icon{font-size:17px;line-height:17px}
+}
+#world #fishing-controls:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;width:max-content;max-width:calc(100% - 18px);padding:7px 9px}
+#fishing-controls div{flex:1 0 100%;text-align:center}
+#fishing-controls #fishing-status{min-width:0}
+#fishing-controls button,#fishing-controls [data-river-history]{margin:0;font-size:11px;min-height:40px;padding:5px 8px}
+@media(max-width:760px){
+ #world #fishing-controls{left:50%;transform:translateX(-50%);bottom:calc(87px + env(safe-area-inset-bottom))}
+ #fishing-controls [data-river-history]{font-size:0}
+ #fishing-controls [data-river-history]::after{content:"História";font-size:11px}
+}
+@media(max-height:570px){
+ #world #fishing-controls:not([hidden]){bottom:var(--pop);left:var(--edge-l);transform:none;max-width:31vw;width:170px}
+ #world #fishing-controls [data-river-history]{display:none}
+ #world #fishing-controls button{font-size:10px;padding:4px 5px}
+ #world #fishing-controls div{display:none}
+ #world #fishing-caption{top:var(--top);font-size:12px;padding:5px 9px}
+ #fishing-caption strong{display:none}
+}

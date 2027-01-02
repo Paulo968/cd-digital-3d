@@ -1,3 +1,5 @@
+import {makeFishingBuffer,bakeFishing} from './fishing-render.js';
+import {fishingPose} from './fishing.js';
 import {churchModel} from './church-model.js';
 import {limousineParts} from './limousine-art.js';
 // Optional WebGL renderer. Same metric map, same live simulation, loaded only on request.
@@ -21,9 +23,20 @@ const xyz=(x,y,h)=>[x,h,-y];
 function geometry(positions,colors=null,indices=null){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));if(colors)g.setAttribute('color',new T.Float32BufferAttribute(colors,3));if(indices)g.setIndex(indices);g.computeVertexNormals();g.computeBoundingSphere();return g;
 }
+// The 60 m terrain triangles can span both banks above the water.
+// Refine only the fishing tile and blend its bed back into the original grid.
+const fishingX=(river[33][0]+river[34][0])/2,fishingY=(river[33][1]+river[34][1])/2;
 function terrainMesh(x,y,step,mat){
+ const fishingTile=fishingX>=x&&fishingX<x+TILE&&fishingY>=y&&fishingY<y+TILE;
+ if(fishingTile)step=10;
  const n=TILE/step,P=[],C=[],I=[],c=new T.Color();
- for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const a=x+i*step,b=y+j*step,z=meshHeight(a,b),rgb=terrainColor(a,b);P.push(...xyz(a,b,z));c.setRGB(rgb[0]/255,rgb[1]/255,rgb[2]/255,T.SRGBColorSpace);C.push(c.r,c.g,c.b)}
+ for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const a=x+i*step,b=y+j*step,rgb=terrainColor(a,b);
+  let z=meshHeight(a,b);
+  if(fishingTile){
+   const weight=clamp((46-Math.hypot(a-fishingX,b-fishingY))/22,0,1);
+   if(weight>0)z+=weight*Math.min(0,terrainHeight(a,b)-z);
+  }
+  P.push(...xyz(a,b,z));c.setRGB(rgb[0]/255,rgb[1]/255,rgb[2]/255,T.SRGBColorSpace);C.push(c.r,c.g,c.b)}
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+1,d=a+n+1,e=d+1;I.push(a,b,d,b,e,d)}
  const mesh=new T.Mesh(geometry(P,C,I),mat);mesh.receiveShadow=true;return mesh;
 }
@@ -88,6 +101,25 @@ function campus(s,color){
  box(g,s.x,s.y,z+10,253,163,1.1,'#cbd4d6');for(const x of [-103,-58,-13,32,77])box(g,s.x+x,s.y,z+11.1,5,143,0.35,'#7697a1');
  for(let i=0;i<18;i++){const x=s.x-112+i*13.1;box(g,x,s.y-80.4,z,7,1.2,4.5,'#36454a');box(g,x,s.y-91,z,5,11,.18,'#d0c7aa')}return g;
 }
+// One dynamic mesh for the complete close-up. Reuse its attributes and
+// avoid allocating hundreds of Three objects whenever the dog moves.
+function createFishingMesh(){
+ const buffer=makeFishingBuffer(),geo=new T.BufferGeometry();
+ const position=new T.BufferAttribute(buffer.positions,3).setUsage(T.DynamicDrawUsage);
+ const color=new T.BufferAttribute(new Float32Array(buffer.rgb.length),3).setUsage(T.DynamicDrawUsage);
+ const linear=Float32Array.from({length:256},(_,i)=>new T.Color().setRGB(i/255,0,0,T.SRGBColorSpace).r);
+ geo.setAttribute('position',position);geo.setAttribute('color',color);
+ const boat=new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));
+ boat.frustumCulled=false;
+ return {boat,update(p,z,day){
+  bakeFishing(buffer,fishingPose(p.time),p.a);
+  for(let i=0;i<buffer.count*3;i++)color.array[i]=linear[buffer.rgb[i]];
+  position.needsUpdate=color.needsUpdate=true;
+  geo.setDrawRange(0,buffer.count);
+  boat.material.color.setRGB(.38+.62*day,.45+.55*day,.58+.42*day);
+  boat.position.set(p.x,z+.025,-p.y);
+ }};
+}
 export function createWorld3D(canvas){
  const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power',alpha:false});renderer.setPixelRatio(1);renderer.outputColorSpace=T.SRGBColorSpace;renderer.shadowMap.type=T.PCFSoftShadowMap;
  const scene=new T.Scene();scene.background=new T.Color('#afc2ad');scene.fog=new T.Fog('#aebfac',7000,25000);
@@ -108,9 +140,15 @@ export function createWorld3D(canvas){
  // Coarse and close tree populations share the existing seeded positions.
  const trees=cellRange({x0:p.x,y0:p.y,x1:p.x+TILE,y1:p.y+TILE},CHUNK).flatMap(([x,y])=>(high?treeCandidates:regionalTrees)(x,y)).filter(t=>t.x>=p.x&&t.x<p.x+TILE&&t.y>=p.y&&t.y<p.y+TILE&&!landmarkExcludes(t.x,t.y)&&!city.at(t.x,t.y,1.8));p.buildings=buildingBatches(lots,trees);scene.add(p.buildings)}
  };
- let topology='',lastW=0,lastH=0;
- function draw({cam,w,h,day,hour,weather,actors,quality,refined=false}){
-  const [cx,cy]=unproject(cam.u,cam.v),cz=meshHeight(cx,cy),r=viewRect(cam,w,h,600),visible=cam.scale>.28;
+ let topology='',lastW=0,lastH=0,fishing=null;
+ function draw({cam,w,h,day,hour,weather,actors,quality,refined=false,boat=null}){
+  const [cx,cy]=unproject(cam.u,cam.v),waterZ=boat?riverSurface(boat.x,boat.y).level-originHeight:0,
+    cz=boat&&Math.hypot(boat.x-cx,boat.y-cy)<15?waterZ:meshHeight(cx,cy),r=viewRect(cam,w,h,600),visible=cam.scale>.28;
+  if(boat&&!fishing){fishing=createFishingMesh();scene.add(fishing.boat)}
+  if(fishing){
+   fishing.boat.visible=!!boat;
+   if(boat)fishing.update(boat,waterZ,day);
+  }
   if(w!==lastW||h!==lastH){renderer.setSize(w,h,false);lastW=w;lastH=h}
   view.left=-w/(2*cam.scale);view.right=-view.left;view.top=h/(2*cam.scale);view.bottom=-view.top;view.position.set(cx+6124,cz+5000,-cy+6124);view.lookAt(cx,cz,-cy);view.updateProjectionMatrix();
   const snap=(v,o,upper=false)=>o+(upper?Math.ceil((v-o)/TILE):Math.floor((v-o)/TILE))*TILE;const span={x0:snap(r.x0,DEM.x0),y0:snap(r.y0,DEM.y0),x1:snap(r.x1,DEM.x0,true),y1:snap(r.y1,DEM.y0,true)};const key=[span.x0,span.y0,span.x1,span.y1,visible,cam.scale>.8].join('/');

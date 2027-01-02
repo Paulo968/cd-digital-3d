@@ -74,6 +74,13 @@ test('V57 phone menus fit in portrait and landscape and close without reaching t
     check($('#dock-locais').scrollTop===0,'reopen scroll');
     $('button[data-view="matriz-ceres"]').click();
     check($('#dock-panels').hidden,'destination close');
+    dock.open('eggs');
+    $('#egg-list [data-egg=river] .visit-action').click();
+    check($('#dock-panels').hidden,'close on nested visit label');
+    dock.open('locais');
+    $('#about-city').click();
+    check(!$('#dock-projeto').hidden&&!$('#panel').hidden,'project access');
+    dock.close();
    }
  };
  const dir=mkdtempSync(join(tmpdir(),'hz-menu-'));
@@ -111,6 +118,14 @@ test('V57 render both churches on the terrain, check actual WebGL frames',async 
      if(!frame.triangles||gl.getError()!==gl.NO_ERROR||new Set(new Uint32Array(pixels.buffer)).size<16)throw Error('Empty or invalid frame');
     }
    }
+   const boat={x:201.15,y:20.39,a:.832,time:18.25};
+   const cam={u:(boat.x+boat.y)*Math.SQRT1_2+.85,v:(boat.x-boat.y)*Math.SQRT1_2*.5-1.07,scale:65};
+   const scene={cam,w,h,day:1,hour:12,weather:{rain:0,cloud:0},actors:[],quality:'economy'};
+   const before=world.draw(scene);
+   const withBoat=world.draw({...scene,boat});
+   gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+   if(gl.getError()!==gl.NO_ERROR||withBoat.triangles-before.triangles<3000||new Set(new Uint32Array(pixels.buffer)).size<16)throw Error('Missing fishing scene');
+   if(world.draw(scene).triangles!==before.triangles)throw Error('Boat still visible after leaving');
    return 'ok';
   };
   writeFileSync(file,'<!doctype html><output></output><script src="terrain.js"></script><script>try{document.querySelector("output").textContent=('+render.toString()+')('+JSON.stringify(centres)+')}catch(e){document.querySelector("output").textContent=e.message}</script>');
