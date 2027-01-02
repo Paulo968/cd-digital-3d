@@ -21,10 +21,10 @@ test('V58 dog takes the hat, gets a close-up, and gives it back',()=>{
  }
 });
 
-test('V58 diary has five unique scenes, ignores unknown ids and remembers replays',t=>{
+test('V58 diary includes the V59 bridge, ignores unknown ids and remembers replays',t=>{
  const html=readFileSync(new URL('../public/horizonte/index.html',import.meta.url),'utf8');
  const ids=[...html.matchAll(/<button data-egg="([^"]+)"/g)].map(m=>m[1]);
- assert.deepEqual(ids,['river','ceres-visitor','mystery-station','mystery-river','bridge-night']);
+ assert.deepEqual(ids,['bridge-past','river','ceres-visitor','mystery-station','mystery-river','bridge-night']);
  const buttons=ids.map(egg=>{
   const label={};
   return {dataset:{egg},classList:{toggle(){}},querySelector:()=>label};
@@ -35,16 +35,16 @@ test('V58 diary has five unique scenes, ignores unknown ids and remembers replay
  let state='["obsolete"]';
  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:()=>state,setItem:(_,v)=>{state=v}}});
  const visit=mountDiscoveries(root);
- assert.equal(counter.textContent,'0 de 5 visitas');
+ assert.equal(counter.textContent,'0 de 6 visitas');
  visit('river');visit('river');visit('unknown');
- assert.equal(counter.textContent,'1 de 5 visitas');
- assert.match(buttons[0].querySelector().textContent,/Rever/);
+ assert.equal(counter.textContent,'1 de 6 visitas');
+ assert.match(buttons[ids.indexOf('river')].querySelector().textContent,/Rever/);
  const resume=mountDiscoveries(root);
- assert.equal(counter.textContent,'1 de 5 visitas');
+ assert.equal(counter.textContent,'1 de 6 visitas');
  ids.forEach(resume);
- assert.equal(counter.textContent,'5 de 5 visitas');
+ assert.equal(counter.textContent,'6 de 6 visitas');
  state='broken';
  globalThis.localStorage.setItem=()=>{throw Error('blocked')};
  mountDiscoveries(root)('river');
- assert.match(counter.textContent,/^1 de 5/);
+ assert.match(counter.textContent,/^1 de 6/);
 });

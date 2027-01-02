@@ -1,8 +1,28 @@
-# Horizonte V58 · Ceres e Rialma
+# Horizonte · Ceres e Rialma · V58 e V59
 
 [Explorar os Easter eggs](https://paulo968.github.io/cd-digital-3d/horizonte/?local=segredos) · [Ver a pescaria](https://paulo968.github.io/cd-digital-3d/horizonte/?local=pescaria&hora=day&clima=clear)
 
-## Primeira entrega
+## V59 · As pontes do Rio das Almas
+
+[Visitar as pontes](https://paulo968.github.io/cd-digital-3d/horizonte/?local=pontes&hora=day&v=59) · [Assistir à ponte do passado](https://paulo968.github.io/cd-digital-3d/horizonte/?local=ponte-do-passado&v=59)
+
+- [x] ~~Projetar a Ponte Velha em arco e a Ponte Nova sobre pilares nos dois traçados do mapa.~~
+- [x] ~~Criar uma vista a partir do rio com iluminação diurna e noturna, pedestres e tráfego nos dois sentidos.~~
+- [x] ~~Exibir a travessia em madeira e tambores, com carroça, trabalhadores, casas, tons de fotografia antiga, legendas e retorno ao presente.~~
+- [x] ~~Incluir a sexta descoberta no diário, mantendo as cinco anteriores e o atalho do caminhão fantasma.~~
+- [ ] Testar o áudio e a fluidez em um Android físico.
+
+Em **Locais → Pontes do Rio das Almas**, alterne entre as duas vistas e toque em **Ver no mapa**. Em **Ambiente**, escolha **Meia-noite · 00:00**, feche o menu e mantenha a câmera aproximada sobre uma das pontes por três segundos. O atalho **Easter eggs → A ponte do passado** funciona em qualquer horário. A narração usa a voz em português do dispositivo quando disponível. A visita fica registrada quando começa a sequência histórica.
+
+### Referências visuais
+
+- [Prefeitura de Ceres, galeria da colonização](https://ceres.go.gov.br/galeria-historica-de-reliquias-da-colonizacao/) · histórias 4 e 5, fotografias da construção e da passagem dos trabalhadores.
+- [Estudo sobre as pontes entre Ceres e Rialma](https://www.nucleodoconhecimento.com.br/wp-content/uploads/2017/07/edificacao-das-pontes.pdf) · foto aérea e esquemas das figuras 11 a 13, com a curva em direção a Rialma e o espaçamento de 40 m entre pilares cilíndricos.
+- [Foto lateral da ponte em arco](https://imgsapp2.correiobraziliense.com.br/app/noticia_127983242361/2018/08/05/699284/20180804212415868154o.JPG) · grades, postes e perfil do arco.
+
+Os modelos são interpretações visuais. O traçado segue o mapa do projeto. As alturas, a vegetação e os elementos em movimento são aproximados. A cena dos anos 1940 imagina um dia de travessia e não determina a posição exata da antiga ponte.
+
+## Primeira entrega · V58
 
 - [x] ~~Reunir as cenas num menu próprio de Easter eggs e agrupar os atalhos de Locais.~~
 - [x] ~~Ativar o diário com progresso neste navegador, sem impedir a repetição de cenas.~~
@@ -14,7 +34,7 @@
 
 Usar referências fotográficas de cada local, respeitar a posição no mapa e conferir o entorno de dia e à noite, como na V57.
 
-- [ ] 1. Ponte Ceres–Rialma. Conferir a estrutura da travessia, os acessos, a iluminação, os pedestres e o trânsito nos dois sentidos.
+- [x] ~~1. Pontes Ceres–Rialma. Estruturas, acessos, iluminação, pedestres e trânsito nos dois sentidos.~~
 - [ ] 2. Mirante de Ceres. Modelar os dois pavimentos e a via de acesso. Criar uma vista panorâmica ao pôr do sol.
 - [ ] 3. Lago de Ceres. Trabalhar reflexos, pista de caminhada, vegetação e passeios em família.
 - [ ] 4. Avenida Bernardo Sayão. Diferenciar fachadas comerciais, placas, fluxo e horários de funcionamento.
@@ -30,9 +50,9 @@ Usar referências fotográficas de cada local, respeitar a posição no mapa e c
 - [x] ~~Sinal perdido na Estação 07 com entrevista e ocorrência da Doca 07.~~
 - [x] ~~Caminhão fantasma na ponte da BR-153 durante a madrugada.~~
 
-## Cinco novos Easter eggs · ideias pendentes
+## Cinco novos Easter eggs · 1 de 5 entregue
 
-- [ ] **A ponte do passado.** À meia-noite, permanecer na ponte e ver a travessia de madeira e tambores dos anos 1940, carroças, casas e pioneiros. Usar tons de fotografia antiga, narrar e voltar ao presente. [Acervo de Ceres](https://ceres.go.gov.br/galeria-historica-de-reliquias-da-colonizacao/)
+- [x] ~~A ponte do passado. Travessia dos anos 1940, às 00:00 ou pelo diário.~~
 - [ ] **O visitante do Mirante.** Uma nave leva uma vaca de madrugada, deixa um círculo na vegetação e a repórter investiga na manhã seguinte.
 - [ ] **A Colmeia secreta.** Dois moradores jogam Damas vs IA numa casa com o Técnico acompanhando a partida.
 - [ ] **O motorista perdido.** Um caminhoneiro procura o CD Horizonte, recebe uma rota errada e discute com o GPS por voz.
@@ -44,4 +64,4 @@ Usar referências fotográficas de cada local, respeitar a posição no mapa e c
 - [ ] Articular o visitante, o motorista e o público. Sincronizar os gestos com a dança, os celulares e as reações.
 - [ ] Simular o vento em cada balão, com tensão nas cordas e câmera seguindo o voo sobre as cidades.
 - [ ] Ampliar as rotinas individuais e os estabelecimentos com atividades por bairro e horário.
-- [ ] Integrar as cinco novas cenas ao diário conforme forem publicadas. Testar descoberta, repetição e saída em cada entrega.
+- [ ] Integrar as quatro cenas restantes ao diário conforme forem publicadas. Testar descoberta, repetição e saída em cada entrega.

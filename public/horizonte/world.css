@@ -327,3 +327,44 @@
  #world #fishing-caption{top:var(--top);font-size:12px;padding:5px 9px}
  #fishing-caption strong{display:none}
 }
+
+/* Rio das Almas · immersive view */
+#bridge-visit{
+ box-sizing:border-box;position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;
+ margin:0;padding:0;overflow:hidden;border:none;border-radius:0;color:#fff8df;background:#162e2e
+}
+#bridge-visit::backdrop{background:#162e2e}
+#bridge-visit [hidden]{display:none!important}
+#bridge-visit #bridge-canvas{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;max-height:none;image-rendering:auto}
+.cross-top,.cross-bottom{position:absolute;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right))}
+.cross-top{display:flex;gap:9px;align-items:center;top:max(15px,env(safe-area-inset-top));max-width:1150px;margin:auto}
+.cross-top>div{flex:1;text-shadow:0 1px 8px #102723}
+#bridge-era{font-size:clamp(10px,1.5vw,13px);letter-spacing:.14em;font-weight:750;color:#ffe4a7}
+#bridge-title{font:600 clamp(22px,4vw,44px)/1.08 Georgia,serif;letter-spacing:-.025em;margin:4px 0 0}
+#bridge-visit button{min-height:44px;padding:8px 14px;color:#f5f2da;font-size:13px;border:1px solid #f5f4ca32;background:#142f2ce8}
+#bridge-visit button:focus-visible{outline:2px solid #ffde91;outline-offset:1px}
+#bridge-visit button:hover{background:#354b3e}
+#bridge-visit button[aria-pressed=true]{background:#e6d09f;color:#223832}
+#bridge-visit #bridge-close{width:44px;font:400 26px/1 system-ui;padding:0}
+.cross-bottom{bottom:max(18px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:10px}
+.cross-actions{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
+#bridge-visit #bridge-story{border-color:#e3c7868a;color:#ffe2a3}
+#bridge-words{width:min(100%,610px);text-align:center;margin:0;line-height:1.4;text-wrap:balance;font-size:clamp(15px,2vw,21px);text-shadow:0 2px 4px #0f1f1e;font-weight:600}
+#bridge-meter{accent-color:#edcd85;width:min(100%,400px);height:5px;appearance:none;border:0;background:#ffffff4d}
+#bridge-meter::-webkit-progress-bar{background:#ffffff4d}
+#bridge-meter::-webkit-progress-value{background:#edcd85}
+@media(max-width:540px){
+ #bridge-visit button{padding:6px 9px;font-size:12px}
+ #bridge-visit #bridge-story{flex-basis:100%;max-width:315px}
+ .cross-top,.cross-bottom{left:10px;right:10px}
+ .cross-top{gap:5px}
+}
+@media(max-height:470px){
+ .cross-top{top:max(6px,env(safe-area-inset-top))}
+ #bridge-title{font-size:21px;margin:0}
+ #bridge-era{font-size:10px}
+ .cross-bottom{bottom:max(6px,env(safe-area-inset-bottom));gap:4px}
+ #bridge-words{font-size:14px;line-height:1.18}
+ #bridge-visit button{padding:6px 8px;font-size:12px;background:#142f2c}
+ #bridge-visit #bridge-story{flex-basis:auto}
+}

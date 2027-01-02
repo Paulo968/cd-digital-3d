@@ -82,6 +82,21 @@ test('V57 phone menus fit in portrait and landscape and close without reaching t
     check(!$('#dock-projeto').hidden&&!$('#panel').hidden,'project access');
     dock.close();
    }
+   const visit=$('#bridge-visit');
+   visit.showModal();
+   for(const story of [false,true]){
+    for(const b of visit.querySelectorAll('[data-crossing],#bridge-light,#bridge-map'))b.hidden=story;
+    for(const b of visit.querySelectorAll('#bridge-pause,#bridge-voice,#bridge-skip,#bridge-meter,#bridge-words'))b.hidden=!story;
+    $('#bridge-title').textContent=story?'A ponte do passado':'Ponte Velha';
+    $('#bridge-era').textContent=story?'DÉCADA DE 1940':'CERES ↔ RIALMA';
+    $('#bridge-words').textContent='De uma margem à outra, passavam trabalhadores, ferramentas e mantimentos.';
+    for(const b of visit.querySelectorAll('button:not([hidden])')){
+     const r=b.getBoundingClientRect();
+     check(r.height>=44&&r.top>=0&&r.left>=0&&r.bottom<=innerHeight&&r.right<=innerWidth,b.id+' bounds');
+     check(b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),b.id+' interactive');
+    }
+   }
+   visit.close();
  };
  const dir=mkdtempSync(join(tmpdir(),'hz-menu-'));
  try{
@@ -116,6 +131,14 @@ test('V57 render both churches on the terrain, check actual WebGL frames',async 
      const frame=world.draw({w,h,cam,day,hour:day?12:0,weather:{rain:0,cloud:0},actors:[],quality:'economy'});
      gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
      if(!frame.triangles||gl.getError()!==gl.NO_ERROR||new Set(new Uint32Array(pixels.buffer)).size<16)throw Error('Empty or invalid frame');
+    }
+   }
+   for(const [x,y] of [[95.5,-507.5],[87,-431]]){
+    const cam={u:(x+y)*Math.SQRT1_2,v:(x-y)*Math.SQRT1_2*.5-5,scale:3};
+    for(const day of [1,0]){
+     world.draw({w,h,cam,day,hour:day?12:0,weather:{rain:0,cloud:0},actors:[],quality:'economy',bridgeTime:12});
+     gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+     if(gl.getError()!==gl.NO_ERROR||new Set(new Uint32Array(pixels.buffer)).size<16)throw Error('Invalid bridge frame');
     }
    }
    const boat={x:201.15,y:20.39,a:.832,time:18.25};
