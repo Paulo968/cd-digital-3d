@@ -1,6 +1,6 @@
 // Original pixel characters and physical paths for the private family recital.
 // All animation phases are driven by the native soundtrack, not by the city clock.
-import {homeRecitalDuration} from './night-life.js';
+import {homeRecitalDuration,homeBowAt} from './night-life.js';
 export const sauloTiming=Object.freeze({intro:1.4,musicEnd:1.4+homeRecitalDuration,embrace:1.4+homeRecitalDuration+4.15,end:1.4+homeRecitalDuration+6.2});
 const clamp=(n)=>Math.max(0,Math.min(1,n));
 const smooth=n=>{n=clamp(n);return n*n*(3-2*n)};
@@ -64,7 +64,7 @@ export function drawFamilyPerson(g,p,o,t,player=false){
  f(-7,y-16,9,2,'#ffffff18');f(2,y-13,8,1,'#ffffff14');
  if(o.style==='bob'){f(-11,y-7,4,16,o.hair);f(9,y-7,3,10,o.hair)}
  if(player){
-  const playing=phase==='recital',hold=phase==='prepare'||playing||phase==='finish',sway=playing?Math.sin(t*2.15):0;const lower=phase==='finish'?smooth((t-sauloTiming.musicEnd)/.7):0;
+  const playing=phase==='recital',hold=phase==='prepare'||playing||phase==='finish',sway=playing?homeBowAt(t-sauloTiming.intro):0;const lower=phase==='finish'?smooth((t-sauloTiming.musicEnd)/.7):0;
   if(hold){
    const target=[22+sway*2-8*lower,hips-25+19*lower];arm([10,hips-20],[15,hips-10],target);
    // Violin silhouette: upper/lower bouts, narrow waist, bridge, strings, pegs.

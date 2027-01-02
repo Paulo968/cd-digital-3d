@@ -14,6 +14,12 @@ export function homeSource({night,view,dialog,preview,x,y,scale,saulov,camila}){
 // https://hymnary.org/hymn/NCHT1882/575 — public-domain tune, own transposition and arrangement.
 const hymn=[[71,2],[69,1],[67,1],[67,1.5],[64,.5],[64,2],[62,2],[67,1],[71,1],[69,4],[71,2],[69,1],[67,1],[67,1.5],[64,.5],[64,2],[62,1],[67,1],[66,1],[69,1],[67,4],[74,2],[76,1],[74,1],[74,1.5],[71,.5],[74,2],[74,2],[76,1],[74,1],[74,1.5],[71,.5],[69,2],[71,2],[69,1],[67,1],[67,1.5],[64,.5],[64,2],[62,1],[67,1],[66,1],[69,1],[67,4]];
 export const homeRecitalDuration=hymn.reduce((s,n)=>s+n[1],0)*.79+.15;
+// Alternating bow direction at the existing melody's actual note boundaries.
+export function homeBowAt(seconds){
+ let elapsed=Math.max(0,seconds);
+ for(let i=0;i<hymn.length;i++){const d=hymn[i][1]*.79;if(elapsed<=d){const q=Math.max(0,Math.min(1,elapsed/d));return (i%2?1:-1)*(2*q-1)}elapsed-=d}
+ return 0;
+}
 // Original chamber miniature "Luzes de Rialma", independent of any commercial track.
 const radio=[[69,1],[72,.5],[76,1.5],[74,1],[71,2],[67,1],[66,1],[69,2],[74,.75],[77,.25],[76,1],[72,1],[71,1],[64,2],[68,1],[71,1],[69,2.5],[65,.5],[72,1],[74,1],[76,2],[71,.5],[74,.5],[72,1],[69,3]];
 export function makeHomeMusic(ctx,destination){
@@ -39,4 +45,5 @@ export function makeHomeMusic(ctx,destination){
  }
  return {update,stop};
 }
+
 

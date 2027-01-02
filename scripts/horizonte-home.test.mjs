@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import {drawPauloHome,drawCamilaHome} from '../src/horizonte/paulo-home.js';
 test('Interior draws on demand in day and night without network assets',()=>{
  let fills=0,glows=0;
- const ctx={setTransform(){},translate(){},scale(){},save(){},restore(){},rotate(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){fills++},stroke(){},fillRect(){},createRadialGradient(){glows++;return{addColorStop(){}}}};
+ const ctx={setTransform(){},translate(){},scale(){},save(){},restore(){},rotate(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){fills++},stroke(){},fillRect(){},ellipse(){},createRadialGradient(){glows++;return{addColorStop(){}}}};
  const canvas={getContext:()=>ctx};
  drawPauloHome(canvas,true);assert.equal(canvas.width,1440);assert.equal(canvas.height,1060);assert.ok(fills>250);assert.equal(glows,0);
- drawPauloHome(canvas,false);assert.equal(glows,4); // three existing lamps plus the new fireplace
+ drawPauloHome(canvas,false);assert.equal(glows,6); // four lamps, reflected firelight and vignette
+ glows=0;drawPauloHome(canvas,false,15,true);assert.equal(canvas.width,1080);assert.equal(canvas.height,1200);assert.equal(glows,6);
+ glows=0;drawPauloHome(canvas,false,57,true);assert.equal(glows,6);
  glows=0;drawCamilaHome(canvas,true);assert.equal(glows,0);
  drawCamilaHome(canvas,false,2.8);assert.equal(glows,2); // radio and standing lamp
 });
@@ -20,3 +22,4 @@ test('Theatre canvas renders all recital phases with local depth-tested art',()=
  const original=globalThis.document;globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>raster})};
  try{for(const [width,height] of [[960,600],[640,720]]){const canvas={width,height,getContext:()=>ctx};for(const t of [-1,0,3,recitalTiming.musicEnd+1,recitalTiming.applauseEnd+1,recitalTiming.curtainEnd+1])drawTheatreInterior(canvas,t)}assert.ok(rects>1500);assert.equal(frames,12)}finally{globalThis.document=original}
 });
+
