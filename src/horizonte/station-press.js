@@ -3,8 +3,11 @@ import {secret} from './secret-station.js';
 import {mesh} from './scenic-art.js';
 import {personMesh} from './tech-detail.js';
 import {hash} from './geography.js';
+import {pixelMeshTriangles,paintPixelMesh} from './visitor-pixel.js';
+import {alienModel,reporterModel,shipModel} from './station-show-model.js';
 export const visitor={x:secret.x+9,y:secret.y-10};
-export const pressDuration=13.4, questionAt=2.9, questionEnd=5.65, speechAt=6.45, speechEnd=10.1;
+export const pressDuration=20.2, questionAt=2.9, questionEnd=5.65, speechAt=6.45, speechEnd=10.1;
+export const arrivalAt=10.35,beamAt=12.45,liftAt=13.05,boardedAt=15.8,departureAt=16.2,shipGoneAt=18.9;
 export const reporter={x:secret.x+5,y:secret.y-10};
 export const reporterQuestion='Você poderia deixar um recado para a população?';
 export const visitorReply='Busquem conhecimento… conhecimento!';
@@ -21,17 +24,34 @@ export const crowd=[
 ];
 export function createPress(){return {age:pressDuration,inside:false,seen:false,plays:0}}
 export function startPress(s){s.age=0;s.seen=true;s.inside=true;s.plays++}
-export function advancePress(s,dt,{x,y,scale,enabled=true}){
- const near=scale>=.75&&Math.hypot(x-visitor.x,y-visitor.y)<33;
+export function advancePress(s,dt,{x,y,scale,enabled=true,locked=false}){
+ const near=locked||scale>=.75&&Math.hypot(x-visitor.x,y-visitor.y)<33;
  if(!near){s.inside=false;s.age=pressDuration;return false}
  if(!enabled)return false;
  if(!s.inside)startPress(s);
  const prev=s.age;s.age=Math.min(pressDuration,s.age+Math.max(0,dt));
  return prev<speechAt&&s.age>=speechAt
 }
-export function pressPhase(s){const line=pressDialogue(s);return line?`${line.speaker}: ${line.text}`:s.age>=pressDuration?'Visitante escondido · entrevista encerrada':s.age<1.4?'Repórteres aguardam um sinal…':s.age<questionAt?'Algo se mexe nos arbustos!':s.age<speechAt?'O visitante pensa por um instante…':'O visitante voltou para o mato…'}
-const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
-export function visitorRise(age){return smooth((age-1.4)/1.3)*(1-smooth((age-10.25)/1.55))}
+export function pressPhase(s){const line=pressDialogue(s),t=s.age;return line?`${line.speaker}: ${line.text}`:t>=pressDuration?'Entrevista encerrada · ninguém acredita no que viu':t<1.4?'Repórteres aguardam um sinal…':t<questionAt?'Algo se mexe nos arbustos!':t<speechAt?'O visitante pensa por um instante…':t<arrivalAt?'A entrevista terminou…':t<beamAt?'Uma luz estranha aparece no céu!':t<liftAt?'O feixe de luz está se abrindo…':t<boardedAt?'O visitante está sendo levado!':t<departureAt?'O visitante entrou na nave':t<shipGoneAt?'A nave está desaparecendo!':'Os repórteres não acreditam no que viram!'}
+const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
+export function visitorRise(age){return smooth((age-1.4)/1.3)*(1-smooth((age-(boardedAt-.35))/.35))}
+export function saucerPose(t){
+ const appear=smooth((t-arrivalAt)/1.8),leave=smooth((t-departureAt)/(shipGoneAt-departureAt)),
+  visible=t>=arrivalAt&&t<shipGoneAt,beam=smooth((t-beamAt)/.45)*(1-smooth((t-boardedAt)/.35)),lift=smooth((t-liftAt)/(boardedAt-liftAt));
+ return {x:visitor.x+9*(1-appear)+12*leave,y:visitor.y+6*(1-appear)-9*leave,z:7.2+8.6*(1-appear)+14.5*leave+.08*Math.sin(t*2),visible,fade:appear*(1-smooth((t-(shipGoneAt-.55))/.55)),beam,lift,alienZ:-1.10*(1-smooth((t-1.4)/1.3))+5.85*lift,alienFade:visitorRise(t)};
+}
+export const pressFxCues=Object.freeze([[arrivalAt,'arrival'],[beamAt,'beam'],[departureAt,'departure']]);
+export function pressEffects(previous,next){return pressFxCues.filter(([at])=>at>previous&&at<=next).map(([at,id])=>({at,id}))}
+export function pressFrame(t,w,h){
+ const size=Math.min(w,h),wide=Math.min(25,size/18),portrait=Math.min(102,w/3.7,h/4.5),shipZoom=Math.min(48,w/7.5,h/10.4),p=saucerPose(t);
+ let x=secret.x+5,y=secret.y-5.5,z=3.1,scale=wide;
+ const shot=(a,b,c,s,q)=>{x=mix(x,a,q);y=mix(y,b,q);z=mix(z,c,q);scale=mix(scale,s,q)};
+ shot(reporter.x,reporter.y,1.10,portrait,smooth((t-1.55)/1.15)*(1-smooth((t-questionEnd)/.62)));
+ shot(visitor.x,visitor.y,1.24,portrait,smooth((t-5.65)/.80)*(1-smooth((t-9.85)/.75)));
+ shot(visitor.x,visitor.y,3.6,shipZoom,smooth((t-9.85)/1)*(1-smooth((t-departureAt)/.65)));
+ shot(p.x,p.y,p.z,shipZoom*.82,smooth((t-departureAt)/.65)*(1-smooth((t-18.3)/.8)));
+ return {x,y,z,scale};
+}
 function shadow(g,screen,s,x,y,rx=.55,ry=.22){const [a,b]=screen(x,y);g.fillStyle='#26382144';g.beginPath();g.ellipse(a,b,rx*s,ry*s,0,0,Math.PI*2);g.fill()}
 function bush(g,screen,s,x,y,k,age){shadow(g,screen,s,x,y,1.1,.55);const m=mesh(g,screen,s,{x,y}),b=m.box;const colors=['#354f35','#4d713f','#628947','#7b9c4d','#486740'];for(let i=0;i<17;i++){const a=hash(i,k,2)*Math.PI*2,r=Math.sqrt(hash(i,k,4))*.91,dx=Math.cos(a)*r,dy=Math.sin(a)*r,z=.24+hash(i,k,8)*.5;const h=.52+hash(i,k,9)*.43;const sway=visitorRise(age)*Math.sin(age*8+i)*.07;b(dx-.26+sway,dy-.28,z,.53+hash(i,k,6)*.21,.55,h,colors[i%colors.length])}m.flush()}
 function actor(g,screen,s,row,i,age){const [dx,dy,role,color]=row,x=secret.x+dx,y=secret.y+dy,a=Math.atan2(visitor.y-y,visitor.x-x),active=age>1&&age<11.8,wave=Math.sin(age*5+i);shadow(g,screen,s,x,y);const m=mesh(g,screen,s,{x,y,a}),b=m.box,L=m.limb;
@@ -43,11 +63,44 @@ function actor(g,screen,s,row,i,age){const [dx,dy,role,color]=row,x=secret.x+dx,
  m.flush();
  if((role==='camera'||role==='tripod')&&age>=2.4&&age<10.3&&(age*2.9+i*.37)%1<.085){const [px,py]=screen(x+.55*Math.cos(a),y+.55*Math.sin(a));g.fillStyle='#fff9d3';g.fillRect(px-1,py-s*1.4,Math.max(2,s*.42),Math.max(2,s*.42))}
 }
-function alien(g,screen,s,age){const rise=visitorRise(age);if(rise<.015)return;const m=mesh(g,screen,s,{x:visitor.x,y:visitor.y,a:-Math.PI/4,z:-.58+.99*rise}),b=m.box,L=m.limb;
- // Broad forehead, long ears, luminous eyes and little waving hand; an original silhouette.
- b(-.2,-.22,.13,.43,.44,.81,'#506f68');b(-.23,-.29,.92,.46,.58,.18,'#6f9f76');b(-.30,-.38,1.10,.59,.76,.43,'#92bb7c');b(-.24,-.26,1.53,.46,.52,.14,'#a9c98a');b(.18,-.47,1.24,.17,.15,.17,'#82b18a');b(.18,.32,1.24,.17,.15,.17,'#82b18a');
- for(const y of [-.22,.07]){b(.30,y,1.28,.035,.15,.18,'#263c39');b(.34,y+.04,1.37,.015,.04,.06,'#e6f8b1')}
- const speaking=age>=speechAt&&age<speechEnd;b(.31,-.075,1.13,.04,.15,speaking?.035+Math.abs(Math.sin(age*17))*.065:.025,'#364f45');L([-.1,-.23,1.57],[-.14,-.33,1.92],.065,'#88a96e');L([-.1,.23,1.57],[-.14,.33,1.92],.065,'#88a96e');b(-.21,-.40,1.9,.14,.14,.13,'#c4db82');b(-.21,.26,1.9,.14,.14,.13,'#c4db82');
- L([0,-.25,.78],[.2,-.57,1.02],.13,'#729b70');L([.2,-.57,1.02],[.34,-.65,1.22+Math.sin(age*5)*.13],.11,'#91bd81');m.flush()
+// New CPU-rendered miniatures; in the close shots even hands and camera lenses use depth testing.
+function localMesh(g,screen,s,parts,x,y,z,a,w,h,fade=1){
+ const [cx,ground]=screen(x,y),cy=ground-z*s*.8660254;
+ if(cx<-s*4||cx>w+s*4||cy<-s*4||cy>h+s*4||fade<.01)return;
+ g.save();g.globalAlpha*=fade;paintPixelMesh(g,pixelMeshTriangles(parts,s,a),cx,cy,w,h);g.restore();
 }
-export function drawPress(g,screen,s,state){if(s<.75)return;const age=state.age,items=crowd.map((row,i)=>({x:secret.x+row[0],y:secret.y+row[1],draw:()=>actor(g,screen,s,row,i,age)}));items.push({...visitor,draw:()=>alien(g,screen,s,age)});for(const [dx,dy,k] of [[-1.3,-.7,1],[0,-1.15,2],[1.25,-.7,3],[1.1,.55,4],[-.25,.85,5],[-1.25,.65,6]]){const x=visitor.x+dx,y=visitor.y+dy;items.push({x,y,draw:()=>bush(g,screen,s,x,y,k,age)})}items.sort((a,b)=>(a.x-a.y)-(b.x-b.y));for(const item of items)item.draw()}
+function detailedActor(g,screen,s,row,i,age,p,w,h){
+ const [dx,dy,role]=row,x=secret.x+dx,y=secret.y+dy,[sx,sy]=screen(x,y);if(sx<-s*2||sx>w+s*2||sy<-s*2||sy>h+s*3)return;
+ const react=smooth((age-arrivalAt)/1.3)*(1-smooth((age-shipGoneAt)/.9)),target=react>.65?p:visitor,a=Math.atan2(target.y-y,target.x-x);
+ shadow(g,screen,s,x,y);localMesh(g,screen,s,reporterModel(row,i,age,questionAt,questionEnd,speechAt,speechEnd,react),x,y,0,a,w,h);
+ if((role==='camera'||role==='tripod')&&age>=questionAt&&age<shipGoneAt&&(age*1.4+i*.37)%1<.075){g.fillStyle='#fff2c8';g.fillRect(Math.round(sx+.32*s*Math.cos(a)),Math.round(sy-s*1.4),Math.max(2,s*.16),Math.max(2,s*.16))}
+}
+function drawBeam(g,screen,s,p,age){
+ if(p.beam<.01)return;const [x,y]=screen(p.x,p.y),top=y-(p.z-.73)*s*.866,ground=y,half=1.55*s,q=p.beam;
+ g.save();g.globalCompositeOperation='screen';
+ const pool=g.createRadialGradient(x,ground,0,x,ground,half*1.22);pool.addColorStop(0,'rgba(166,255,211,'+(.43*q)+')');pool.addColorStop(1,'rgba(82,217,197,0)');g.fillStyle=pool;g.beginPath();g.ellipse(x,ground,half*1.2,half*.56,0,0,Math.PI*2);g.fill();
+ const beam=g.createLinearGradient(0,top,0,ground);beam.addColorStop(0,'rgba(219,255,224,'+(.70*q)+')');beam.addColorStop(.48,'rgba(105,231,205,'+(.33*q)+')');beam.addColorStop(1,'rgba(121,254,197,'+(.13*q)+')');
+ g.fillStyle=beam;g.beginPath();g.moveTo(x-.40*s,top);g.lineTo(x+.40*s,top);g.lineTo(x+half,ground);g.quadraticCurveTo(x,ground+half*.55,x-half,ground);g.closePath();g.fill();
+ g.fillStyle='rgba(182,255,231,'+(.15*q)+')';g.beginPath();g.moveTo(x-.15*s,top);g.lineTo(x+.15*s,top);g.lineTo(x+half*.46,ground);g.lineTo(x-half*.46,ground);g.closePath();g.fill();
+ for(let i=0;i<24;i++){const f=((age*.58+i*.173)%1),px=x+Math.sin(i*2.399+age*2)*half*(1-f)*.79,py=ground+(top-ground)*f;g.fillStyle='rgba(211,255,221,'+((.16+.35*Math.sin(f*Math.PI))*q)+')';const d=Math.max(1,Math.round(s*.055));g.fillRect(Math.round(px),Math.round(py),d,d)}
+ g.restore();
+}
+function drawShip(g,screen,s,p,age,w,h){
+ if(!p.visible||p.fade<.015)return;const [cx,gy]=screen(p.x,p.y),cy=gy-p.z*s*.866;
+ if(cx<-s*4||cx>w+s*4||cy<-s*3||cy>h+s*3)return;
+ g.save();g.globalAlpha*=p.fade;
+ const glow=g.createRadialGradient(cx,cy,0,cx,cy,3.7*s);glow.addColorStop(0,'#82e8db28');glow.addColorStop(1,'#82e8db00');g.fillStyle=glow;g.fillRect(cx-4*s,cy-4*s,8*s,8*s);
+ paintPixelMesh(g,pixelMeshTriangles(shipModel(age),s,age*.38),cx,cy,w,h);g.restore();
+}
+export function drawPress(g,screen,s,state,w=g.canvas?.width??960,h=g.canvas?.height??600){
+ if(s<.75)return;const age=state.age,p=saucerPose(age);
+ drawBeam(g,screen,s,p,age);
+ const items=crowd.map((row,i)=>({x:secret.x+row[0],y:secret.y+row[1],draw:()=>s>=10?detailedActor(g,screen,s,row,i,age,p,w,h):actor(g,screen,s,row,i,age)}));
+ // Rising character must pass in front of the shrubs once its feet leave them.
+ if(p.alienFade>.01&&p.alienZ<=1.3)items.push({...visitor,draw:()=>localMesh(g,screen,s,alienModel(age,p.lift,age>=speechAt&&age<speechEnd),visitor.x,visitor.y,p.alienZ,-Math.PI/4,w,h,p.alienFade)});
+ for(const [dx,dy,k] of [[-1.3,-.7,1],[0,-1.15,2],[1.25,-.7,3],[1.1,.55,4],[-.25,.85,5],[-1.25,.65,6]]){const x=visitor.x+dx,y=visitor.y+dy;items.push({x,y,draw:()=>bush(g,screen,s,x,y,k,age)})}
+ items.sort((a,b)=>(a.x-a.y)-(b.x-b.y));for(const item of items)item.draw();
+ // Render the airborne visitor above foliage, and the saucer above the beam.
+ if(p.alienFade>.01&&p.alienZ>1.3)localMesh(g,screen,s,alienModel(age,p.lift,false),visitor.x,visitor.y,p.alienZ,-Math.PI/4,w,h,p.alienFade);
+ drawShip(g,screen,s,p,age,w,h);
+}

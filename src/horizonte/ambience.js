@@ -6,7 +6,7 @@ import {fisherVoice} from './fisher-voice.js';
 import {legendVoice} from './legend-voice.js';
 import {driverVoice} from './driver-voice.js';
 export function makeAmbience(){
- let homeMusic=null,visitorMusic=null,ctx=null,gain=null,wind=null,rain=null,thunder=null,lastBird=-100,lastBolt=0,enabled=false,water=null,waterBuffer=null,speechBuffer=null,reporterBuffer=null,speechReady=null,reporterReady=null,speechSource=null,pressToken=0,fisherBuffer=null,fisherReady=null,fisherSource=null,fisherToken=0,legendBuffer=null,legendReady=null,legendSource=null,legendToken=0,driverBuffer=null,driverReady=null,driverSource=null,driverToken=0;
+ let homeMusic=null,visitorMusic=null,ctx=null,gain=null,wind=null,rain=null,thunder=null,lastBird=-100,lastBolt=0,enabled=false,water=null,waterBuffer=null,speechBuffer=null,reporterBuffer=null,speechReady=null,reporterReady=null,speechSource=null,pressToken=0,ufoBus=null,fisherBuffer=null,fisherReady=null,fisherSource=null,fisherToken=0,legendBuffer=null,legendReady=null,legendSource=null,legendToken=0,driverBuffer=null,driverReady=null,driverSource=null,driverToken=0;
  function start(){
   if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;ctx=new AC();gain=ctx.createGain();gain.gain.value=0;gain.connect(ctx.destination);homeMusic=makeHomeMusic(ctx,gain);visitorMusic=makeVisitorMusic(ctx,gain);
    const noise=(type,freq)=>{const src=ctx.createBufferSource(),buf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=buf.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){v=.85*v+.15*(Math.random()*2-1);d[i]=v}src.buffer=buf;src.loop=true;const filter=ctx.createBiquadFilter();filter.type=type;filter.frequency.value=freq;const vol=ctx.createGain();vol.gain.value=0;src.connect(filter).connect(vol).connect(gain);src.start();return vol};
@@ -20,7 +20,7 @@ export function makeAmbience(){
   if(!driverReady)driverReady=decode(driverVoice).then(b=>{driverBuffer=b}).catch(()=>{});
   ctx.resume().catch(()=>{});enabled=true;gain.gain.setTargetAtTime(.25,ctx.currentTime,.15);return true
  }
- function silencePress(){pressToken++;if(speechSource){try{speechSource.stop()}catch{}speechSource=null}}
+ function silencePress(){pressToken++;if(speechSource){try{speechSource.stop()}catch{}speechSource=null}if(ufoBus){const old=ufoBus;ufoBus=null;try{old.gain.cancelScheduledValues(ctx.currentTime);old.gain.setTargetAtTime(.0001,ctx.currentTime,.035);setTimeout(()=>{try{old.disconnect()}catch{}},180)}catch{}}}
  // Both voices share the Web Audio mixer; same user gesture unlocks both.
  function playPressVoice(kind,offset=0){
   if(!enabled||!ctx)return;
@@ -66,7 +66,19 @@ export function makeAmbience(){
  }
  // A quiet supernatural breath, not music or a jumpscare. Only after user enables sound.
  function legendCue(){silenceLegend();if(!enabled||!ctx)return;const t=ctx.currentTime+.03;burst(t,1.6,360,.11,'bandpass');burst(t+.8,1.25,520,.07,'lowpass')}
+ // Original nonmusical spacecraft sound design, on the same unlocked mixer.
+ // A separate gain bus lets replay/exit cancel every still-running effect.
+ function pressFx(id,offset=0){if(!enabled||!ctx||ctx.state!=='running')return;
+  const duration=id==='arrival'?1.9:id==='beam'?3.48:1.7;if(offset>=duration)return;
+  if(!ufoBus){ufoBus=ctx.createGain();ufoBus.gain.value=.85;ufoBus.connect(gain)}
+  const at=ctx.currentTime+.01,d=Math.max(.05,duration-offset);
+  const sweep=(f0,f1,vol,type,rate)=>{const o=ctx.createOscillator(),amp=ctx.createGain(),mod=ctx.createOscillator(),depth=ctx.createGain();o.type=type;mod.type='sine';mod.frequency.value=rate;depth.gain.value=id==='beam'?9:18;mod.connect(depth).connect(o.frequency);const f=f0*(f1/f0)**(offset/duration);o.frequency.setValueAtTime(f,at);o.frequency.exponentialRampToValueAtTime(f1,at+d);amp.gain.setValueAtTime(.0001,at);amp.gain.exponentialRampToValueAtTime(vol,at+Math.min(.22,d*.3));amp.gain.exponentialRampToValueAtTime(.0001,at+d);o.connect(amp).connect(ufoBus);o.start(at);mod.start(at);o.stop(at+d+.03);mod.stop(at+d+.03)};
+  if(id==='arrival'){sweep(52,115,.32,'sine',5.2);sweep(260,115,.14,'triangle',7.3)}
+  else if(id==='beam'){sweep(106,148,.29,'sine',9);sweep(495,780,.11,'triangle',13)}
+  else{sweep(115,47,.25,'sine',11);sweep(180,1250,.17,'triangle',8)}
+ }
  function pressCue(offset=0){if(!enabled||!ctx)return;playPressVoice('visitor',offset);const t=ctx.currentTime;for(let i=0;i<4;i++)burst(t+i*.48,.09,2500,.12,'highpass')}
- return {start,stop,update,quietExterior:()=>{if(ctx)for(const v of [wind,rain,water,thunder]){v.gain.cancelScheduledValues(ctx.currentTime);v.gain.setTargetAtTime(0,ctx.currentTime,.12)}},updateVisitor:(level,show=false)=>{if(enabled&&ctx?.state==='running')visitorMusic?.update(level,show);else visitorMusic?.stop()},updateHome:source=>{if(enabled&&ctx?.state==='running')homeMusic?.update(source);else homeMusic?.stop()},showCue,silenceVisitorShow,fishingCue,silenceFishing,legendCue,narrateLegend,silenceLegend,reporterCue,pressCue,silencePress,get enabled(){return enabled},get audible(){return enabled&&ctx?.state==='running'}};
+ return {start,stop,update,quietExterior:()=>{if(ctx)for(const v of [wind,rain,water,thunder]){v.gain.cancelScheduledValues(ctx.currentTime);v.gain.setTargetAtTime(0,ctx.currentTime,.12)}},updateVisitor:(level,show=false)=>{if(enabled&&ctx?.state==='running')visitorMusic?.update(level,show);else visitorMusic?.stop()},updateHome:source=>{if(enabled&&ctx?.state==='running')homeMusic?.update(source);else homeMusic?.stop()},showCue,silenceVisitorShow,fishingCue,silenceFishing,legendCue,narrateLegend,silenceLegend,reporterCue,pressCue,pressFx,silencePress,get enabled(){return enabled},get audible(){return enabled&&ctx?.state==='running'}};
 }
+
 

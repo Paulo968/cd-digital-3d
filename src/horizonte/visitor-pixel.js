@@ -29,7 +29,10 @@ const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
 const light=normal([-.38,-.56,.76]),view=normal([.612,-.612,.5]),half=normal(light.map((v,i)=>v+view[i]));
 // Export pure geometry for tests: projected screen offsets and per-face colours.
 export function visitorTriangles(o,scale,wind=.4){
- const car=o.kind==='limousine',parts=car?limousineModel(o):visitorPersonModel(o,wind),angle=o.a||0,ca=cos(angle),sa=sin(angle),faces=[];
+ const parts=o.kind==='limousine'?limousineModel(o):visitorPersonModel(o,wind);return pixelMeshTriangles(parts,scale,o.a||0);
+}
+export function pixelMeshTriangles(parts,scale,angle=0){
+ const ca=cos(angle),sa=sin(angle),faces=[];
  const segments=scale>=55?16:scale>=25?12:8;
  for(const p of parts){
   const {vertices,triangles}=template(p.kind,segments),[x,y,z]=p.center,[l,w,h]=p.size,base=rgb(p.color);
@@ -62,17 +65,19 @@ function surface(w,h){
 }
 export function paintVisitorPixel(g,screen,s,o,viewWidth,viewHeight,wind=.4){
  const [cx,groundY]=screen(o.x+plot.x,o.y+plot.y),cy=groundY-(o.z||0)*s*.8660254,car=o.kind==='limousine';
- // Project only the local silhouette and crop to the screen. Even the close-up
- // costs at most one small reusable RGBA/depth buffer, not a second city scene.
- const faces=visitorTriangles(o,s,wind);if(!faces.length)return;
+ if((o.fade??1)<.015)return;
+ g.save();g.globalAlpha*=o.fade??1;
+ if((o.z||0)<5){g.fillStyle=car?'#263b3a45':'#263b3a55';g.beginPath();g.ellipse(cx,groundY,Math.max(1,s*(car?3.8:.39)),Math.max(1,s*(car?1.45:.2)),car?-(o.a||0)*.28:0,0,PI*2);g.fill()}
+ paintPixelMesh(g,visitorTriangles(o,s,wind),cx,cy,viewWidth,viewHeight);g.restore();
+}
+// Render a bounded local mesh onto the existing canvas, used by multiple scenes.
+export function paintPixelMesh(g,faces,cx,cy,viewWidth,viewHeight){
+ if(!faces.length)return;
  let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
  for(const f of faces)for(const [x,y] of f.p){l=Math.min(l,x+cx);r=Math.max(r,x+cx);t=Math.min(t,y+cy);b=Math.max(b,y+cy)}
  l=Math.max(0,Math.floor(l)-1);r=Math.min(viewWidth,Math.ceil(r)+1);t=Math.max(0,Math.floor(t)-1);b=Math.min(viewHeight,Math.ceil(b)+1);
  const w=r-l,h=b-t;if(w<=0||h<=0)return;
- if((o.fade??1)<.015)return;
- g.save();g.globalAlpha*=o.fade??1;
- // Contact shadow is kept on the detailed map. The balloon flyer has a fading ground shadow.
- if((o.z||0)<5){g.fillStyle=car?'#263b3a45':'#263b3a55';g.beginPath();g.ellipse(cx,groundY,Math.max(1,s*(car?3.8:.39)),Math.max(1,s*(car?1.45:.2)),car?-(o.a||0)*.28:0,0,PI*2);g.fill()}
+ g.save();
  const {canvas,ctx,image,depth}=surface(w,h),stride=canvas.width,data=image.data,ox=cx-l,oy=cy-t;
  // Clear used rows only; crop drawImage so the reused buffer never leaks old pixels.
  for(let y=0;y<h;y++){depth.fill(-Infinity,y*stride,y*stride+w);data.fill(0,y*stride*4,(y*stride+w)*4)}
@@ -89,3 +94,4 @@ export function paintVisitorPixel(g,screen,s,o,viewWidth,viewHeight,wind=.4){
  }
  ctx.putImageData(image,0,0,0,0,w,h);g.imageSmoothingEnabled=false;g.drawImage(canvas,0,0,w,h,l,t,w,h);g.restore();
 }
+

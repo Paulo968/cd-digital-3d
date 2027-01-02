@@ -55,7 +55,7 @@ export function limousineModel(o){
 export function visitorPersonModel(o,wind=0){
  const {parts,box,oval,limb}=builder(),t=o.time||0,performer=o.kind==='visitor-performer',driver=o.kind==='visitor-driver',
   motion=o.walking?1:o.dance||0,phase=t*(o.walking?7:8.6),swing=Math.sin(phase)*motion,lean=performer?Math.sin(t*4.3)*(o.dance||0)*.07:0,
-  skin=performer?'#e1ad81':driver?'#c18b62':['#d9a578','#ae7959','#e0b691'][Math.abs(Math.round(o.x||0))%3],
+  skin=o.skin||(performer?'#e1ad81':driver?'#c18b62':['#d9a578','#ae7959','#e0b691'][Math.abs(Math.round(o.x||0))%3]),
   shirt=performer?'#ad416b':driver?'#3e4b58':o.color||'#829eaf',sleeve=performer?'#574d8b':shirt,denim=performer?'#375d83':'#3a4c60',flying=!!o.flying;
  const hip=[lean,0,.82],chest=[lean,0,1.19];
  const footZ=flying?.04:0;
@@ -76,7 +76,7 @@ export function visitorPersonModel(o,wind=0){
  const head=performer?[lean+.025,0,1.73]:[lean,0,1.66];
  oval(...head,performer?.49:.38,performer?.49:.38,performer?.51:.42,skin);
  // Rounded bowl fringe, separate ears, jaw and curved head silhouette.
- const hair=performer?'#30231f':driver?'#49413a':'#543b30';
+ const hair=o.hair||(performer?'#30231f':driver?'#49413a':'#543b30');
  oval(head[0]-.045,0,head[2]+.155,performer?.57:.46,performer?.57:.45,performer?.29:.24,hair);
  oval(head[0]-.15,0,head[2]+.03,performer?.32:.23,performer?.54:.43,.24,hair);if(performer){oval(head[0]+.12,0,head[2]+.16,.30,.54,.15,'#392923');oval(head[0]-.07,0,head[2]+.245,.39,.40,.11,'#504036');}
  for(const y of performer?[-.245,.245]:[-.19,.19])oval(head[0]-.02,y,head[2]-.015,.10,.075,.12,skin);
@@ -90,7 +90,8 @@ export function visitorPersonModel(o,wind=0){
  let balloonHand;
  for(const side of [-1,1]){
   const shoulder=[lean,side*.25,1.34],elbow=[.12,side*.35,1.10+.10*swing*side],hand=[.17+swing*.17*side,side*.37,.93+Math.max(0,swing*side)*.22];
-  if(performer&&side===-1&&o.balo>.01){elbow[2]=1.37;hand[0]=.14;hand[1]=-.48;hand[2]=1.55;balloonHand=hand}
+  if(o.handTargets?.[side===-1?0:1]){const target=o.handTargets[side===-1?0:1];hand[0]=target[0];hand[1]=target[1];hand[2]=target[2];elbow[0]=target[0]*.46;elbow[1]=side*.34;elbow[2]=1.08+(target[2]-1)*.52}
+  else if(performer&&side===-1&&o.balo>.01){elbow[2]=1.37;hand[0]=.14;hand[1]=-.48;hand[2]=1.55;balloonHand=hand}
   else if(o.phone&&!driver){elbow[0]=.20;elbow[2]=1.25;hand[0]=.39;hand[1]=side*.11;hand[2]=1.53}
   else if(o.gesture||o.up){const raise=clamp(o.gesture||.7);elbow[0]=.12;elbow[2]=1.25+raise*.12;hand[0]=.29;hand[2]=1.18+raise*.46}
   limb(shoulder,elbow,.17,sleeve);oval(...elbow,.16,.16,.16,sleeve);limb(elbow,hand,.14,sleeve);oval(...hand,.13,.13,.16,skin);
@@ -108,3 +109,4 @@ export function visitorPersonModel(o,wind=0){
  }
  return parts;
 }
+

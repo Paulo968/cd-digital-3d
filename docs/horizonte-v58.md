@@ -76,3 +76,12 @@ Usar referências fotográficas de cada local, respeitar a posição no mapa e c
 - [x] Câmera de palco, aproximação durante a execução, abertura e fechamento da cortina e retorno à plateia que se levanta para aplaudir.
 - [x] Enquadramento vertical específico para celular, com a cidade fora da renderização durante o recital.
 - [ ] Conferir áudio, fluidez e enquadramento no celular físico.
+
+
+## V64 · Entrevista e luz no céu
+
+- [x] Repórteres, câmeras e visitante com modelos arredondados em malha pixel local; aproximação de câmera durante cada fala original.
+- [x] Desfecho imaginário: chegada da nave apenas após a resposta, abertura do feixe, subida completa do visitante, partida e reação da plateia.
+- [x] Efeitos sonoros próprios da nave com início e encerramento associados à coreografia; sair ou rever cancela os sons pendentes.
+- [x] Saída direta para a cidade, legendas originais e ocorrência da Doca 07 isolada por visita.
+- [ ] Conferir volume, fluidez e enquadramento em celular físico.
