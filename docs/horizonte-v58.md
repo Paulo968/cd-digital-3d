@@ -103,3 +103,8 @@ Usar referências fotográficas de cada local, respeitar a posição no mapa e c
 - [x] Entrada direta sem menu por cima; cancelar/repetir a faixa e conservar a câmera externa. Camila permanece na implementação anterior.
 - [ ] Conferir áudio e fluidez no alto-falante/tela do celular físico.
 - [ ] Próxima etapa: Casa da Camila.
+
+## V68 · Correção de pose na Casa do Saulo
+- [x] Família sentada olhando para a lareira e Saulo, com vista de costas em três quartos e encosto do sofá em primeiro plano.
+- [x] Saulo de frente para a família; violino compacto apoiado sob o queixo, mão no braço do instrumento, arco com crina e vareta alinhadas à ponte durante todas as notas.
+- [x] Música, final do abraço, entrada e saída mantidos.

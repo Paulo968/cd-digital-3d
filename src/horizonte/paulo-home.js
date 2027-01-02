@@ -82,6 +82,12 @@ export function drawPauloHome(canvas,lit=true,time=0,mobile=false){
  if(!lit){g.fillStyle='#13273f50';g.fillRect(-250,-200,1200,1000);glow(4.85,.86,.85);glow(2.2,7.4,1.9);glow(9.5,6.4,2.4);glow(8.7,.75,1.5)}
  if(!lit){
   drawSauloFamily(g,p,time);
+  // The high backrest is in front of the seated characters from this camera.
+  // Paint it over their hips, so the family really sits facing the fireplace.
+  box(2.8,6.76,3.55,.3,.47,.72,['#996b4e','#654639','#4d382e']);
+  for(let x=2.98;x<6.3;x+=1.08)line([[x,7.065,.58],[x,7.065,1.14]],'#4b322b',1);
+  line([[2.85,7.07,1.12],[6.3,7.07,1.12]],'#ba8c67',1);
+
   // Warm flicker across the room and characters, with a gentle edge vignette.
   const [fx,fy]=p(4.85,.86,.85);const firelight=g.createRadialGradient(fx,fy,1,fx,fy,150);
   firelight.addColorStop(0,'rgba(255,171,85,'+(.16+.025*Math.sin(time*7))+')');firelight.addColorStop(1,'rgba(255,171,85,0)');g.fillStyle=firelight;g.fillRect(fx-150,fy-150,300,300);
