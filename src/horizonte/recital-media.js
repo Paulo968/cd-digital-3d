@@ -42,11 +42,15 @@ export function encodeRecitalWav(samples,sampleRate=24000){
  for(let i=0;i<samples.length;i++)v.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,samples[i]))*32767),true);
  return bytes;
 }
+// TimGM6mb, GM program 40 (sampled solo violin). The MP3 is our own rendering
+// of the historical score, not a commercial recording. The PCM renderer remains
+// available as a fallback on browsers that cannot load or decode the asset.
 export function createRecitalMedia(){
- const audio=document.createElement('audio');audio.id='theatre-audio';audio.preload='auto';audio.hidden=true;audio.volume=1;audio.muted=false;
- let url=null;
- const prepare=()=>{if(!url){url=URL.createObjectURL(new Blob([encodeRecitalWav(renderRecitalPCM())],{type:'audio/wav'}));audio.src=url;audio.load()}};
+ const audio=document.createElement('audio');audio.id='theatre-audio';audio.preload='none';audio.hidden=true;audio.volume=1;audio.muted=false;
+ let source=null,fallbackUrl=null;
+ const prepare=()=>{if(!source){source='./paganini-violin.mp3?v=46';audio.src=source;audio.load()}};
+ function useFallback(){if(!fallbackUrl){fallbackUrl=URL.createObjectURL(new Blob([encodeRecitalWav(renderRecitalPCM())],{type:'audio/wav'}))}source=fallbackUrl;audio.src=source;audio.load()}
  const stop=()=>{audio.pause();if(audio.readyState>0)audio.currentTime=0};
- function play(){prepare();stop();audio.muted=false;audio.volume=1;return audio.play()}
- return {audio,prepare,play,stop};
+ function play(){prepare();if(audio.error&&source!==fallbackUrl)useFallback();stop();audio.muted=false;audio.volume=1;return audio.play()}
+ return {audio,prepare,play,stop,useFallback};
 }

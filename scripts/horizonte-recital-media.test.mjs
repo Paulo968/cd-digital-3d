@@ -17,5 +17,15 @@ test('Native player calls play immediately, is unmuted and can restart or stop',
  let loads=0,plays=0,pauses=0;
  const audio={readyState:1,currentTime:8,load(){loads++},play(){plays++;return Promise.resolve()},pause(){pauses++}};
  const original=globalThis.document;globalThis.document={createElement:()=>audio};
- try{const p=createRecitalMedia();const result=p.play();assert.equal(plays,1);assert.equal(audio.muted,false);assert.equal(audio.volume,1);assert.equal(audio.currentTime,0);await result;await p.play();assert.equal(plays,2);assert.equal(loads,1);p.stop();assert.ok(pauses>=3);URL.revokeObjectURL(audio.src)}finally{globalThis.document=original}
+ try{const p=createRecitalMedia();const result=p.play();assert.equal(plays,1);assert.equal(audio.muted,false);assert.equal(audio.volume,1);assert.match(audio.src,/paganini-violin\.mp3/);assert.equal(audio.currentTime,0);await result;await p.play();assert.equal(plays,2);assert.equal(loads,1);p.stop();assert.ok(pauses>=3);p.useFallback();assert.match(audio.src,/^blob:/);URL.revokeObjectURL(audio.src)}finally{globalThis.document=original}
+});
+
+import {performerPose,drawPaganiniSprite} from '../src/horizonte/paganini-sprite.js';
+test('Score-driven sprite changes bow strokes and bows to the audience',()=>{
+ const t=recitalTiming.intro;
+ assert.notDeepEqual(performerPose(t+.01,'playing'),performerPose(t+.07,'playing'));
+ assert.ok(performerPose(recitalTiming.musicEnd+1,'applause').bowing>.5);
+ let shapes=0;const ctx={save(){},restore(){},translate(){},scale(){},rotate(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){shapes++},stroke(){shapes++},fillRect(){shapes++}};
+ for(const [time,phase] of [[t+1,'playing'],[recitalTiming.musicEnd+1,'applause']])drawPaganiniSprite(ctx,time,phase);
+ assert.ok(shapes>180);
 });

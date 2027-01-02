@@ -61,3 +61,8 @@ A limusine é um veículo cenográfico com espera por tráfego próximo, não um
 - [x] Teatro das Almas em terreno livre, estilo romano original; interior isolado da renderização urbana, apresentação noturna, aplausos e cortina.
 - [x] Trecho final de Paganini, Capricho 24, edição Ricordi c.1818–20, p.46, chapa 403 (IMSLP 330985); síntese própria, sem gravação comercial.
 - [ ] Validar com Paulo antes de concluir a etapa 3.
+
+### V46 — acabamento de Paganini
+- [x] Personagem original em pixel art, maior e detalhado, com arco vinculado às notas e reverência após o recital.
+- [x] Violino solo renderizado localmente com banco de amostras TimGM6mb (licença GPL-2), em MP3 leve; fonte e créditos em docs/horizonte-paganini-audio.md.
+- [ ] Validar o novo timbre no celular de Paulo.

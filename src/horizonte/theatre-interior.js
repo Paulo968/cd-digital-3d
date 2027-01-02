@@ -1,4 +1,5 @@
 import {recitalTiming,recitalPhase} from './recital-score.js';
+import {drawPaganiniSprite} from './paganini-sprite.js';
 import {createRecitalMedia} from './recital-media.js';
 const clamp=x=>Math.max(0,Math.min(1,x));
 export function drawTheatreInterior(canvas,t=-1){
@@ -26,27 +27,8 @@ export function drawTheatreInterior(canvas,t=-1){
  f(116,449,728,9,'#cb9d61');f(116,458,728,21,'#624034');f(0,480,960,120,'#30232a');
  const light=g.createRadialGradient(480,248,16,480,248,238);light.addColorStop(0,'#ffe2a53d');light.addColorStop(1,'#ffd28a00');g.fillStyle=light;g.fillRect(235,70,490,410);
  poly([[430,64],[530,64],[625,421],[335,421]],'#ffdc9a13');
- // Performer: tall silhouette, detailed face, moving arms and violin.
- const bow=playing?Math.sin(t*20)*22:0,lean=clapping?Math.sin(Math.min(1,(t-recitalTiming.musicEnd)/1.6)*Math.PI)*23:0;
- g.save();g.translate(480,365);g.rotate(lean*Math.PI/180);
- f(-32,0,67,7,'#573627');f(-20,-35,13,38,'#171b25');f(9,-35,13,38,'#20232d');f(-24,1,21,7,'#10151c');f(6,1,23,7,'#10151c');
- poly([[-28,-111],[24,-111],[31,-37],[15,-29],[0,-53],[-14,-29],[-31,-37]],'#131923');
- poly([[-19,-111],[0,-86],[20,-111],[13,-65],[-13,-65]],'#ded4c1');
- poly([[-14,-105],[-3,-99],[-13,-94]],'#a88c6d');poly([[14,-105],[3,-99],[13,-94]],'#a88c6d');
- f(-4,-88,8,5,'#19212b');f(-3,-77,6,6,'#b2966e');
- // Face, expressive eyebrows and dark curls.
- f(-17,-144,36,33,'#c28c65');f(-13,-141,27,30,'#e0ac81');f(5,-120,12,5,'#b77959');f(-9,-130,6,3,'#45322b');f(7,-130,6,3,'#45322b');f(-10,-135,9,3,'#573b32');f(6,-135,9,3,'#573b32');f(-2,-126,5,8,'#b77a5d');f(-5,-116,13,2,'#834f40');
- for(const [x,y,w,h] of [[-23,-151,14,24],[-17,-158,18,14],[-3,-159,18,13],[12,-151,12,32],[-24,-137,9,20],[17,-126,9,20]])f(x,y,w,h,'#2e2529');
- f(-17,-153,11,4,'#5c453a');f(3,-153,9,4,'#554038');
- // Violin under the chin, neck pointing left. Arms and bow cross naturally.
- line([-22,-105],[-55,-86],'#252936',15);line([-55,-86],[-74,-112],'#d9aa81',8);
- line([25,-104],[43,-80+bow*.25],'#313444',15);line([43,-80+bow*.25],[9,-93+bow*.3],'#dca680',8);
- g.save();g.translate(-19,-110);g.rotate(-.20);
- poly([[-17,-13],[-5,-17],[4,-12],[9,-7],[17,-9],[24,-4],[24,6],[17,12],[8,10],[4,15],[-7,17],[-18,11],[-23,4],[-22,-5]],'#703d29');
- poly([[-17,-10],[-5,-14],[3,-9],[7,-4],[17,-6],[21,-2],[21,5],[14,9],[6,6],[2,12],[-7,14],[-17,8],[-19,1]],'#b66c38');
- f(-14,-7,10,4,'#e8ae62');f(3,-5,3,14,'#462b27');f(-19,-3,7,6,'#402830');f(-59,-4,42,6,'#66412e');f(-65,-6,8,10,'#854e32');f(-64,5,4,4,'#352b2b');f(-62,-3,71,1,'#f1d0a1');f(-62,0,71,1,'#bc9c73');f(-62,2,71,1,'#e8bc8c');
- g.restore();if(!closing&&phase!=='waiting'){line([7+bow*.6,-146],[18+bow*.6,-58],'#a36b48',4);line([10+bow*.6,-146],[21+bow*.6,-58],'#ecd3a6',2)}
- g.restore();
+ // Original larger pixel-art sprite, animated from the score.
+ drawPaganiniSprite(g,t,phase);
  // Only the front rows are shown, as seen from a seat just behind them.
  const people=['#73505a','#345761','#70594a','#42505d','#6a3e50','#615744'];
  for(let row=0;row<2;row++)for(let i=0;i<9;i++){
