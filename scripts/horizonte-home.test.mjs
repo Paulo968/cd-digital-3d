@@ -13,7 +13,10 @@ test('Interior draws on demand in day and night without network assets',()=>{
 
 import {drawTheatreInterior} from '../src/horizonte/theatre-interior.js';
 import {recitalTiming} from '../src/horizonte/recital-score.js';
-test('Theatre canvas renders all recital phases without external art',()=>{
- let rects=0;const ctx={setTransform(){},translate(){},scale(){},rotate(){},save(){},restore(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){},stroke(){},arc(){},fillRect(){rects++},createRadialGradient(){return{addColorStop(){}}}};
- const canvas={getContext:()=>ctx};for(const t of [-1,0,3,recitalTiming.musicEnd+1,recitalTiming.applauseEnd+1,recitalTiming.curtainEnd+1])drawTheatreInterior(canvas,t);assert.ok(rects>1500);
+test('Theatre canvas renders all recital phases with local depth-tested art',()=>{
+ let rects=0,frames=0,visible=0;
+ const ctx={setTransform(){},translate(){},scale(){},rotate(){},save(){},restore(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){},stroke(){},arc(){},ellipse(){},rect(){},clip(){},fillRect(){rects++},drawImage(){frames++},createRadialGradient(){return{addColorStop(){}}}};
+ const raster={createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4)}},putImageData(image){visible=0;for(let i=3;i<image.data.length;i+=4)if(image.data[i])visible++;assert.ok(visible>1500)}};
+ const original=globalThis.document;globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>raster})};
+ try{for(const [width,height] of [[960,600],[640,720]]){const canvas={width,height,getContext:()=>ctx};for(const t of [-1,0,3,recitalTiming.musicEnd+1,recitalTiming.applauseEnd+1,recitalTiming.curtainEnd+1])drawTheatreInterior(canvas,t)}assert.ok(rects>1500);assert.equal(frames,12)}finally{globalThis.document=original}
 });
