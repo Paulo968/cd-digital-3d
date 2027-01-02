@@ -23,16 +23,16 @@ export function limousineParts(time=0,open=true,moving=true,showDoor=0,frontDoor
  if(!open)b(-1.34,0,1.54,.95,1.25,.10,'#68828c');
  if(open&&!hidePassenger){
   // Original blocky retro outfit and bowl-shaped hair. Torso emerges above roof.
-  const x=-1.34,sk='#e5b391',hair='#483026',jacket='#df7852',shirt='#e7d6ad';
+  const x=-1.34,sk='#e5b391',hair='#483026',jacket='#ad416b',sleeves='#574d8b',shirt='#e5b76b';
   b(x,0,1.3,.43,.53,.36,'#658ba5');b(x,0,1.62,.43,.66,.49,jacket);
-  b(x+.23,0,1.72,.035,.28,.33,shirt);b(x,0,2.08,.23,.27,.15,sk);
+  b(x,0,1.95,.44,.66,.15,sleeves);b(x+.23,0,1.72,.035,.045,.33,shirt);b(x,0,2.08,.23,.27,.15,sk);
   b(x+.03,0,2.22,.45,.48,.39,sk);
-  b(x-.045,0,2.47,.58,.60,.22,hair);b(x-.22,0,2.25,.15,.55,.27,hair);
-  for(const y of [-.255,.255]){b(x-.06,y,2.33,.39,.10,.23,hair);b(x+.267,y*.46,2.38,.035,.10,.056,'#44322e')}
+  b(x-.045,0,2.47,.58,.60,.13,hair);b(x-.045,0,2.60,.48,.49,.09,hair);b(x-.05,0,2.67,.33,.36,.04,'#4b3427');b(x-.22,0,2.25,.15,.55,.27,hair);
+  for(const y of [-.255,.255]){b(x-.06,y,2.33,.39,.10,.23,hair);b(x+.267,y*.46,2.38,.035,.16,.075,'#a63547');b(x+.29,y*.46,2.38,.035,.13,.05,'#24232c')}
   b(x+.268,0,2.275,.045,.14,.04,'#9a5843');
   const wave=(moving?Math.sin(time*3.8):0)*.10;
-  b(x,.43,1.79,.24,.23,.30,jacket);b(x+.06,.62,1.86,.22,.30,.19,jacket);b(x+.11,.76,1.84,.20,.16,.17,sk);
-  b(x,-.42,1.81,.24,.23,.34,jacket);b(x+.05,-.56,2.06+wave,.19,.20,.42,jacket);b(x+.05,-.56,2.45+wave,.20,.20,.18,sk);
+  b(x,.43,1.79,.24,.23,.30,sleeves);b(x+.06,.62,1.86,.22,.30,.19,sleeves);b(x+.11,.76,1.84,.20,.16,.17,sk);
+  b(x,-.42,1.81,.24,.23,.34,sleeves);b(x+.05,-.56,2.06+wave,.19,.20,.42,sleeves);b(x+.05,-.56,2.45+wave,.20,.20,.18,sk);
  }
  // Stepped hinged door overlays for the original staged event (left side).
  for(const [x,q] of [[-1.55,showDoor],[2.55,frontDoor]])if(q>.02){b(x,-1.075,.55,.88,.065,.89,'#34454a');const angle=q*1.19;for(let i=0;i<7;i++){const u=(i+.5)/7*.88;b(x-.44+u*Math.cos(angle),-1.09-u*Math.sin(angle),.55,.15,.13,.56,cream);b(x-.44+u*Math.cos(angle),-1.09-u*Math.sin(angle),1.11,.15,.10,.33,glass)}}
@@ -41,3 +41,4 @@ export function limousineParts(time=0,open=true,moving=true,showDoor=0,frontDoor
  for(const y of [-.75,.75]){b(4.69,y,.78,.06,.39,.17,'#ffefb1');b(-4.69,y,.78,.06,.37,.17,'#b2524d')}
  return parts;
 }
+
