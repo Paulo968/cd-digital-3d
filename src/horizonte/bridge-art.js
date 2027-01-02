@@ -254,13 +254,18 @@ export function createBridgePainter(makeCanvas){
    banks(bg,w,h,horizon,water,past);
    if(!past)for(const b of nova?[newBridge]:crossings){
     // The curved approach beyond the right bank is behind the riverside trees.
-    span(rg,(x,y,z)=>proj(x,y,-z),b,0,false,false,true);
+    span(rg,(x,y,z)=>{
+     const [a,k]=proj(x,y,-z);
+     return [a+1.35*sin(k*1.58),k];
+    },b,0,false,false,true);
    }
   }
   g.drawImage(back,0,0);
   if(!past){
    g.globalAlpha=.29;
-   for(let i=Math.ceil(horizon);i<h;i+=3)g.drawImage(reflection,0,i,w,3,Math.sin(i*1.58+t*3)*2.25,i,w,3);
+   // Copy the cached reflection once. Hundreds of narrow canvas copies
+   // would force some software renderers to snapshot the same bitmap.
+   g.drawImage(reflection,sin(t*2.4)*1.35,cos(t*1.7)*.65);
    g.globalAlpha=1;
   }
   for(let i=0;i<84;i++){

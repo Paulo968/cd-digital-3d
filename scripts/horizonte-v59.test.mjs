@@ -51,16 +51,20 @@ test('V59 midnight needs a close camera and a continuous stay, never the ghost t
 });
 
 test('V59 portrait and landscape projection has finite vertices in both eras',()=>{
- let draws=0;
+ let draws=0,copies=0;
  const check=(...v)=>{assert.ok(v.every(Number.isFinite));draws++};
  const g={fillRect:check,moveTo:check,lineTo:check,ellipse:check,arc:check,scale:check,translate:check,
   createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}}),
-  beginPath(){},stroke(){},fill(){},save(){},restore(){},closePath(){},drawImage(){}};
+  beginPath(){},stroke(){},fill(){},save(){},restore(){},closePath(){},drawImage(){copies++}};
  const paint=createBridgePainter(()=>({getContext:()=>g}));
  for(const [w,h] of [[320,568],[844,390]]){
   for(const view of ['old','nova','past']){
    draws=0;
-   for(const t of [1,6,12,17,25])paint(g,w,h,view,t,t===1);
+   for(const t of [1,6,12,17,25]){
+    copies=0;
+    paint(g,w,h,view,t,t===1);
+    assert.ok(copies<=2,'Only the background and reflection may be copied per frame');
+   }
    assert.ok(draws>1000);
   }
  }
