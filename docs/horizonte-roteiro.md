@@ -107,3 +107,10 @@ A limusine é um veículo cenográfico com espera por tráfego próximo, não um
 - [x] Balões coloridos, voo fantástico com câmera acompanhando a subida, desfecho de humor gravado em português e legenda sincronizada.
 - [x] Voltar e rever sem alterar permanentemente horário, clima, conteúdo musical protegido ou geometria urbana.
 - [ ] Conferência de V52 no celular de Paulo; revisão final da etapa 4.
+
+### V53 — visitante expressivo e áudio sincronizado
+- [x] Sprite ilustrado original, cabelo arredondado, óculos estreitos, jaqueta bicolor, jeans boca de sino, mãos e sapatos articulados.
+- [x] Plano próximo durante a dança e retorno ao plano geral antes do voo.
+- [x] Tentativa automática de áudio ao entrar; a cena aguarda quando a política de reprodução do navegador impede som. Primeira interação normal já libera quando suportada; opção explícita sem som.
+- [x] Volume da trilha do espetáculo reforçado, fala e efeitos preservados.
+- [ ] Validar áudio e legibilidade no dispositivo de Paulo antes de fechar a etapa 4.

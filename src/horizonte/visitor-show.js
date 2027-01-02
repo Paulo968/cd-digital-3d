@@ -9,6 +9,7 @@ const point=(u,v,z=0)=>({x:visitorStage.x+Math.cos(visitorStage.a)*u+Math.sin(vi
 const turn=(a,b,q)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*q;
 export const showCues=Object.freeze([[4.6,'brake'],[6.4,'door'],[9.8,'camera'],[12,'camera'],[15.0,'camera'],[18.3,'balloons'],[20.1,'lift'],[23.2,'camera'],[driverAt,'driver']]);
 export function showEvents(previous,next){return showCues.filter(([at])=>at>previous&&at<=next).map(([at,id])=>({at,id}))}
+export const visitorAudioReady=(age,audible,silent=false)=>age>=showDuration||audible||silent;
 export function createVisitorShow(){return {age:showDuration,active:false}}
 export function startVisitorShow(s){if(!visitorStage)return false;s.age=0;s.active=true;return true}
 export function stopVisitorShow(s){s.age=showDuration;s.active=false}
@@ -36,3 +37,4 @@ export function visitorShowObjects(s){
  const obj=(id,kind,v)=>({...v,id,kind,layer:'actor',indoor:false,time:p.t,x:v.x-plot.x,y:v.y-plot.y});
  const out=[obj('show-limousine','limousine',{...p.car,name:'Limusine misteriosa',z:0})];if(p.performer.visible)out.push(obj('show-performer','visitor-performer',p.performer));if(p.driver.visible)out.push(obj('show-driver','visitor-driver',p.driver));for(let i=0;i<p.crowd.length;i++)if(p.crowd[i].visible)out.push(obj('show-crowd-'+i,'visitor-spectator',p.crowd[i]));return out;
 }
+

@@ -16,10 +16,11 @@ export function makeVisitorMusic(ctx,master){
  let next=0,step=0,active=false,showMode=false;
  const tone=(t,n,d,vol,type='triangle')=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=hz(n);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(bus);o.start(t);o.stop(t+d+.02)};
  const kick=t=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(115,t);o.frequency.exponentialRampToValueAtTime(43,t+.15);g.gain.setValueAtTime(.075,t);g.gain.exponentialRampToValueAtTime(.0001,t+.17);o.connect(g).connect(bus);o.start(t);o.stop(t+.18)};
- function update(level,show=false){const t=ctx.currentTime;if(show!==showMode){showMode=show;active=false}const volume=Math.max(0,Math.min(1,level));bus.gain.setTargetAtTime(volume*.72,t,.1);
+ function update(level,show=false){const t=ctx.currentTime;if(show!==showMode){showMode=show;active=false}const volume=Math.max(0,Math.min(1,level));bus.gain.setTargetAtTime(volume*(show?2.4:.72),t,.1);
   if(volume<.015){active=false;return}if(!active){active=true;next=t+.04;step=0}
   if(next<t-.1){next=t+.025}
-  while(next<t+.18){const i=step%64,barBeat=i/4;if(i%8===0)tone(next,(showMode?danceBass:bass)[Math.floor(i/8)],beat*.62,.075,'sine');if(showMode?i%4===0:i%16===0||i%16===10)kick(next);if(i%8===4)tone(next,79,.055,.012,'square');if(showMode&&i%4===2)tone(next,86,.034,.008,'square');for(const [at,n,d] of (showMode?dancePhrase:phrase))if(at===barBeat)tone(next,n,d*beat,.047,'triangle');next+=beat/4;step++}
+  while(next<t+.18){const i=step%64,barBeat=i/4;if(i%8===0)tone(next,(showMode?danceBass:bass)[Math.floor(i/8)],beat*.62,showMode?.115:.075,'sine');if(showMode?i%4===0:i%16===0||i%16===10)kick(next);if(i%8===4)tone(next,79,.055,.012,'square');if(showMode&&i%4===2)tone(next,86,.034,.008,'square');for(const [at,n,d] of (showMode?dancePhrase:phrase))if(at===barBeat)tone(next,n,d*beat,.047,'triangle');next+=beat/4;step++}
  }
  return{update,stop:()=>{active=false;bus.gain.setTargetAtTime(0,ctx.currentTime,.06)}}
 }
+
