@@ -85,3 +85,5 @@ Usar referências fotográficas de cada local, respeitar a posição no mapa e c
 - [x] Efeitos sonoros próprios da nave com início e encerramento associados à coreografia; sair ou rever cancela os sons pendentes.
 - [x] Saída direta para a cidade, legendas originais e ocorrência da Doca 07 isolada por visita.
 - [ ] Conferir volume, fluidez e enquadramento em celular físico.
+
+- [x] V65: vegetação arredondada mais baixa à frente, rosto visível, feixe mais luminoso, subida mais longa e relógio coerente com o crepúsculo da cena.

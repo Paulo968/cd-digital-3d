@@ -6,8 +6,8 @@ import {hash} from './geography.js';
 import {pixelMeshTriangles,paintPixelMesh} from './visitor-pixel.js';
 import {alienModel,reporterModel,shipModel} from './station-show-model.js';
 export const visitor={x:secret.x+9,y:secret.y-10};
-export const pressDuration=20.2, questionAt=2.9, questionEnd=5.65, speechAt=6.45, speechEnd=10.1;
-export const arrivalAt=10.35,beamAt=12.45,liftAt=13.05,boardedAt=15.8,departureAt=16.2,shipGoneAt=18.9;
+export const pressDuration=23, questionAt=2.9, questionEnd=5.65, speechAt=6.45, speechEnd=10.1;
+export const arrivalAt=10.35,beamAt=12.45,liftAt=13.05,boardedAt=17.4,departureAt=17.95,shipGoneAt=21.5;
 export const reporter={x:secret.x+5,y:secret.y-10};
 export const reporterQuestion='Você poderia deixar um recado para a população?';
 export const visitorReply='Busquem conhecimento… conhecimento!';
@@ -38,7 +38,7 @@ export function visitorRise(age){return smooth((age-1.4)/1.3)*(1-smooth((age-(bo
 export function saucerPose(t){
  const appear=smooth((t-arrivalAt)/1.8),leave=smooth((t-departureAt)/(shipGoneAt-departureAt)),
   visible=t>=arrivalAt&&t<shipGoneAt,beam=smooth((t-beamAt)/.45)*(1-smooth((t-boardedAt)/.35)),lift=smooth((t-liftAt)/(boardedAt-liftAt));
- return {x:visitor.x+9*(1-appear)+12*leave,y:visitor.y+6*(1-appear)-9*leave,z:7.2+8.6*(1-appear)+14.5*leave+.08*Math.sin(t*2),visible,fade:appear*(1-smooth((t-(shipGoneAt-.55))/.55)),beam,lift,alienZ:-1.10*(1-smooth((t-1.4)/1.3))+5.85*lift,alienFade:visitorRise(t)};
+ return {x:visitor.x+9*(1-appear)+12*leave,y:visitor.y+6*(1-appear)-9*leave,z:7.2+8.6*(1-appear)+14.5*leave+.08*Math.sin(t*2),visible,fade:appear*(1-smooth((t-(shipGoneAt-.55))/.55)),beam,lift,alienZ:-1.10+1.40*smooth((t-1.4)/1.3)+5.55*lift,alienFade:visitorRise(t)};
 }
 export const pressFxCues=Object.freeze([[arrivalAt,'arrival'],[beamAt,'beam'],[departureAt,'departure']]);
 export function pressEffects(previous,next){return pressFxCues.filter(([at])=>at>previous&&at<=next).map(([at,id])=>({at,id}))}
@@ -49,11 +49,22 @@ export function pressFrame(t,w,h){
  shot(reporter.x,reporter.y,1.10,portrait,smooth((t-1.55)/1.15)*(1-smooth((t-questionEnd)/.62)));
  shot(visitor.x,visitor.y,1.24,portrait,smooth((t-5.65)/.80)*(1-smooth((t-9.85)/.75)));
  shot(visitor.x,visitor.y,3.6,shipZoom,smooth((t-9.85)/1)*(1-smooth((t-departureAt)/.65)));
- shot(p.x,p.y,p.z,shipZoom*.82,smooth((t-departureAt)/.65)*(1-smooth((t-18.3)/.8)));
+ shot(p.x,p.y,p.z,shipZoom*.82,smooth((t-departureAt)/.65)*(1-smooth((t-(shipGoneAt-.65))/.8)));
  return {x,y,z,scale};
 }
 function shadow(g,screen,s,x,y,rx=.55,ry=.22){const [a,b]=screen(x,y);g.fillStyle='#26382144';g.beginPath();g.ellipse(a,b,rx*s,ry*s,0,0,Math.PI*2);g.fill()}
-function bush(g,screen,s,x,y,k,age){shadow(g,screen,s,x,y,1.1,.55);const m=mesh(g,screen,s,{x,y}),b=m.box;const colors=['#354f35','#4d713f','#628947','#7b9c4d','#486740'];for(let i=0;i<17;i++){const a=hash(i,k,2)*Math.PI*2,r=Math.sqrt(hash(i,k,4))*.91,dx=Math.cos(a)*r,dy=Math.sin(a)*r,z=.24+hash(i,k,8)*.5;const h=.52+hash(i,k,9)*.43;const sway=visitorRise(age)*Math.sin(age*8+i)*.07;b(dx-.26+sway,dy-.28,z,.53+hash(i,k,6)*.21,.55,h,colors[i%colors.length])}m.flush()}
+export function bushParts(k,age,front){
+ const colors=['#425f39','#527745','#6b8e4f','#789e5e','#365a42'],parts=[],rise=visitorRise(age),height=front?.54:.80;
+ for(let i=0;i<10;i++){const a=hash(i,k,2)*Math.PI*2,r=Math.sqrt(hash(i,k,4))*.66,z=.24+hash(i,k,8)*height*.32,sway=rise*Math.sin(age*6+i)*.045;
+  parts.push({kind:'oval',center:[Math.cos(a)*r+sway,Math.sin(a)*r,z],size:[.62+hash(i,k,6)*.24,.65+hash(i,k,7)*.22,height*(.63+hash(i,k,9)*.36)],color:colors[i%colors.length]});
+ }
+ return parts;
+}
+function bush(g,screen,s,x,y,k,age,w,h){
+ const [sx,sy]=screen(x,y);if(sx<-s*2||sx>w+s*2||sy<-s*2||sy>h+s*2)return;
+ const front=(x-visitor.x)-(y-visitor.y)>0;
+ shadow(g,screen,s,x,y,.93,.45);localMesh(g,screen,s,bushParts(k,age,front),x,y,0,0,w,h,1,8);
+}
 function actor(g,screen,s,row,i,age){const [dx,dy,role,color]=row,x=secret.x+dx,y=secret.y+dy,a=Math.atan2(visitor.y-y,visitor.x-x),active=age>1&&age<11.8,wave=Math.sin(age*5+i);shadow(g,screen,s,x,y);const m=mesh(g,screen,s,{x,y,a}),b=m.box,L=m.limb;
  const skin=['#d2a27c','#a87a55','#e4b88a','#8c5d42'][i%4],hair=['#46362b','#2c2723','#76563c'][i%3];
  if(role==='camera'){personMesh(m,{color,skin,hair,handTargets:[[.35,-.27,1.54],[.48,.18,1.36]]});b(-.06,-.30,1.53,.63,.37,.29,'#283640');b(.55,-.25,1.59,.25,.27,.20,'#54646d');b(.79,-.20,1.62,.04,.17,.14,'#203039');b(.01,-.33,1.72,.19,.09,.10,'#c5634e');b(.25,-.28,1.83,.25,.22,.08,'#59666a')}
@@ -64,10 +75,10 @@ function actor(g,screen,s,row,i,age){const [dx,dy,role,color]=row,x=secret.x+dx,
  if((role==='camera'||role==='tripod')&&age>=2.4&&age<10.3&&(age*2.9+i*.37)%1<.085){const [px,py]=screen(x+.55*Math.cos(a),y+.55*Math.sin(a));g.fillStyle='#fff9d3';g.fillRect(px-1,py-s*1.4,Math.max(2,s*.42),Math.max(2,s*.42))}
 }
 // New CPU-rendered miniatures; in the close shots even hands and camera lenses use depth testing.
-function localMesh(g,screen,s,parts,x,y,z,a,w,h,fade=1){
+function localMesh(g,screen,s,parts,x,y,z,a,w,h,fade=1,detail=0){
  const [cx,ground]=screen(x,y),cy=ground-z*s*.8660254;
  if(cx<-s*4||cx>w+s*4||cy<-s*4||cy>h+s*4||fade<.01)return;
- g.save();g.globalAlpha*=fade;paintPixelMesh(g,pixelMeshTriangles(parts,s,a),cx,cy,w,h);g.restore();
+ g.save();g.globalAlpha*=fade;paintPixelMesh(g,pixelMeshTriangles(parts,s,a,detail),cx,cy,w,h);g.restore();
 }
 function detailedActor(g,screen,s,row,i,age,p,w,h){
  const [dx,dy,role]=row,x=secret.x+dx,y=secret.y+dy,[sx,sy]=screen(x,y);if(sx<-s*2||sx>w+s*2||sy<-s*2||sy>h+s*3)return;
@@ -78,10 +89,10 @@ function detailedActor(g,screen,s,row,i,age,p,w,h){
 function drawBeam(g,screen,s,p,age){
  if(p.beam<.01)return;const [x,y]=screen(p.x,p.y),top=y-(p.z-.73)*s*.866,ground=y,half=1.55*s,q=p.beam;
  g.save();g.globalCompositeOperation='screen';
- const pool=g.createRadialGradient(x,ground,0,x,ground,half*1.22);pool.addColorStop(0,'rgba(166,255,211,'+(.43*q)+')');pool.addColorStop(1,'rgba(82,217,197,0)');g.fillStyle=pool;g.beginPath();g.ellipse(x,ground,half*1.2,half*.56,0,0,Math.PI*2);g.fill();
- const beam=g.createLinearGradient(0,top,0,ground);beam.addColorStop(0,'rgba(219,255,224,'+(.70*q)+')');beam.addColorStop(.48,'rgba(105,231,205,'+(.33*q)+')');beam.addColorStop(1,'rgba(121,254,197,'+(.13*q)+')');
+ const pool=g.createRadialGradient(x,ground,0,x,ground,half*1.22);pool.addColorStop(0,'rgba(166,255,211,'+(.70*q)+')');pool.addColorStop(1,'rgba(82,217,197,0)');g.fillStyle=pool;g.beginPath();g.ellipse(x,ground,half*1.2,half*.56,0,0,Math.PI*2);g.fill();
+ const beam=g.createLinearGradient(0,top,0,ground);beam.addColorStop(0,'rgba(219,255,224,'+(.96*q)+')');beam.addColorStop(.48,'rgba(105,231,205,'+(.61*q)+')');beam.addColorStop(1,'rgba(121,254,197,'+(.32*q)+')');
  g.fillStyle=beam;g.beginPath();g.moveTo(x-.40*s,top);g.lineTo(x+.40*s,top);g.lineTo(x+half,ground);g.quadraticCurveTo(x,ground+half*.55,x-half,ground);g.closePath();g.fill();
- g.fillStyle='rgba(182,255,231,'+(.15*q)+')';g.beginPath();g.moveTo(x-.15*s,top);g.lineTo(x+.15*s,top);g.lineTo(x+half*.46,ground);g.lineTo(x-half*.46,ground);g.closePath();g.fill();
+ g.fillStyle='rgba(182,255,231,'+(.25*q)+')';g.beginPath();g.moveTo(x-.15*s,top);g.lineTo(x+.15*s,top);g.lineTo(x+half*.46,ground);g.lineTo(x-half*.46,ground);g.closePath();g.fill();
  for(let i=0;i<24;i++){const f=((age*.58+i*.173)%1),px=x+Math.sin(i*2.399+age*2)*half*(1-f)*.79,py=ground+(top-ground)*f;g.fillStyle='rgba(211,255,221,'+((.16+.35*Math.sin(f*Math.PI))*q)+')';const d=Math.max(1,Math.round(s*.055));g.fillRect(Math.round(px),Math.round(py),d,d)}
  g.restore();
 }
@@ -98,7 +109,7 @@ export function drawPress(g,screen,s,state,w=g.canvas?.width??960,h=g.canvas?.he
  const items=crowd.map((row,i)=>({x:secret.x+row[0],y:secret.y+row[1],draw:()=>s>=10?detailedActor(g,screen,s,row,i,age,p,w,h):actor(g,screen,s,row,i,age)}));
  // Rising character must pass in front of the shrubs once its feet leave them.
  if(p.alienFade>.01&&p.alienZ<=1.3)items.push({...visitor,draw:()=>localMesh(g,screen,s,alienModel(age,p.lift,age>=speechAt&&age<speechEnd),visitor.x,visitor.y,p.alienZ,-Math.PI/4,w,h,p.alienFade)});
- for(const [dx,dy,k] of [[-1.3,-.7,1],[0,-1.15,2],[1.25,-.7,3],[1.1,.55,4],[-.25,.85,5],[-1.25,.65,6]]){const x=visitor.x+dx,y=visitor.y+dy;items.push({x,y,draw:()=>bush(g,screen,s,x,y,k,age)})}
+ for(const [dx,dy,k] of [[-1.35,-.6,1],[.05,-1.45,2],[1.65,-.8,3],[1.45,.75,4],[-.25,1.0,5],[-1.25,.75,6]]){const x=visitor.x+dx,y=visitor.y+dy;items.push({x,y,draw:()=>bush(g,screen,s,x,y,k,age,w,h)})}
  items.sort((a,b)=>(a.x-a.y)-(b.x-b.y));for(const item of items)item.draw();
  // Render the airborne visitor above foliage, and the saucer above the beam.
  if(p.alienFade>.01&&p.alienZ>1.3)localMesh(g,screen,s,alienModel(age,p.lift,false),visitor.x,visitor.y,p.alienZ,-Math.PI/4,w,h,p.alienFade);

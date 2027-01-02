@@ -69,7 +69,7 @@ export function makeAmbience(){
  // Original nonmusical spacecraft sound design, on the same unlocked mixer.
  // A separate gain bus lets replay/exit cancel every still-running effect.
  function pressFx(id,offset=0){if(!enabled||!ctx||ctx.state!=='running')return;
-  const duration=id==='arrival'?1.9:id==='beam'?3.48:1.7;if(offset>=duration)return;
+  const duration=id==='arrival'?1.9:id==='beam'?5.12:1.7;if(offset>=duration)return;
   if(!ufoBus){ufoBus=ctx.createGain();ufoBus.gain.value=.85;ufoBus.connect(gain)}
   const at=ctx.currentTime+.01,d=Math.max(.05,duration-offset);
   const sweep=(f0,f1,vol,type,rate)=>{const o=ctx.createOscillator(),amp=ctx.createGain(),mod=ctx.createOscillator(),depth=ctx.createGain();o.type=type;mod.type='sine';mod.frequency.value=rate;depth.gain.value=id==='beam'?9:18;mod.connect(depth).connect(o.frequency);const f=f0*(f1/f0)**(offset/duration);o.frequency.setValueAtTime(f,at);o.frequency.exponentialRampToValueAtTime(f1,at+d);amp.gain.setValueAtTime(.0001,at);amp.gain.exponentialRampToValueAtTime(vol,at+Math.min(.22,d*.3));amp.gain.exponentialRampToValueAtTime(.0001,at+d);o.connect(amp).connect(ufoBus);o.start(at);mod.start(at);o.stop(at+d+.03);mod.stop(at+d+.03)};

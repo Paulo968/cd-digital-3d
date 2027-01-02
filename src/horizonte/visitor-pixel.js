@@ -31,9 +31,9 @@ const light=normal([-.38,-.56,.76]),view=normal([.612,-.612,.5]),half=normal(lig
 export function visitorTriangles(o,scale,wind=.4){
  const parts=o.kind==='limousine'?limousineModel(o):visitorPersonModel(o,wind);return pixelMeshTriangles(parts,scale,o.a||0);
 }
-export function pixelMeshTriangles(parts,scale,angle=0){
+export function pixelMeshTriangles(parts,scale,angle=0,detail=0){
  const ca=cos(angle),sa=sin(angle),faces=[];
- const segments=scale>=55?16:scale>=25?12:8;
+ const segments=detail||(scale>=55?16:scale>=25?12:8);
  for(const p of parts){
   const {vertices,triangles}=template(p.kind,segments),[x,y,z]=p.center,[l,w,h]=p.size,base=rgb(p.color);
   let u,v,axis;if(p.axis){axis=normal(p.axis);u=normal(Math.abs(axis[2])>.96?cross([0,1,0],axis):cross([0,0,1],axis));v=cross(axis,u)}

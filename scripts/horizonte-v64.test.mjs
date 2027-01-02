@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {createPress,startPress,advancePress,pressDialogue,pressEffects,pressFrame,saucerPose,visitorRise,visitor,crowd,questionAt,questionEnd,speechAt,speechEnd,pressDuration,arrivalAt,beamAt,liftAt,boardedAt,departureAt,shipGoneAt} from '../src/horizonte/station-press.js';
+import {createPress,startPress,advancePress,pressDialogue,pressEffects,pressFrame,saucerPose,bushParts,visitorRise,visitor,crowd,questionAt,questionEnd,speechAt,speechEnd,pressDuration,arrivalAt,beamAt,liftAt,boardedAt,departureAt,shipGoneAt} from '../src/horizonte/station-press.js';
 import {alienModel,reporterModel,shipModel} from '../src/horizonte/station-show-model.js';
 import {pixelMeshTriangles} from '../src/horizonte/visitor-pixel.js';
 import {createMysteries,stationIncident} from '../src/horizonte/logistics-mysteries.js';
@@ -43,3 +43,5 @@ test('world uses explicit return, camera, one-shot sound, and local mesh rendere
  assert.match(src,/aimPress\(/);assert.match(src,/ambience\.pressFx\(cue\.id/);assert.match(html,/id="press-back"/);
  assert.match(audio,/function pressFx/);assert.match(audio,/ufoBus=null/);assert.doesNotMatch(html,/id="terrain-toggle"/);
 });
+
+test('organic foreground leaves stay below the visitor face and do not obscure dialogue',()=>{const leaves=bushParts(3,8,true);assert.ok(leaves.every(p=>p.kind==='oval'&&p.center[2]+p.size[2]/2<.8));assert.ok(saucerPose(speechAt).alienZ>.25);assert.ok(boardedAt-liftAt>4)});
